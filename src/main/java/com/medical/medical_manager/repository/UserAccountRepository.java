@@ -1,0 +1,18 @@
+package com.medical.medical_manager.repository;
+
+import com.medical.medical_manager.model.UserAccount;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface UserAccountRepository extends JpaRepository<UserAccount, Long> {
+	Optional<UserAccount> findByUsername(String username);
+	List<UserAccount> findAllByOrderByFullNameAsc();
+	List<UserAccount> findByEnabledTrueOrderByFullNameAsc();
+	boolean existsByUsernameAndIdNot(String username, Long id);
+	boolean existsByEmailAndIdNot(String email, Long id);
+	boolean existsByDocumentNumberAndIdNot(String documentNumber, Long id);
+	boolean existsByEmailAndUsernameNot(String email, String username);
+	boolean existsByDocumentNumberAndUsernameNot(String documentNumber, String username);
+}
