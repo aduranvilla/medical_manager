@@ -40,7 +40,7 @@ import {
 	updateAdminUser,
 	updatePassword,
 	updateProfile
-} from "./api.js";
+} from "./services/portal-api-service.js";
 
 const PAGES = {
 	adminUsers: "adminUsers",

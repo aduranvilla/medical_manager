@@ -1,0 +1,184 @@
+const defaultHeaders = {
+	"Content-Type": "application/json"
+};
+
+export const API_BASE = "/api/v1";
+
+function apiPath(path) {
+	return `${API_BASE}${path}`;
+}
+
+async function request(path, options = {}) {
+	const response = await fetch(path, {
+		headers: defaultHeaders,
+		credentials: "same-origin",
+		...options
+	});
+
+	if (!response.ok) {
+		let message = `Error ${response.status} al consultar ${path}`;
+
+		try {
+			const errorBody = await response.json();
+			if (errorBody?.message) {
+				message = errorBody.message;
+			}
+		} catch (_error) {
+			// Ignora respuestas sin JSON y conserva el mensaje por defecto.
+		}
+
+		throw new Error(message);
+	}
+
+	if (response.status === 204) {
+		return null;
+	}
+
+	const body = await response.text();
+	const parsedBody = body ? JSON.parse(body) : null;
+	return parsedBody?.content && Array.isArray(parsedBody.content) ? parsedBody.content : parsedBody;
+}
+
+function withQuery(path, filters = {}) {
+	const params = new URLSearchParams();
+	Object.entries(filters).forEach(([key, value]) => {
+		if (value) {
+			params.set(key, value);
+		}
+	});
+	const queryString = params.toString();
+	return queryString ? `${path}?${queryString}` : path;
+}
+
+function post(path, payload) {
+	return request(path, {
+		method: "POST",
+		body: JSON.stringify(payload)
+	});
+}
+
+function put(path, payload) {
+	return request(path, {
+		method: "PUT",
+		body: JSON.stringify(payload)
+	});
+}
+
+function deleteRequest(path) {
+	return request(path, { method: "DELETE" });
+}
+
+function get(path, filters = {}) {
+	return request(withQuery(path, filters), { method: "GET" });
+}
+
+export function getMe() {
+	return get(apiPath("/users/me"));
+}
+
+export function getProfile() {
+	return get(apiPath("/profiles/me"));
+}
+
+export function getAlerts() {
+	return get(apiPath("/alerts"));
+}
+
+export function getAppointments(filters = {}) {
+	return get(apiPath("/appointments"), filters);
+}
+
+export function getAppointmentAvailableSlots(filters = {}) {
+	return get(apiPath("/appointment-slots"), filters);
+}
+
+export function getPrescriptions(filters = {}) {
+	return get(apiPath("/prescriptions"), filters);
+}
+
+export function getReports(filters = {}) {
+	return get(apiPath("/medical-reports"), filters);
+}
+
+export function getMedicalTests(filters = {}) {
+	return get(apiPath("/medical-tests"), filters);
+}
+
+export function getVaccines(filters = {}) {
+	return get(apiPath("/vaccines"), filters);
+}
+
+export function getMessageThreads() {
+	return get(apiPath("/message-threads"));
+}
+
+export function getMessages(filters = {}) {
+	return get(apiPath("/messages"), filters);
+}
+
+export function getProfessionals() {
+	return get(apiPath("/professionals"));
+}
+
+export function getPatients() {
+	return get(apiPath("/patients"));
+}
+
+export function getAdminUsers() {
+	return get(apiPath("/users"));
+}
+
+export function getPatientDetails(patientId) {
+	return get(apiPath(`/patients/${patientId}`));
+}
+
+export function createAppointment(payload) {
+	return post(apiPath("/appointments"), payload);
+}
+
+export function cancelAppointment(appointmentId) {
+	return deleteRequest(apiPath(`/appointments/${appointmentId}`));
+}
+
+export function createPrescription(payload) {
+	return post(apiPath("/prescriptions"), payload);
+}
+
+export function updatePrescriptionStatus(prescriptionId, active) {
+	return put(apiPath(`/prescriptions/${prescriptionId}/states`), { active });
+}
+
+export function createMedicalReport(payload) {
+	return post(apiPath("/medical-reports"), payload);
+}
+
+export function createMedicalTest(payload) {
+	return post(apiPath("/medical-tests"), payload);
+}
+
+export function createVaccine(payload) {
+	return post(apiPath("/vaccines"), payload);
+}
+
+export function createMessage(payload) {
+	return post(apiPath("/messages"), payload);
+}
+
+export function markMessageThreadAsRead(filters = {}) {
+	return request(withQuery(apiPath("/message-read-checks"), filters), {
+		method: "PUT",
+		body: JSON.stringify({})
+	});
+}
+
+export function updateProfile(payload) {
+	return put(apiPath("/profiles/me"), payload);
+}
+
+export function updatePassword(payload) {
+	return put(apiPath("/profiles/me/passwords"), payload);
+}
+
+export function updateAdminUser(userId, payload) {
+	return put(apiPath(`/users/${userId}`), payload);
+}
