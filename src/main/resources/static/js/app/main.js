@@ -13,6 +13,7 @@ import { vaccinesTemplate } from "./pages/vaccines.js";
 import { messagesTemplate } from "./pages/messages.js";
 import { createInitialState } from "./state.js";
 import {
+	API_BASE,
 	cancelAppointment as cancelAppointmentRequest,
 	createAppointment,
 	createMessage,
@@ -35,7 +36,7 @@ import {
 	getProfessionals,
 	getReports,
 	getVaccines,
-	togglePrescriptionActive as togglePrescriptionActiveRequest,
+	updatePrescriptionStatus,
 	updateAdminUser,
 	updatePassword,
 	updateProfile
@@ -301,11 +302,11 @@ createApp({
 			if (!state.selectedPatientDetails) {
 				return;
 			}
-			window.location.href = `/api/patients/${state.selectedPatientDetails.id}/pdf`;
+			window.location.href = `${API_BASE}/patients/${state.selectedPatientDetails.id}/pdfs`;
 		};
 
 		const downloadMyClinicalPdf = () => {
-			window.location.href = "/api/me/pdf";
+			window.location.href = `${API_BASE}/patients/me/pdfs`;
 		};
 
 		const loadPortalData = async () => {
@@ -513,7 +514,7 @@ createApp({
 		const formatMessageContact = (item) => isPatient() ? formatProfessionalSummary(item) : formatPatientSummary(item);
 		const selectedMessageThreadTitle = () => {
 			if (!state.selectedMessageThread) {
-				return "Seleccione una conversaci\u00f3n";
+				return "Seleccione una conversación";
 			}
 			return isPatient() ? state.selectedMessageThread.professionalName : state.selectedMessageThread.patientName;
 		};
@@ -648,7 +649,7 @@ createApp({
 		};
 
 		const cancelAppointment = async (appointment) => {
-			if (!window.confirm("Quieres anular esta cita?")) {
+			if (!window.confirm("¿Quieres anular esta cita?")) {
 				return;
 			}
 
@@ -668,7 +669,7 @@ createApp({
 
 		const togglePrescriptionActive = async (prescription) => {
 			const nextStatus = prescription.active ? "inactiva" : "activa";
-			if (!window.confirm(`Quieres marcar esta receta como ${nextStatus}?`)) {
+			if (!window.confirm(`¿Quieres marcar esta receta como ${nextStatus}?`)) {
 				return;
 			}
 
@@ -676,7 +677,7 @@ createApp({
 			state.actionTarget = "prescriptionToggle";
 			state.updatingPrescriptionId = prescription.id;
 			try {
-				await togglePrescriptionActiveRequest(prescription.id);
+				await updatePrescriptionStatus(prescription.id, !prescription.active);
 				state.prescriptions = await getPrescriptions();
 				await loadPrescriptionResults({ resetMessages: false });
 				state.actionSuccess = `La receta se ha marcado como ${nextStatus}.`;
@@ -733,7 +734,7 @@ createApp({
 					state.reports = await getReports();
 					await loadMedicalReportResults();
 				},
-				successMessage: "El informe m\u00e9dico se ha creado correctamente."
+				successMessage: "El informe médico se ha creado correctamente."
 			});
 		};
 
@@ -751,7 +752,7 @@ createApp({
 				form: state.medicalTestForm,
 				fields: ["testName", "result", "performedAt", "notes"],
 				reload: loadMedicalTests,
-				successMessage: "La prueba m\u00e9dica se ha registrado correctamente."
+				successMessage: "La prueba médica se ha registrado correctamente."
 			});
 		};
 
@@ -814,7 +815,7 @@ createApp({
 					newPassword: state.passwordForm.newPassword
 				});
 				resetFields(state.passwordForm, ["currentPassword", "newPassword"]);
-				state.actionSuccess = "Tu contrase\u00f1a se ha actualizado correctamente.";
+				state.actionSuccess = "Tu contraseña se ha actualizado correctamente.";
 			});
 		};
 
@@ -916,7 +917,7 @@ createApp({
 				<div class="topbar-brand">
 					<img class="app-logo" src="/img/logo.png" alt="Medical Manager">
 					<div>
-						<h1>Portal de Gesti&oacute;n M&eacute;dica</h1>
+						<h1>Portal de Gestión Médica</h1>
 						<p>{{ state.me.fullName }} ({{ state.me.username }})</p>
 					</div>
 				</div>
@@ -929,7 +930,7 @@ createApp({
 				</div>
 			</header>
 
-			<div class="loading" v-if="state.loading">Cargando datos cl&iacute;nicos...</div>
+			<div class="loading" v-if="state.loading">Cargando datos clínicos...</div>
 			<div class="loading" v-else-if="state.error">{{ state.error }}</div>
 
 			${adminUsersTemplate}

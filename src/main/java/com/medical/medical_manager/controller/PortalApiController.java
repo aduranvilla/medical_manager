@@ -20,6 +20,7 @@ import com.medical.medical_manager.dto.ProfessionalSummaryDto;
 import com.medical.medical_manager.dto.PrescriptionDto;
 import com.medical.medical_manager.dto.UpdateAdminUserRequest;
 import com.medical.medical_manager.dto.UpdatePasswordRequest;
+import com.medical.medical_manager.dto.UpdatePrescriptionStatusRequest;
 import com.medical.medical_manager.dto.UpdateProfileRequest;
 import com.medical.medical_manager.dto.UserProfileDto;
 import com.medical.medical_manager.dto.VaccineDto;
@@ -29,6 +30,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -42,7 +44,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/v1")
 public class PortalApiController {
 
 	private final PortalService portalService;
@@ -51,12 +53,12 @@ public class PortalApiController {
 		this.portalService = portalService;
 	}
 
-	@GetMapping("/me")
+	@GetMapping("/users/me")
 	public AuthenticatedUserDto me(Authentication authentication) {
 		return portalService.getCurrentUser(username(authentication));
 	}
 
-	@GetMapping("/me/pdf")
+	@GetMapping("/patients/me/pdfs")
 	public ResponseEntity<byte[]> myClinicalPdf(Authentication authentication) {
 		String username = username(authentication);
 		return pdfResponse(
@@ -65,7 +67,7 @@ public class PortalApiController {
 		);
 	}
 
-	@GetMapping("/profile")
+	@GetMapping("/profiles/me")
 	public UserProfileDto profile(Authentication authentication) {
 		return portalService.getProfile(username(authentication));
 	}
@@ -75,7 +77,7 @@ public class PortalApiController {
 		return portalService.getPatientAlerts(username(authentication));
 	}
 
-	@PutMapping("/profile")
+	@PutMapping("/profiles/me")
 	public UserProfileDto updateProfile(
 			Authentication authentication,
 			@Valid @RequestBody UpdateProfileRequest request
@@ -83,7 +85,7 @@ public class PortalApiController {
 		return portalService.updateProfile(username(authentication), request);
 	}
 
-	@PutMapping("/profile/password")
+	@PutMapping("/profiles/me/passwords")
 	public void updatePassword(
 			Authentication authentication,
 			@Valid @RequestBody UpdatePasswordRequest request
@@ -99,7 +101,7 @@ public class PortalApiController {
 		return portalService.getAppointments(username(authentication), patientId);
 	}
 
-	@GetMapping("/appointments/available-slots")
+	@GetMapping("/appointment-slots")
 	public List<String> availableAppointmentSlots(
 			Authentication authentication,
 			@RequestParam Long professionalId,
@@ -116,7 +118,7 @@ public class PortalApiController {
 		return portalService.getPrescriptions(username(authentication), patientId);
 	}
 
-	@GetMapping("/reports")
+	@GetMapping("/medical-reports")
 	public List<MedicalReportDto> reports(
 			Authentication authentication,
 			@RequestParam(required = false) Long patientId
@@ -141,7 +143,7 @@ public class PortalApiController {
 		return portalService.getVaccines(username(authentication), patientId);
 	}
 
-	@GetMapping("/messages/threads")
+	@GetMapping("/message-threads")
 	public List<MessageThreadDto> messageThreads(Authentication authentication) {
 		return portalService.getMessageThreads(username(authentication));
 	}
@@ -173,7 +175,7 @@ public class PortalApiController {
 		return portalService.getPatientDetails(username(authentication), patientId);
 	}
 
-	@GetMapping("/patients/{patientId}/pdf")
+	@GetMapping("/patients/{patientId}/pdfs")
 	public ResponseEntity<byte[]> patientPdf(
 			Authentication authentication,
 			@PathVariable Long patientId
@@ -192,12 +194,12 @@ public class PortalApiController {
 				.body(pdf);
 	}
 
-	@GetMapping("/admin/users")
+	@GetMapping("/users")
 	public List<AdminUserDto> adminUsers(Authentication authentication) {
 		return portalService.getAdminUsers(username(authentication));
 	}
 
-	@PutMapping("/admin/users/{userId}")
+	@PutMapping("/users/{userId}")
 	public AdminUserDto updateAdminUser(
 			Authentication authentication,
 			@PathVariable Long userId,
@@ -214,7 +216,7 @@ public class PortalApiController {
 		return portalService.requestAppointment(username(authentication), request);
 	}
 
-	@PutMapping("/appointments/{appointmentId}/cancel")
+	@DeleteMapping("/appointments/{appointmentId}")
 	public AppointmentDto cancelAppointment(
 			Authentication authentication,
 			@PathVariable Long appointmentId
@@ -230,15 +232,16 @@ public class PortalApiController {
 		return portalService.createPrescription(username(authentication), request);
 	}
 
-	@PutMapping("/prescriptions/{prescriptionId}/toggle-active")
-	public PrescriptionDto togglePrescriptionActive(
+	@PutMapping("/prescriptions/{prescriptionId}/states")
+	public PrescriptionDto updatePrescriptionStatus(
 			Authentication authentication,
-			@PathVariable Long prescriptionId
+			@PathVariable Long prescriptionId,
+			@Valid @RequestBody UpdatePrescriptionStatusRequest request
 	) {
-		return portalService.togglePrescriptionActive(username(authentication), prescriptionId);
+		return portalService.updatePrescriptionActive(username(authentication), prescriptionId, request);
 	}
 
-	@PostMapping("/reports")
+	@PostMapping("/medical-reports")
 	public MedicalReportDto createMedicalReport(
 			Authentication authentication,
 			@Valid @RequestBody CreateMedicalReportRequest request
@@ -270,7 +273,7 @@ public class PortalApiController {
 		return portalService.createMessage(username(authentication), request);
 	}
 
-	@PutMapping("/messages/read")
+	@PutMapping("/message-read-checks")
 	public List<MessageDto> markMessageThreadAsRead(
 			Authentication authentication,
 			@RequestParam(required = false) Long patientId,

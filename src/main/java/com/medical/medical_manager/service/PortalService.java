@@ -20,6 +20,7 @@ import com.medical.medical_manager.dto.ProfessionalSummaryDto;
 import com.medical.medical_manager.dto.PrescriptionDto;
 import com.medical.medical_manager.dto.UpdateAdminUserRequest;
 import com.medical.medical_manager.dto.UpdatePasswordRequest;
+import com.medical.medical_manager.dto.UpdatePrescriptionStatusRequest;
 import com.medical.medical_manager.dto.UpdateProfileRequest;
 import com.medical.medical_manager.dto.UserProfileDto;
 import com.medical.medical_manager.dto.VaccineDto;
@@ -182,7 +183,7 @@ public class PortalService {
 	public void updatePassword(String username, UpdatePasswordRequest request) {
 		UserAccount user = findUser(username);
 		if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
-			throw new ResponseStatusException(BAD_REQUEST, "La contrasena actual no es correcta");
+			throw new ResponseStatusException(BAD_REQUEST, "La contraseña actual no es correcta");
 		}
 
 		user.setPassword(passwordEncoder.encode(request.newPassword()));
@@ -270,8 +271,8 @@ public class PortalService {
 	}
 
 	@Transactional
-	public PrescriptionDto togglePrescriptionActive(String username, Long prescriptionId) {
-		return clinicalRecordPortalService.togglePrescriptionActive(username, prescriptionId);
+	public PrescriptionDto updatePrescriptionActive(String username, Long prescriptionId, UpdatePrescriptionStatusRequest request) {
+		return clinicalRecordPortalService.updatePrescriptionActive(username, prescriptionId, request);
 	}
 
 	@Transactional
@@ -334,7 +335,7 @@ public class PortalService {
 	private void updateProfessionalProfile(String username, UpdateProfileRequest request) {
 		Professional professional = findProfessional(username);
 		professional.setSpecialty(requiredTrim(request.specialty(), "La especialidad es obligatoria"));
-		professional.setLicenseNumber(requiredTrim(request.licenseNumber(), "El numero de licencia es obligatorio"));
+		professional.setLicenseNumber(requiredTrim(request.licenseNumber(), "El número de licencia es obligatorio"));
 	}
 
 	private String trimToNull(String value) {

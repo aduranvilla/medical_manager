@@ -1,7 +1,7 @@
 export const adminUsersTemplate = `
 			<section class="grid admin-users-grid" :class="{ 'admin-user-selected': state.selectedAdminUser }" v-if="!state.loading && !state.error && state.currentPage === PAGES.adminUsers">
 				<article class="card admin-users-list-card">
-					<h2>Administraci&oacute;n de usuarios</h2>
+					<h2>Administración de usuarios</h2>
 					<div class="form-feedback error" v-if="state.adminUserError">{{ state.adminUserError }}</div>
 					<ul class="list admin-user-list" v-else-if="state.adminUsers.length">
 						<li v-for="item in orderedAdminUsers()" :key="item.id" :class="{ selected: state.selectedAdminUser && state.selectedAdminUser.id === item.id }">

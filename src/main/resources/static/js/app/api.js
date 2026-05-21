@@ -2,6 +2,12 @@ const defaultHeaders = {
 	"Content-Type": "application/json"
 };
 
+export const API_BASE = "/api/v1";
+
+function apiPath(path) {
+	return `${API_BASE}${path}`;
+}
+
 async function request(path, options = {}) {
 	const response = await fetch(path, {
 		headers: defaultHeaders,
@@ -57,117 +63,121 @@ function put(path, payload) {
 	});
 }
 
+function deleteRequest(path) {
+	return request(path, { method: "DELETE" });
+}
+
 function get(path, filters = {}) {
 	return request(withQuery(path, filters), { method: "GET" });
 }
 
 export function getMe() {
-	return get("/api/me");
+	return get(apiPath("/users/me"));
 }
 
 export function getProfile() {
-	return get("/api/profile");
+	return get(apiPath("/profiles/me"));
 }
 
 export function getAlerts() {
-	return get("/api/alerts");
+	return get(apiPath("/alerts"));
 }
 
 export function getAppointments(filters = {}) {
-	return get("/api/appointments", filters);
+	return get(apiPath("/appointments"), filters);
 }
 
 export function getAppointmentAvailableSlots(filters = {}) {
-	return get("/api/appointments/available-slots", filters);
+	return get(apiPath("/appointment-slots"), filters);
 }
 
 export function getPrescriptions(filters = {}) {
-	return get("/api/prescriptions", filters);
+	return get(apiPath("/prescriptions"), filters);
 }
 
 export function getReports(filters = {}) {
-	return get("/api/reports", filters);
+	return get(apiPath("/medical-reports"), filters);
 }
 
 export function getMedicalTests(filters = {}) {
-	return get("/api/medical-tests", filters);
+	return get(apiPath("/medical-tests"), filters);
 }
 
 export function getVaccines(filters = {}) {
-	return get("/api/vaccines", filters);
+	return get(apiPath("/vaccines"), filters);
 }
 
 export function getMessageThreads() {
-	return get("/api/messages/threads");
+	return get(apiPath("/message-threads"));
 }
 
 export function getMessages(filters = {}) {
-	return get("/api/messages", filters);
+	return get(apiPath("/messages"), filters);
 }
 
 export function getProfessionals() {
-	return get("/api/professionals");
+	return get(apiPath("/professionals"));
 }
 
 export function getPatients() {
-	return get("/api/patients");
+	return get(apiPath("/patients"));
 }
 
 export function getAdminUsers() {
-	return get("/api/admin/users");
+	return get(apiPath("/users"));
 }
 
 export function getPatientDetails(patientId) {
-	return get(`/api/patients/${patientId}`);
+	return get(apiPath(`/patients/${patientId}`));
 }
 
 export function createAppointment(payload) {
-	return post("/api/appointments", payload);
+	return post(apiPath("/appointments"), payload);
 }
 
 export function cancelAppointment(appointmentId) {
-	return put(`/api/appointments/${appointmentId}/cancel`, {});
+	return deleteRequest(apiPath(`/appointments/${appointmentId}`));
 }
 
 export function createPrescription(payload) {
-	return post("/api/prescriptions", payload);
+	return post(apiPath("/prescriptions"), payload);
 }
 
-export function togglePrescriptionActive(prescriptionId) {
-	return put(`/api/prescriptions/${prescriptionId}/toggle-active`, {});
+export function updatePrescriptionStatus(prescriptionId, active) {
+	return put(apiPath(`/prescriptions/${prescriptionId}/states`), { active });
 }
 
 export function createMedicalReport(payload) {
-	return post("/api/reports", payload);
+	return post(apiPath("/medical-reports"), payload);
 }
 
 export function createMedicalTest(payload) {
-	return post("/api/medical-tests", payload);
+	return post(apiPath("/medical-tests"), payload);
 }
 
 export function createVaccine(payload) {
-	return post("/api/vaccines", payload);
+	return post(apiPath("/vaccines"), payload);
 }
 
 export function createMessage(payload) {
-	return post("/api/messages", payload);
+	return post(apiPath("/messages"), payload);
 }
 
 export function markMessageThreadAsRead(filters = {}) {
-	return request(withQuery("/api/messages/read", filters), {
+	return request(withQuery(apiPath("/message-read-checks"), filters), {
 		method: "PUT",
 		body: JSON.stringify({})
 	});
 }
 
 export function updateProfile(payload) {
-	return put("/api/profile", payload);
+	return put(apiPath("/profiles/me"), payload);
 }
 
 export function updatePassword(payload) {
-	return put("/api/profile/password", payload);
+	return put(apiPath("/profiles/me/passwords"), payload);
 }
 
 export function updateAdminUser(userId, payload) {
-	return put(`/api/admin/users/${userId}`, payload);
+	return put(apiPath(`/users/${userId}`), payload);
 }

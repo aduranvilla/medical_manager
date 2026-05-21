@@ -64,8 +64,8 @@ export const prescriptionsTemplate = `
 								<strong>{{ item.medication }}</strong>
 								<span class="status">{{ item.active ? 'ACTIVA' : 'INACTIVA' }}</span>
 							</div>
-							<div class="meta">Emisi&oacute;n: {{ formatDate(item.issuedAt) }}</div>
-							<div class="meta">Expiraci&oacute;n: {{ item.expiresAt ? formatDate(item.expiresAt) : 'Sin expiraci&oacute;n' }}</div>
+							<div class="meta">Emisión: {{ formatDate(item.issuedAt) }}</div>
+							<div class="meta">Expiración: {{ item.expiresAt ? formatDate(item.expiresAt) : 'Sin expiración' }}</div>
 							<div class="meta">Dosis: {{ item.dosage }}</div>
 							<div class="meta">Paciente: {{ item.patientName }}</div>
 							<div class="meta">{{ item.instructions }}</div>
@@ -87,8 +87,8 @@ export const prescriptionsTemplate = `
 								<strong>{{ item.medication }}</strong>
 								<span class="status">{{ item.active ? 'ACTIVA' : 'INACTIVA' }}</span>
 							</div>
-							<div class="meta">Emisi&oacute;n: {{ formatDate(item.issuedAt) }}</div>
-							<div class="meta">Expiraci&oacute;n: {{ item.expiresAt ? formatDate(item.expiresAt) : 'Sin expiraci&oacute;n' }}</div>
+							<div class="meta">Emisión: {{ formatDate(item.issuedAt) }}</div>
+							<div class="meta">Expiración: {{ item.expiresAt ? formatDate(item.expiresAt) : 'Sin expiración' }}</div>
 							<div class="meta">Dosis: {{ item.dosage }}</div>
 							<div class="meta">Doctor: {{ item.professionalName }}</div>
 							<div class="meta">{{ item.instructions }}</div>

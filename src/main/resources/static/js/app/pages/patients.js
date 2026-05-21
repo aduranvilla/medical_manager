@@ -11,7 +11,7 @@ export const patientsTemplate = `
 					<form class="form patient-search-form" @submit.prevent>
 						<label>
 							<span>Paciente</span>
-							<input v-model="state.patientSearchQuery" type="search" placeholder="Nombre, DNI/NIE o numero de seguro" autocomplete="off">
+							<input v-model="state.patientSearchQuery" type="search" placeholder="Nombre, DNI/NIE o número de seguro" autocomplete="off">
 						</label>
 					</form>
 					<ul class="list patient-search-results" v-if="filteredPatients().length">
@@ -26,7 +26,7 @@ export const patientsTemplate = `
 							<div class="meta">{{ formatInsurance(item.insuranceNumber) }}</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay pacientes que coincidan con la busqueda.</p>
+					<p class="empty" v-else>No hay pacientes que coincidan con la búsqueda.</p>
 				</article>
 
 				<article class="card card-wide" v-if="state.patientOverviewError">
@@ -65,7 +65,7 @@ export const patientsTemplate = `
 							<strong>{{ formatInsurance(state.selectedPatientDetails.insuranceNumber) }}</strong>
 						</div>
 						<div class="profile-detail">
-							<span>Grupo sanguineo</span>
+							<span>Grupo sanguíneo</span>
 							<strong>{{ state.selectedPatientDetails.bloodType || 'Sin registrar' }}</strong>
 						</div>
 						<div class="profile-detail">
@@ -76,7 +76,7 @@ export const patientsTemplate = `
 				</article>
 
 				<article class="card patient-clinical-card" v-if="state.selectedPatientDetails">
-					<h2>Pruebas m&eacute;dicas</h2>
+					<h2>Pruebas médicas</h2>
 					<ul class="list" v-if="state.patientOverviewMedicalTests.length">
 						<li v-for="item in orderedPatientOverviewMedicalTests()" :key="item.id">
 							<div class="line">
@@ -88,11 +88,11 @@ export const patientsTemplate = `
 							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay pruebas m&eacute;dicas registradas.</p>
+					<p class="empty" v-else>No hay pruebas médicas registradas.</p>
 				</article>
 
 				<article class="card patient-clinical-card" v-if="state.selectedPatientDetails">
-					<h2>Informes m&eacute;dicos</h2>
+					<h2>Informes médicos</h2>
 					<ul class="list" v-if="state.patientOverviewReports.length">
 						<li v-for="item in orderedPatientOverviewReports()" :key="item.id">
 							<div class="line">
@@ -104,7 +104,7 @@ export const patientsTemplate = `
 							<div class="meta" v-if="item.treatmentPlan">{{ item.treatmentPlan }}</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay informes m&eacute;dicos registrados.</p>
+					<p class="empty" v-else>No hay informes médicos registrados.</p>
 				</article>
 
 				<article class="card card-wide" v-if="state.selectedPatientDetails">
@@ -140,7 +140,7 @@ export const patientsTemplate = `
 
 				<article class="card card-wide" v-if="!isProfessional()">
 					<h2>Pacientes</h2>
-					<p class="empty">La busqueda de pacientes esta disponible para perfiles de profesional.</p>
+					<p class="empty">La búsqueda de pacientes está disponible para perfiles de profesional.</p>
 				</article>
 			</section>
 `;

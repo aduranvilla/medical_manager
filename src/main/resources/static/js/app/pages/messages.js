@@ -7,7 +7,7 @@ export const messagesTemplate = `
 
 			<section class="grid messages-page-grid" v-if="!state.loading && !state.error && state.currentPage === PAGES.messages">
 				<article class="card messages-sidebar-card">
-					<h2>Mensajer&iacute;a</h2>
+					<h2>Mensajería</h2>
 					<form class="form compact-form message-start-form" @submit.prevent="openSelectedMessageThread">
 						<label>
 							<span>{{ isPatient() ? 'Profesional' : 'Paciente' }}</span>
@@ -70,10 +70,10 @@ export const messagesTemplate = `
 							</div>
 							<p>{{ item.content }}</p>
 						</div>
-						<p class="empty" v-if="!state.messages.length">Todav&iacute;a no hay mensajes en esta conversaci&oacute;n.</p>
+						<p class="empty" v-if="!state.messages.length">Todavía no hay mensajes en esta conversación.</p>
 					</div>
 
-					<p class="empty" v-else>Seleccione una conversaci&oacute;n existente o elija {{ isPatient() ? 'un profesional' : 'un paciente' }} para iniciar una nueva.</p>
+					<p class="empty" v-else>Seleccione una conversación existente o elija {{ isPatient() ? 'un profesional' : 'un paciente' }} para iniciar una nueva.</p>
 
 					<form class="form message-compose-form" v-if="state.selectedMessageThread" @submit.prevent="submitMessage">
 						<label>

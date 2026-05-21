@@ -33,11 +33,11 @@ export const dashboardTemplate = `
 
 					<article class="card portal-action-card">
 						<div>
-							<h2>Pruebas m&eacute;dicas</h2>
-							<p class="empty">Consulta todas las pruebas m&eacute;dicas realizadas.</p>
+							<h2>Pruebas médicas</h2>
+							<p class="empty">Consulta todas las pruebas médicas realizadas.</p>
 						</div>
 						<button class="button secondary-button" type="button" @click="setPage(PAGES.medicalTests, ROUTES.medicalTests)">
-							Consultar pruebas m&eacute;dicas
+							Consultar pruebas médicas
 						</button>
 					</article>
 
@@ -53,8 +53,8 @@ export const dashboardTemplate = `
 
 					<article class="card portal-action-card">
 						<div>
-							<h2>Mensajer&iacute;a</h2>
-							<p class="empty">Comun&iacute;cate con tus profesionales sanitarios.</p>
+							<h2>Mensajería</h2>
+							<p class="empty">Comunícate con tus profesionales sanitarios.</p>
 						</div>
 						<button class="button secondary-button" type="button" @click="setPage(PAGES.messages, ROUTES.messages)">
 							Ver mensajes
@@ -86,21 +86,21 @@ export const dashboardTemplate = `
 
 					<article class="card portal-action-card professional-action-card">
 						<div>
-							<h2>Informes M&eacute;dicos</h2>
-							<p class="empty">A&ntilde;ade diagn&oacute;stico, resumen y plan de tratamiento para un paciente.</p>
+							<h2>Informes Médicos</h2>
+							<p class="empty">Añade diagnóstico, resumen y plan de tratamiento para un paciente.</p>
 						</div>
 						<button class="button secondary-button" type="button" @click="setPage(PAGES.medicalReports, ROUTES.medicalReports)">
-							Crear informe m&eacute;dico
+							Crear informe médico
 						</button>
 					</article>
 
 					<article class="card portal-action-card professional-action-card">
 						<div>
-							<h2>Pruebas m&eacute;dicas</h2>
-							<p class="empty">Registra o consulta pruebas m&eacute;dicas realizadas a un paciente.</p>
+							<h2>Pruebas médicas</h2>
+							<p class="empty">Registra o consulta pruebas médicas realizadas a un paciente.</p>
 						</div>
 						<button class="button secondary-button" type="button" @click="setPage(PAGES.medicalTests, ROUTES.medicalTests)">
-							Consultar pruebas m&eacute;dicas
+							Consultar pruebas médicas
 						</button>
 					</article>
 
@@ -116,7 +116,7 @@ export const dashboardTemplate = `
 
 					<article class="card portal-action-card professional-action-card">
 						<div>
-							<h2>Mensajer&iacute;a</h2>
+							<h2>Mensajería</h2>
 							<p class="empty">Responde consultas y realiza seguimiento de pacientes por chat.</p>
 						</div>
 						<button class="button secondary-button" type="button" @click="setPage(PAGES.messages, ROUTES.messages)">
@@ -163,7 +163,7 @@ export const dashboardTemplate = `
 					</article>
 
 					<article class="card professional-upcoming-card">
-						<h2>Pr&oacute;ximas citas</h2>
+						<h2>Próximas citas</h2>
 						<ul class="list" v-if="upcomingProfessionalAppointments().length">
 							<li v-for="item in upcomingProfessionalAppointments()" :key="item.id">
 								<div class="line">
@@ -175,7 +175,7 @@ export const dashboardTemplate = `
 								<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 							</li>
 						</ul>
-						<p class="empty" v-else>No hay pr&oacute;ximas citas programadas.</p>
+						<p class="empty" v-else>No hay próximas citas programadas.</p>
 					</article>
 				</div>
 
@@ -187,7 +187,7 @@ export const dashboardTemplate = `
 								Ver todos
 							</button>
 							<div class="info-tooltip">
-								<button class="info-button" type="button" aria-label="Informaci&oacute;n sobre Mis avisos">i</button>
+								<button class="info-button" type="button" aria-label="Información sobre Mis avisos">i</button>
 								<div class="tooltip-content" role="tooltip">
 									En esta tarjeta se mostrarán pacientes con cita de hoy, futuras citas canceladas, recetas que caducan en los próximos 10 días, e informes, pruebas y vacunas de los últimos 7 días.
 								</div>
@@ -246,7 +246,7 @@ export const dashboardTemplate = `
 					</article>
 
 					<article class="card patient-upcoming-card">
-						<h2>Pr&oacute;ximas citas</h2>
+						<h2>Próximas citas</h2>
 						<ul class="list" v-if="upcomingProfessionalAppointments().length">
 							<li v-for="item in upcomingProfessionalAppointments()" :key="item.id">
 								<div class="line">
@@ -258,7 +258,7 @@ export const dashboardTemplate = `
 								<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 							</li>
 						</ul>
-						<p class="empty" v-else>No hay pr&oacute;ximas citas programadas.</p>
+						<p class="empty" v-else>No hay próximas citas programadas.</p>
 					</article>
 				</div>
 
@@ -270,9 +270,9 @@ export const dashboardTemplate = `
 								Ver todos
 							</button>
 							<div class="info-tooltip">
-								<button class="info-button" type="button" aria-label="Informaci&oacute;n sobre Mis avisos">i</button>
+								<button class="info-button" type="button" aria-label="Información sobre Mis avisos">i</button>
 								<div class="tooltip-content" role="tooltip">
-									En esta tarjeta se mostrar&aacute;n recetas que caducan en los pr&oacute;ximos 10 d&iacute;as, citas programadas, futuras citas canceladas y vacunas, pruebas e informes de los &uacute;ltimos 10 d&iacute;as.
+									En esta tarjeta se mostrarán recetas que caducan en los próximos 10 días, citas programadas, futuras citas canceladas y vacunas, pruebas e informes de los últimos 10 días.
 								</div>
 							</div>
 						</div>

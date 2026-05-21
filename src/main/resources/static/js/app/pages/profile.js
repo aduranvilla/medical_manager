@@ -36,11 +36,11 @@ export const profileTemplate = `
 							<strong>{{ state.profileForm.dateOfBirth ? formatDate(state.profileForm.dateOfBirth) : 'No registrada' }}</strong>
 						</div>
 						<div class="profile-detail" v-if="isPatient()">
-							<span>Grupo sangu&iacute;neo</span>
+							<span>Grupo sanguíneo</span>
 							<strong>{{ state.profileForm.bloodType || 'No registrado' }}</strong>
 						</div>
 						<div class="profile-detail" v-if="isPatient()">
-							<span>N&uacute;mero de seguro</span>
+							<span>Número de seguro</span>
 							<strong>{{ state.profileForm.insuranceNumber || 'No registrado' }}</strong>
 						</div>
 						<div class="profile-detail" v-if="isPatient()">
@@ -52,7 +52,7 @@ export const profileTemplate = `
 							<strong>{{ state.profileForm.specialty }}</strong>
 						</div>
 						<div class="profile-detail" v-if="isProfessional()">
-							<span>N&uacute;mero de licencia</span>
+							<span>Número de licencia</span>
 							<strong>{{ state.profileForm.licenseNumber }}</strong>
 						</div>
 						<div class="form-feedback" v-if="state.actionTarget === 'profile' && state.actionSuccess">{{ state.actionSuccess }}</div>
@@ -80,11 +80,11 @@ export const profileTemplate = `
 							<input v-model="state.profileForm.dateOfBirth" type="date">
 						</label>
 						<label class="profile-blood-type-field" v-if="isPatient()">
-							<span>Grupo sangu&iacute;neo</span>
+							<span>Grupo sanguíneo</span>
 							<input v-model="state.profileForm.bloodType" type="text" maxlength="8">
 						</label>
 						<label class="profile-full-name-field" v-if="isPatient()">
-							<span>N&uacute;mero de seguro</span>
+							<span>Número de seguro</span>
 							<input v-model="state.profileForm.insuranceNumber" type="text" maxlength="60">
 						</label>
 						<label class="profile-allergies-field" v-if="isPatient()">
@@ -96,7 +96,7 @@ export const profileTemplate = `
 							<input v-model="state.profileForm.specialty" type="text" maxlength="120" required>
 						</label>
 						<label v-if="isProfessional()">
-							<span>N&uacute;mero de licencia</span>
+							<span>Número de licencia</span>
 							<input v-model="state.profileForm.licenseNumber" type="text" maxlength="60" required>
 						</label>
 						<div class="form-feedback" v-if="state.actionTarget === 'profile' && state.actionSuccess">{{ state.actionSuccess }}</div>
@@ -113,20 +113,20 @@ export const profileTemplate = `
 				</article>
 
 				<article class="card">
-					<h2>Contrase&ntilde;a</h2>
+					<h2>Contraseña</h2>
 					<form class="form" @submit.prevent="submitPassword">
 						<label class="profile-full-name-field">
-							<span>Contrase&ntilde;a actual</span>
+							<span>Contraseña actual</span>
 							<input v-model="state.passwordForm.currentPassword" type="password" autocomplete="current-password" required>
 						</label>
 						<label class="profile-full-name-field">
-							<span>Nueva contrase&ntilde;a</span>
+							<span>Nueva contraseña</span>
 							<input v-model="state.passwordForm.newPassword" type="password" autocomplete="new-password" minlength="6" maxlength="120" required>
 						</label>
 						<div class="form-feedback" v-if="state.actionTarget === 'password' && state.actionSuccess">{{ state.actionSuccess }}</div>
 						<div class="form-feedback error" v-if="state.actionTarget === 'password' && state.actionError">{{ state.actionError }}</div>
 						<button class="button" type="submit" :disabled="state.submitting">
-							{{ state.submitting ? 'Guardando...' : 'Cambiar contrase&ntilde;a' }}
+							{{ state.submitting ? 'Guardando...' : 'Cambiar contraseña' }}
 						</button>
 					</form>
 				</article>

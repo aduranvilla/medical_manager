@@ -7,6 +7,7 @@ import com.medical.medical_manager.dto.CreateVaccineRequest;
 import com.medical.medical_manager.dto.MedicalReportDto;
 import com.medical.medical_manager.dto.MedicalTestDto;
 import com.medical.medical_manager.dto.PrescriptionDto;
+import com.medical.medical_manager.dto.UpdatePrescriptionStatusRequest;
 import com.medical.medical_manager.dto.VaccineDto;
 import com.medical.medical_manager.exception.ResourceNotFoundException;
 import com.medical.medical_manager.model.MedicalReport;
@@ -115,7 +116,7 @@ class ClinicalRecordPortalService {
 	}
 
 	@Transactional
-	public PrescriptionDto togglePrescriptionActive(String username, Long prescriptionId) {
+	public PrescriptionDto updatePrescriptionActive(String username, Long prescriptionId, UpdatePrescriptionStatusRequest request) {
 		UserAccount user = commonService.findUser(username);
 		commonService.requireRole(user, Role.PROFESSIONAL, "Solo un profesional puede modificar recetas");
 
@@ -126,13 +127,13 @@ class ClinicalRecordPortalService {
 			throw new ResponseStatusException(FORBIDDEN, "No puedes modificar una receta que no te pertenece");
 		}
 
-		prescription.setActive(!prescription.isActive());
+		prescription.setActive(request.active());
 		return mapper.toPrescriptionDto(prescription);
 	}
 
 	@Transactional
 	public MedicalReportDto createMedicalReport(String username, CreateMedicalReportRequest request) {
-		Professional professional = requireProfessional(username, "Solo un profesional puede crear informes medicos");
+		Professional professional = requireProfessional(username, "Solo un profesional puede crear informes médicos");
 		Patient patient = commonService.findPatientById(request.patientId());
 
 		MedicalReport report = new MedicalReport();
@@ -148,7 +149,7 @@ class ClinicalRecordPortalService {
 
 	@Transactional
 	public MedicalTestDto createMedicalTest(String username, CreateMedicalTestRequest request) {
-		Professional professional = requireProfessional(username, "Solo un profesional puede registrar pruebas medicas");
+		Professional professional = requireProfessional(username, "Solo un profesional puede registrar pruebas médicas");
 		Patient patient = commonService.findPatientById(request.patientId());
 
 		MedicalTest medicalTest = new MedicalTest();

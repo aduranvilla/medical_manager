@@ -10,12 +10,12 @@ export const alertsTemplate = `
 					<div class="card-heading">
 						<h2>Mis avisos</h2>
 						<div class="info-tooltip">
-							<button class="info-button" type="button" aria-label="Informaci&oacute;n sobre Mis avisos">i</button>
+							<button class="info-button" type="button" aria-label="Información sobre Mis avisos">i</button>
 							<div class="tooltip-content" role="tooltip" v-if="isProfessional()">
-								En esta tarjeta se mostrar&aacute;n pacientes con cita hoy, futuras citas canceladas, recetas que caducan en los pr&oacute;ximos 10 d&iacute;as, e informes, pruebas y vacunas de los &uacute;ltimos 7 d&iacute;as.
+								En esta tarjeta se mostrarán pacientes con cita hoy, futuras citas canceladas, recetas que caducan en los próximos 10 días, e informes, pruebas y vacunas de los últimos 7 días.
 							</div>
 							<div class="tooltip-content" role="tooltip" v-else>
-								En esta tarjeta se mostrar&aacute;n recetas que caducan en los pr&oacute;ximos 10 d&iacute;as, citas programadas, futuras citas canceladas y vacunas, pruebas e informes de los &uacute;ltimos 10 d&iacute;as.
+								En esta tarjeta se mostrarán recetas que caducan en los próximos 10 días, citas programadas, futuras citas canceladas y vacunas, pruebas e informes de los últimos 10 días.
 							</div>
 						</div>
 					</div>

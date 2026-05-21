@@ -7,7 +7,7 @@ export const medicalTestsTemplate = `
 
 			<section class="grid medical-tests-grid" v-if="!state.loading && !state.error && state.currentPage === PAGES.medicalTests">
 				<article class="card card-wide medical-tests-filter-card">
-					<h2>Pruebas m&eacute;dicas</h2>
+					<h2>Pruebas médicas</h2>
 					<form class="form medical-tests-filter">
 						<label v-if="isProfessional()">
 							<span>Paciente</span>
@@ -31,7 +31,7 @@ export const medicalTestsTemplate = `
 				</article>
 
 				<article class="card medical-test-entry-card" v-if="isProfessional()">
-					<h2>Nueva prueba m&eacute;dica</h2>
+					<h2>Nueva prueba médica</h2>
 					<p class="empty">Registra una prueba realizada a un paciente.</p>
 					<form class="form" @submit.prevent="submitMedicalTest">
 						<label>
@@ -57,7 +57,7 @@ export const medicalTestsTemplate = `
 						<div class="form-feedback" v-if="state.actionTarget === 'medicalTest' && state.actionSuccess">{{ state.actionSuccess }}</div>
 						<div class="form-feedback error" v-if="state.actionTarget === 'medicalTest' && state.actionError">{{ state.actionError }}</div>
 						<button class="button" type="submit" :disabled="state.submitting || !state.medicalTestFilters.patientId">
-							{{ state.submitting ? 'Guardando...' : 'Crear prueba m\u00e9dica' }}
+							{{ state.submitting ? 'Guardando...' : 'Crear prueba médica' }}
 						</button>
 					</form>
 				</article>
@@ -77,7 +77,7 @@ export const medicalTestsTemplate = `
 							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay pruebas m&eacute;dicas registradas.</p>
+					<p class="empty" v-else>No hay pruebas médicas registradas.</p>
 				</article>
 			</section>
 `;

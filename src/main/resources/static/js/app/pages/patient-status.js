@@ -8,7 +8,7 @@ export const patientStatusTemplate = `
 			<section class="grid patient-overview-grid" v-if="!state.loading && !state.error && state.currentPage === PAGES.patientStatus">
 				<article class="card card-wide" v-if="isPatient()">
 					<div class="card-heading">
-						<h2>Mi historial cl&iacute;nico</h2>
+						<h2>Mi historial clínico</h2>
 						<button class="button secondary-button small-button" type="button" @click="downloadMyClinicalPdf">
 							Descargar PDF
 						</button>
@@ -23,11 +23,11 @@ export const patientStatusTemplate = `
 							<strong>{{ state.prescriptions.length }}</strong>
 						</div>
 						<div class="profile-detail">
-							<span>Informes m&eacute;dicos</span>
+							<span>Informes médicos</span>
 							<strong>{{ state.reports.length }}</strong>
 						</div>
 						<div class="profile-detail">
-							<span>Pruebas m&eacute;dicas</span>
+							<span>Pruebas médicas</span>
 							<strong>{{ state.dashboardMedicalTests.length }}</strong>
 						</div>
 						<div class="profile-detail">
@@ -61,7 +61,7 @@ export const patientStatusTemplate = `
 								<strong>{{ item.medication }}</strong>
 								<span class="status">{{ item.active ? 'ACTIVA' : 'INACTIVA' }}</span>
 							</div>
-							<div class="meta">{{ item.dosage }} | Emisi&oacute;n: {{ formatDate(item.issuedAt) }}</div>
+							<div class="meta">{{ item.dosage }} | Emisión: {{ formatDate(item.issuedAt) }}</div>
 							<div class="meta">Profesional: {{ item.professionalName }}</div>
 							<div class="meta" v-if="item.expiresAt">Caduca: {{ formatDate(item.expiresAt) }}</div>
 							<div class="meta">{{ item.instructions }}</div>
@@ -71,7 +71,7 @@ export const patientStatusTemplate = `
 				</article>
 
 				<article class="card patient-clinical-card" v-if="isPatient()">
-					<h2>Informes m&eacute;dicos</h2>
+					<h2>Informes médicos</h2>
 					<ul class="list" v-if="state.reports.length">
 						<li v-for="item in orderedReports()" :key="item.id">
 							<div class="line">
@@ -83,11 +83,11 @@ export const patientStatusTemplate = `
 							<div class="meta" v-if="item.treatmentPlan">{{ item.treatmentPlan }}</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay informes m&eacute;dicos registrados.</p>
+					<p class="empty" v-else>No hay informes médicos registrados.</p>
 				</article>
 
 				<article class="card patient-clinical-card" v-if="isPatient()">
-					<h2>Pruebas m&eacute;dicas</h2>
+					<h2>Pruebas médicas</h2>
 					<ul class="list" v-if="state.dashboardMedicalTests.length">
 						<li v-for="item in orderedDashboardMedicalTests()" :key="item.id">
 							<div class="line">
@@ -99,7 +99,7 @@ export const patientStatusTemplate = `
 							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay pruebas m&eacute;dicas registradas.</p>
+					<p class="empty" v-else>No hay pruebas médicas registradas.</p>
 				</article>
 
 				<article class="card card-wide" v-if="isPatient()">
@@ -119,8 +119,8 @@ export const patientStatusTemplate = `
 				</article>
 
 				<article class="card card-wide" v-if="!isPatient()">
-					<h2>Mi historial cl&iacute;nico</h2>
-					<p class="empty">Esta vista esta disponible para perfiles de paciente.</p>
+					<h2>Mi historial clínico</h2>
+					<p class="empty">Esta vista está disponible para perfiles de paciente.</p>
 				</article>
 			</section>
 `;

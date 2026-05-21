@@ -121,7 +121,7 @@ class PatientPdfPortalService {
 		pdf.addLine("DNI/NIE: " + formatPdfValue(details.documentNumber()));
 		pdf.addLine("Fecha de nacimiento: " + formatPdfValue(details.dateOfBirth()));
 		pdf.addLine("Seguro: " + formatPdfValue(details.insuranceNumber()));
-		pdf.addLine("Grupo sanguineo: " + formatPdfValue(details.bloodType()));
+		pdf.addLine("Grupo sanguíneo: " + formatPdfValue(details.bloodType()));
 		pdf.addWrappedLine("Alergias: " + formatPdfValue(details.allergies()));
 		pdf.addLine("Estado: " + (details.enabled() ? "Activo" : "Inactivo"));
 
@@ -171,9 +171,9 @@ class PatientPdfPortalService {
 	}
 
 	private void addMedicalTests(PdfTextDocument pdf, List<MedicalTestDto> medicalTests) {
-		pdf.addSection("Pruebas medicas");
+		pdf.addSection("Pruebas médicas");
 		if (medicalTests.isEmpty()) {
-			pdf.addLine("No hay pruebas medicas registradas.");
+			pdf.addLine("No hay pruebas médicas registradas.");
 			return;
 		}
 
@@ -188,9 +188,9 @@ class PatientPdfPortalService {
 	}
 
 	private void addReports(PdfTextDocument pdf, List<MedicalReportDto> reports) {
-		pdf.addSection("Informes medicos");
+		pdf.addSection("Informes médicos");
 		if (reports.isEmpty()) {
-			pdf.addLine("No hay informes medicos registrados.");
+			pdf.addLine("No hay informes médicos registrados.");
 			return;
 		}
 

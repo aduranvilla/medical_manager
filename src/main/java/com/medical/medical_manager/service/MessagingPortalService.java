@@ -110,7 +110,7 @@ class MessagingPortalService {
 		if (user.getRole() == Role.PROFESSIONAL) {
 			return participants.patient().getUserAccount();
 		}
-		throw new ResponseStatusException(FORBIDDEN, "Un administrador no puede enviar mensajes clinicos");
+		throw new ResponseStatusException(FORBIDDEN, "Un administrador no puede enviar mensajes clínicos");
 	}
 
 	private MessageThreadDto findThread(List<MessageThreadDto> threads, Message message) {
@@ -177,7 +177,7 @@ class MessagingPortalService {
 		if (user.getRole() == Role.PROFESSIONAL) {
 			return resolveParticipantsForProfessional(user, patientId, professionalId);
 		}
-		throw new ResponseStatusException(FORBIDDEN, "Un administrador no puede acceder a mensajes clinicos");
+		throw new ResponseStatusException(FORBIDDEN, "Un administrador no puede acceder a mensajes clínicos");
 	}
 
 	private MessageParticipants resolveParticipantsForPatient(UserAccount user, Long patientId, Long professionalId) {

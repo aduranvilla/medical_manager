@@ -137,7 +137,7 @@ class AppointmentPortalService {
 		}
 		LocalTime time = scheduledAt.toLocalTime();
 		if (time.isBefore(FIRST_APPOINTMENT_TIME) || time.isAfter(LAST_APPOINTMENT_TIME.minusMinutes(APPOINTMENT_DURATION_MINUTES))) {
-			throw new ResponseStatusException(BAD_REQUEST, "La hora seleccionada no esta dentro del horario disponible");
+			throw new ResponseStatusException(BAD_REQUEST, "La hora seleccionada no está dentro del horario disponible");
 		}
 
 		LocalDateTime slotStart = scheduledAt;
