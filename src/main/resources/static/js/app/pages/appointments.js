@@ -72,7 +72,7 @@ export const appointmentsTemplate = `
 					<div class="calendar-appointments" v-if="selectedCalendarAppointments().length">
 						<h3>{{ selectedCalendarDateLabel() }}</h3>
 						<ul class="list">
-							<li v-for="item in selectedCalendarAppointments()" :key="item.id">
+							<li v-for="item in visibleItems('appointmentCalendarAppointments', selectedCalendarAppointments())" :key="item.id">
 								<div class="line">
 									<strong>{{ formatTime(item.scheduledAt) }} - {{ item.reason }}</strong>
 									<span class="status" :class="normalizeStatus(item.status)">{{ formatAppointmentStatus(item.status) }}</span>
@@ -81,6 +81,9 @@ export const appointmentsTemplate = `
 								<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 							</li>
 						</ul>
+						<div class="more-results-action" v-if="hasMoreItems('appointmentCalendarAppointments', selectedCalendarAppointments())">
+							<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('appointmentCalendarAppointments')"></p-button>
+						</div>
 					</div>
 				</article>
 
@@ -89,7 +92,7 @@ export const appointmentsTemplate = `
 					<div class="form-feedback" v-if="state.actionTarget === 'appointmentCancel' && state.actionSuccess">{{ state.actionSuccess }}</div>
 					<div class="form-feedback error" v-if="state.actionTarget === 'appointmentCancel' && state.actionError">{{ state.actionError }}</div>
 					<ul class="list" v-if="state.appointments.length">
-						<li v-for="item in (isPatient() ? orderedPatientAppointments() : state.appointments)" :key="item.id">
+						<li v-for="item in visibleItems('appointments', isPatient() ? orderedPatientAppointments() : state.appointments)" :key="item.id">
 							<div class="line">
 								<strong>{{ item.reason }}</strong>
 								<span class="status" :class="normalizeStatus(item.status)">{{ formatAppointmentStatus(item.status) }}</span>
@@ -103,7 +106,10 @@ export const appointmentsTemplate = `
 							</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay citas registradas.</p>
+					<div class="more-results-action" v-if="hasMoreItems('appointments', isPatient() ? orderedPatientAppointments() : state.appointments)">
+						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('appointments')"></p-button>
+					</div>
+					<p class="empty" v-if="!(isPatient() ? orderedPatientAppointments() : state.appointments).length">No hay citas registradas.</p>
 				</article>
 			</section>
 `;

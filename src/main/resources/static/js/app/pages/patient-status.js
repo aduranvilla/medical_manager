@@ -40,7 +40,7 @@ export const patientStatusTemplate = `
 				<article class="card patient-clinical-card" v-if="isPatient()">
 					<h2>Citas</h2>
 					<ul class="list" v-if="state.appointments.length">
-						<li v-for="item in state.appointments" :key="item.id">
+						<li v-for="item in visibleItems('patientStatusAppointments', state.appointments)" :key="item.id">
 							<div class="line">
 								<strong>{{ item.reason }}</strong>
 								<span class="status" :class="normalizeStatus(item.status)">{{ formatAppointmentStatus(item.status) }}</span>
@@ -50,13 +50,16 @@ export const patientStatusTemplate = `
 							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay citas registradas.</p>
+					<div class="more-results-action" v-if="hasMoreItems('patientStatusAppointments', state.appointments)">
+						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('patientStatusAppointments')"></p-button>
+					</div>
+					<p class="empty" v-if="!state.appointments.length">No hay citas registradas.</p>
 				</article>
 
 				<article class="card patient-clinical-card" v-if="isPatient()">
 					<h2>Recetas</h2>
 					<ul class="list" v-if="state.prescriptions.length">
-						<li v-for="item in orderedPrescriptions()" :key="item.id">
+						<li v-for="item in visibleItems('patientStatusPrescriptions', orderedPrescriptions())" :key="item.id">
 							<div class="line">
 								<strong>{{ item.medication }}</strong>
 								<span class="status">{{ item.active ? 'ACTIVA' : 'INACTIVA' }}</span>
@@ -67,13 +70,16 @@ export const patientStatusTemplate = `
 							<div class="meta">{{ item.instructions }}</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay recetas registradas.</p>
+					<div class="more-results-action" v-if="hasMoreItems('patientStatusPrescriptions', orderedPrescriptions())">
+						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('patientStatusPrescriptions')"></p-button>
+					</div>
+					<p class="empty" v-if="!state.prescriptions.length">No hay recetas registradas.</p>
 				</article>
 
 				<article class="card patient-clinical-card" v-if="isPatient()">
 					<h2>Informes médicos</h2>
 					<ul class="list" v-if="state.reports.length">
-						<li v-for="item in orderedReports()" :key="item.id">
+						<li v-for="item in visibleItems('patientStatusReports', orderedReports())" :key="item.id">
 							<div class="line">
 								<strong>{{ item.diagnosis }}</strong>
 								<span class="status">INFORME</span>
@@ -83,13 +89,16 @@ export const patientStatusTemplate = `
 							<div class="meta" v-if="item.treatmentPlan">{{ item.treatmentPlan }}</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay informes médicos registrados.</p>
+					<div class="more-results-action" v-if="hasMoreItems('patientStatusReports', orderedReports())">
+						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('patientStatusReports')"></p-button>
+					</div>
+					<p class="empty" v-if="!state.reports.length">No hay informes médicos registrados.</p>
 				</article>
 
 				<article class="card patient-clinical-card" v-if="isPatient()">
 					<h2>Pruebas médicas</h2>
 					<ul class="list" v-if="state.dashboardMedicalTests.length">
-						<li v-for="item in orderedDashboardMedicalTests()" :key="item.id">
+						<li v-for="item in visibleItems('patientStatusMedicalTests', orderedDashboardMedicalTests())" :key="item.id">
 							<div class="line">
 								<strong>{{ item.testName }}</strong>
 								<span class="status">PRUEBA</span>
@@ -99,13 +108,16 @@ export const patientStatusTemplate = `
 							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay pruebas médicas registradas.</p>
+					<div class="more-results-action" v-if="hasMoreItems('patientStatusMedicalTests', orderedDashboardMedicalTests())">
+						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('patientStatusMedicalTests')"></p-button>
+					</div>
+					<p class="empty" v-if="!state.dashboardMedicalTests.length">No hay pruebas médicas registradas.</p>
 				</article>
 
 				<article class="card card-wide" v-if="isPatient()">
 					<h2>Vacunas</h2>
 					<ul class="list" v-if="state.vaccineResults.length">
-						<li v-for="item in orderedVaccineResults()" :key="item.id">
+						<li v-for="item in visibleItems('patientStatusVaccines', orderedVaccineResults())" :key="item.id">
 							<div class="line">
 								<strong>{{ item.name }}</strong>
 								<span class="status">VACUNA</span>
@@ -115,7 +127,10 @@ export const patientStatusTemplate = `
 							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay vacunas registradas.</p>
+					<div class="more-results-action" v-if="hasMoreItems('patientStatusVaccines', orderedVaccineResults())">
+						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('patientStatusVaccines')"></p-button>
+					</div>
+					<p class="empty" v-if="!state.vaccineResults.length">No hay vacunas registradas.</p>
 				</article>
 
 				<article class="card card-wide" v-if="!isPatient()">

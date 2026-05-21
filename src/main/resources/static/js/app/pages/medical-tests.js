@@ -66,7 +66,7 @@ export const medicalTestsTemplate = `
 					<h2>Pruebas Realizadas</h2>
 					<div class="form-feedback error" v-if="state.medicalTestError">{{ state.medicalTestError }}</div>
 					<ul class="list" v-else-if="state.medicalTests.length">
-						<li v-for="item in orderedMedicalTests()" :key="item.id">
+						<li v-for="item in visibleItems('medicalTests', orderedMedicalTests())" :key="item.id">
 							<div class="line">
 								<strong>{{ item.testName }}</strong>
 								<span class="status">PRUEBA</span>
@@ -77,7 +77,10 @@ export const medicalTestsTemplate = `
 							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay pruebas médicas registradas.</p>
+					<div class="more-results-action" v-if="hasMoreItems('medicalTests', orderedMedicalTests())">
+						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('medicalTests')"></p-button>
+					</div>
+					<p class="empty" v-if="!state.medicalTests.length">No hay pruebas médicas registradas.</p>
 				</article>
 			</section>
 `;

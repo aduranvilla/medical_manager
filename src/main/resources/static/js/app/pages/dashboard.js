@@ -150,7 +150,7 @@ export const dashboardTemplate = `
 						<div class="calendar-appointments" v-if="selectedCalendarAppointments().length">
 							<h3>{{ selectedCalendarDateLabel() }}</h3>
 							<ul class="list">
-								<li v-for="item in selectedCalendarAppointments()" :key="item.id">
+								<li v-for="item in visibleItems('dashboardProfessionalCalendarAppointments', selectedCalendarAppointments())" :key="item.id">
 									<div class="line">
 										<strong>{{ formatTime(item.scheduledAt) }} - {{ item.reason }}</strong>
 										<span class="status" :class="normalizeStatus(item.status)">{{ formatAppointmentStatus(item.status) }}</span>
@@ -159,6 +159,9 @@ export const dashboardTemplate = `
 									<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 								</li>
 							</ul>
+							<div class="more-results-action" v-if="hasMoreItems('dashboardProfessionalCalendarAppointments', selectedCalendarAppointments())">
+								<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('dashboardProfessionalCalendarAppointments')"></p-button>
+							</div>
 						</div>
 					</article>
 
@@ -233,7 +236,7 @@ export const dashboardTemplate = `
 						<div class="calendar-appointments" v-if="selectedCalendarAppointments().length">
 							<h3>{{ selectedCalendarDateLabel() }}</h3>
 							<ul class="list">
-								<li v-for="item in selectedCalendarAppointments()" :key="item.id">
+								<li v-for="item in visibleItems('dashboardPatientCalendarAppointments', selectedCalendarAppointments())" :key="item.id">
 									<div class="line">
 										<strong>{{ formatTime(item.scheduledAt) }} - {{ item.reason }}</strong>
 										<span class="status" :class="normalizeStatus(item.status)">{{ formatAppointmentStatus(item.status) }}</span>
@@ -242,6 +245,9 @@ export const dashboardTemplate = `
 									<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 								</li>
 							</ul>
+							<div class="more-results-action" v-if="hasMoreItems('dashboardPatientCalendarAppointments', selectedCalendarAppointments())">
+								<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('dashboardPatientCalendarAppointments')"></p-button>
+							</div>
 						</div>
 					</article>
 

@@ -33,7 +33,7 @@ export const messagesTemplate = `
 							<p-button
 								class="message-thread-button"
 								type="button"
-								v-for="item in state.messageThreads"
+								v-for="item in visibleItems('messageThreads', state.messageThreads)"
 								:key="messageThreadKey(item.patientId, item.professionalId)"
 								:class="{ selected: selectedMessageThreadKey() === messageThreadKey(item.patientId, item.professionalId) }"
 								@click="openMessageThread(item.patientId, item.professionalId)"
@@ -44,7 +44,10 @@ export const messagesTemplate = `
 								<span class="message-thread-meta">{{ formatDate(item.lastMessageAt) }} <span v-if="formatTime(item.lastMessageAt)">| {{ formatTime(item.lastMessageAt) }}</span></span>
 							</p-button>
 						</div>
-						<p class="empty" v-else>No hay conversaciones iniciadas.</p>
+						<div class="more-results-action" v-if="hasMoreItems('messageThreads', state.messageThreads)">
+							<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('messageThreads')"></p-button>
+						</div>
+						<p class="empty" v-if="!state.messageThreads.length">No hay conversaciones iniciadas.</p>
 					</div>
 				</article>
 
@@ -60,7 +63,7 @@ export const messagesTemplate = `
 					<div class="message-list" v-else-if="state.selectedMessageThread">
 						<div
 							class="message-bubble"
-							v-for="item in state.messages"
+							v-for="item in visibleItems('messages', state.messages)"
 							:key="item.id"
 							:class="{ own: item.sentByCurrentUser }"
 						>
@@ -69,6 +72,9 @@ export const messagesTemplate = `
 								<span>{{ formatDate(item.sentAt) }} <span v-if="formatTime(item.sentAt)">| {{ formatTime(item.sentAt) }}</span></span>
 							</div>
 							<p>{{ item.content }}</p>
+						</div>
+						<div class="more-results-action" v-if="hasMoreItems('messages', state.messages)">
+							<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('messages')"></p-button>
 						</div>
 						<p class="empty" v-if="!state.messages.length">Todavía no hay mensajes en esta conversación.</p>
 					</div>

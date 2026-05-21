@@ -20,7 +20,7 @@ export const alertsTemplate = `
 						</div>
 					</div>
 					<ul class="list" v-if="state.alerts.length">
-						<li v-for="item in state.alerts" :key="item.type + item.date + item.title">
+						<li v-for="item in visibleItems('alerts', state.alerts)" :key="item.type + item.date + item.title">
 							<div class="line">
 								<strong>{{ item.title }}</strong>
 								<span class="status" :class="item.severity.toLowerCase()">{{ item.type }}</span>
@@ -31,7 +31,10 @@ export const alertsTemplate = `
 							<div class="meta" v-if="isProfessional() && item.patientName">Paciente: {{ item.patientName }}</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay avisos importantes.</p>
+					<div class="more-results-action" v-if="hasMoreItems('alerts', state.alerts)">
+						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('alerts')"></p-button>
+					</div>
+					<p class="empty" v-if="!state.alerts.length">No hay avisos importantes.</p>
 				</article>
 			</section>
 `;

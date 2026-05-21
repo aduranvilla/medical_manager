@@ -87,6 +87,7 @@ const ROLE_TEXT = {
 
 const UPCOMING_APPOINTMENT_LIMIT = 3;
 const CALENDAR_WEEK_LENGTH = 7;
+const LIST_PAGE_SIZE = 10;
 
 const getPageFromPath = () => {
 	const route = Object.entries(ROUTES).find(([_page, path]) => path === window.location.pathname);
@@ -119,6 +120,7 @@ const app = createApp({
 		};
 
 		const resetPageSelections = () => {
+			state.visibleListCounts = {};
 			state.appointmentForm.professionalId = "";
 			state.appointmentForm.date = "";
 			state.appointmentForm.time = "";
@@ -513,6 +515,11 @@ const app = createApp({
 			: "";
 		const messageContactOptions = () => isPatient() ? state.professionals : state.patients;
 		const formatMessageContact = (item) => isPatient() ? formatProfessionalSummary(item) : formatPatientSummary(item);
+		const visibleItems = (key, items) => items.slice(0, state.visibleListCounts[key] || LIST_PAGE_SIZE);
+		const hasMoreItems = (key, items) => items.length > (state.visibleListCounts[key] || LIST_PAGE_SIZE);
+		const showMoreItems = (key) => {
+			state.visibleListCounts[key] = (state.visibleListCounts[key] || LIST_PAGE_SIZE) + LIST_PAGE_SIZE;
+		};
 		const selectedMessageThreadTitle = () => {
 			if (!state.selectedMessageThread) {
 				return "Seleccione una conversación";
@@ -530,7 +537,7 @@ const app = createApp({
 				})
 				: state.patients;
 
-			return patients.slice(0, 8);
+			return patients;
 		};
 		const setPage = (page, path) => {
 			resetActionMessages();
@@ -880,6 +887,9 @@ const app = createApp({
 			selectedMessageThreadKey,
 			messageContactOptions,
 			formatMessageContact,
+			visibleItems,
+			hasMoreItems,
+			showMoreItems,
 			selectedMessageThreadTitle,
 			filteredPatients,
 			setPage,

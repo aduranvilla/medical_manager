@@ -53,7 +53,7 @@ export const medicalReportsTemplate = `
 					<h2>Informes del paciente</h2>
 					<div class="form-feedback error" v-if="state.medicalReportResultError">{{ state.medicalReportResultError }}</div>
 					<ul class="list" v-else-if="state.medicalReportResults.length">
-						<li v-for="item in orderedMedicalReportResults()" :key="item.id">
+						<li v-for="item in visibleItems('medicalReportResults', orderedMedicalReportResults())" :key="item.id">
 							<div class="line">
 								<strong>{{ item.diagnosis }}</strong>
 								<span class="status">CONSULTA</span>
@@ -63,7 +63,10 @@ export const medicalReportsTemplate = `
 							<div class="meta" v-if="item.treatmentPlan">{{ item.treatmentPlan }}</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay informes médicos para el paciente seleccionado.</p>
+					<div class="more-results-action" v-if="hasMoreItems('medicalReportResults', orderedMedicalReportResults())">
+						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('medicalReportResults')"></p-button>
+					</div>
+					<p class="empty" v-if="!state.medicalReportResults.length">No hay informes médicos para el paciente seleccionado.</p>
 				</article>
 
 				<article class="card card-wide" v-if="!isProfessional()">

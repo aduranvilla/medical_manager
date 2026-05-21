@@ -4,7 +4,7 @@ export const adminUsersTemplate = `
 					<h2>Administración de usuarios</h2>
 					<div class="form-feedback error" v-if="state.adminUserError">{{ state.adminUserError }}</div>
 					<ul class="list admin-user-list" v-else-if="state.adminUsers.length">
-						<li v-for="item in orderedAdminUsers()" :key="item.id" :class="{ selected: state.selectedAdminUser && state.selectedAdminUser.id === item.id }">
+						<li v-for="item in visibleItems('adminUsers', orderedAdminUsers())" :key="item.id" :class="{ selected: state.selectedAdminUser && state.selectedAdminUser.id === item.id }">
 							<div class="line">
 								<strong>{{ item.fullName }}</strong>
 								<span class="status" :class="{ canceled: !item.enabled }">{{ item.enabled ? 'ACTIVO' : 'INACTIVO' }}</span>
@@ -18,7 +18,10 @@ export const adminUsersTemplate = `
 							</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay usuarios registrados.</p>
+					<div class="more-results-action" v-if="hasMoreItems('adminUsers', orderedAdminUsers())">
+						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('adminUsers')"></p-button>
+					</div>
+					<p class="empty" v-if="!orderedAdminUsers().length">No hay usuarios registrados.</p>
 				</article>
 
 				<article class="card admin-user-edit-card">

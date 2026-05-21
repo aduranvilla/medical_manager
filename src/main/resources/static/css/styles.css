@@ -116,6 +116,42 @@ body {
 	color: var(--danger);
 }
 
+.error-panel {
+	text-align: center;
+}
+
+.error-panel .login-logo {
+	width: 120px;
+	height: 120px;
+}
+
+.error-status {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 74px;
+	margin-bottom: 12px;
+	padding: 8px 14px;
+	border-radius: 999px;
+	background: var(--primary-soft);
+	color: var(--primary);
+	font-size: 1.15rem;
+	font-weight: 800;
+}
+
+.error-actions {
+	display: flex;
+	justify-content: center;
+	margin-top: 18px;
+}
+
+.error-actions .button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	text-decoration: none;
+}
+
 .loading {
 	padding: 32px;
 	background: var(--surface);
@@ -520,6 +556,11 @@ body {
 	display: flex;
 	justify-content: flex-end;
 	margin-top: 10px;
+}
+
+.more-results-action {
+	margin-top: 10px;
+	text-align: center;
 }
 
 .status {

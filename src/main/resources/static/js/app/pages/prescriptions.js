@@ -59,7 +59,7 @@ export const prescriptionsTemplate = `
 					<div class="form-feedback error" v-if="state.actionTarget === 'prescriptionToggle' && state.actionError">{{ state.actionError }}</div>
 					<div class="form-feedback error" v-if="state.prescriptionResultError">{{ state.prescriptionResultError }}</div>
 					<ul class="list" v-else-if="state.prescriptionResults.length">
-						<li v-for="item in orderedPrescriptionResults()" :key="item.id">
+						<li v-for="item in visibleItems('prescriptionResults', orderedPrescriptionResults())" :key="item.id">
 							<div class="line">
 								<strong>{{ item.medication }}</strong>
 								<span class="status">{{ item.active ? 'ACTIVA' : 'INACTIVA' }}</span>
@@ -76,13 +76,16 @@ export const prescriptionsTemplate = `
 							</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay recetas para el paciente seleccionado.</p>
+					<div class="more-results-action" v-if="hasMoreItems('prescriptionResults', orderedPrescriptionResults())">
+						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('prescriptionResults')"></p-button>
+					</div>
+					<p class="empty" v-if="!state.prescriptionResults.length">No hay recetas para el paciente seleccionado.</p>
 				</article>
 
 				<article class="card card-wide" v-if="isPatient()">
 					<h2>Mis recetas</h2>
 					<ul class="list" v-if="state.prescriptions.length">
-						<li v-for="item in orderedPrescriptions()" :key="item.id">
+						<li v-for="item in visibleItems('prescriptions', orderedPrescriptions())" :key="item.id">
 							<div class="line">
 								<strong>{{ item.medication }}</strong>
 								<span class="status">{{ item.active ? 'ACTIVA' : 'INACTIVA' }}</span>
@@ -94,7 +97,10 @@ export const prescriptionsTemplate = `
 							<div class="meta">{{ item.instructions }}</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay recetas registradas.</p>
+					<div class="more-results-action" v-if="hasMoreItems('prescriptions', orderedPrescriptions())">
+						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('prescriptions')"></p-button>
+					</div>
+					<p class="empty" v-if="!state.prescriptions.length">No hay recetas registradas.</p>
 				</article>
 			</section>
 `;

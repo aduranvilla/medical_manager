@@ -57,7 +57,7 @@ export const vaccinesTemplate = `
 					<h2>{{ isPatient() ? 'Mis vacunas' : 'Vacunas del paciente' }}</h2>
 					<div class="form-feedback error" v-if="state.vaccineResultError">{{ state.vaccineResultError }}</div>
 					<ul class="list" v-else-if="state.vaccineResults.length">
-						<li v-for="item in orderedVaccineResults()" :key="item.id">
+						<li v-for="item in visibleItems('vaccineResults', orderedVaccineResults())" :key="item.id">
 							<div class="line">
 								<strong>{{ item.name }}</strong>
 								<span class="status">VACUNA</span>
@@ -68,7 +68,10 @@ export const vaccinesTemplate = `
 							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay vacunas registradas.</p>
+					<div class="more-results-action" v-if="hasMoreItems('vaccineResults', orderedVaccineResults())">
+						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('vaccineResults')"></p-button>
+					</div>
+					<p class="empty" v-if="!state.vaccineResults.length">No hay vacunas registradas.</p>
 				</article>
 			</section>
 `;
