@@ -112,6 +112,10 @@ public class PortalService {
 		return appointmentPortalService.getAppointments(username, patientId);
 	}
 
+	public AppointmentDto getAppointment(String username, Long appointmentId) {
+		return appointmentPortalService.getAppointment(username, appointmentId);
+	}
+
 	public List<String> getAvailableAppointmentSlots(String username, Long professionalId, LocalDate date) {
 		return appointmentPortalService.getAvailableAppointmentSlots(username, professionalId, date);
 	}
@@ -123,6 +127,11 @@ public class PortalService {
 	@Transactional
 	public List<MessageDto> getMessages(String username, Long patientId, Long professionalId) {
 		return messagingPortalService.getMessages(username, patientId, professionalId);
+	}
+
+	@Transactional
+	public MessageDto getMessage(String username, Long messageId) {
+		return messagingPortalService.getMessage(username, messageId);
 	}
 
 	@Transactional
@@ -193,16 +202,32 @@ public class PortalService {
 		return clinicalRecordPortalService.getPrescriptions(username, patientId);
 	}
 
+	public PrescriptionDto getPrescription(String username, Long prescriptionId) {
+		return clinicalRecordPortalService.getPrescription(username, prescriptionId);
+	}
+
 	public List<MedicalReportDto> getReports(String username, Long patientId) {
 		return clinicalRecordPortalService.getReports(username, patientId);
+	}
+
+	public MedicalReportDto getMedicalReport(String username, Long medicalReportId) {
+		return clinicalRecordPortalService.getMedicalReport(username, medicalReportId);
 	}
 
 	public List<MedicalTestDto> getMedicalTests(String username, Long patientId, Long professionalId) {
 		return clinicalRecordPortalService.getMedicalTests(username, patientId, professionalId);
 	}
 
+	public MedicalTestDto getMedicalTest(String username, Long medicalTestId) {
+		return clinicalRecordPortalService.getMedicalTest(username, medicalTestId);
+	}
+
 	public List<VaccineDto> getVaccines(String username, Long patientId) {
 		return clinicalRecordPortalService.getVaccines(username, patientId);
+	}
+
+	public VaccineDto getVaccine(String username, Long vaccineId) {
+		return clinicalRecordPortalService.getVaccine(username, vaccineId);
 	}
 
 	public List<ProfessionalSummaryDto> getProfessionals() {

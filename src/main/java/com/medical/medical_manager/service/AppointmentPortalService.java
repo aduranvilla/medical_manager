@@ -54,6 +54,16 @@ class AppointmentPortalService {
 		return appointmentDtos;
 	}
 
+	public AppointmentDto getAppointment(String username, Long appointmentId) {
+		UserAccount user = commonService.findUser(username);
+		Appointment appointment = appointmentRepository.findById(appointmentId)
+				.orElseThrow(() -> new ResourceNotFoundException("Cita no encontrada: " + appointmentId));
+		if (!appointmentBelongsToUser(appointment, user)) {
+			throw new ResponseStatusException(FORBIDDEN, "No puedes consultar una cita que no te pertenece");
+		}
+		return mapper.toAppointmentDto(appointment);
+	}
+
 	private List<Appointment> findAppointments(String username, Long patientId, UserAccount user) {
 		if (user.getRole() == Role.PATIENT) {
 			Patient patient = commonService.findPatient(username);

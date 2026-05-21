@@ -35,7 +35,8 @@ async function request(path, options = {}) {
 	}
 
 	const body = await response.text();
-	return body ? JSON.parse(body) : null;
+	const parsedBody = body ? JSON.parse(body) : null;
+	return parsedBody?.content && Array.isArray(parsedBody.content) ? parsedBody.content : parsedBody;
 }
 
 function withQuery(path, filters = {}) {
