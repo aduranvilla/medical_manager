@@ -1,8 +1,8 @@
 export const patientsTemplate = `
 			<div class="page-actions" v-if="!state.loading && !state.error && state.currentPage === PAGES.patients">
-				<button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)">
+				<p-button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)" unstyled>
 					Volver al portal
-				</button>
+				</p-button>
 			</div>
 
 			<section class="grid patient-overview-grid" v-if="!state.loading && !state.error && state.currentPage === PAGES.patients">
@@ -18,9 +18,9 @@ export const patientsTemplate = `
 						<li v-for="item in filteredPatients()" :key="item.id">
 							<div class="line">
 								<strong>{{ item.fullName }}</strong>
-								<button class="button secondary-button small-button" type="button" @click="loadPatientOverview(item.id)" :disabled="state.loadingPatientOverview">
+								<p-button class="button secondary-button small-button" type="button" @click="loadPatientOverview(item.id)" :disabled="state.loadingPatientOverview" unstyled>
 									Ver paciente
-								</button>
+								</p-button>
 							</div>
 							<div class="meta">DNI/NIE: {{ formatDocumentNumber(item.documentNumber) }}</div>
 							<div class="meta">{{ formatInsurance(item.insuranceNumber) }}</div>
@@ -38,9 +38,9 @@ export const patientsTemplate = `
 						<h2>{{ state.selectedPatientDetails.fullName }}</h2>
 						<div class="patient-detail-actions">
 							<span class="status" :class="{ canceled: !state.selectedPatientDetails.enabled }">{{ state.selectedPatientDetails.enabled ? 'ACTIVO' : 'INACTIVO' }}</span>
-							<button class="button secondary-button small-button" type="button" @click="downloadPatientPdf">
+							<p-button class="button secondary-button small-button" type="button" @click="downloadPatientPdf" unstyled>
 								Descargar PDF
-							</button>
+							</p-button>
 						</div>
 					</div>
 					<div class="patient-detail-grid">

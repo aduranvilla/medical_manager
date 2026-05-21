@@ -12,9 +12,9 @@ export const adminUsersTemplate = `
 							<div class="meta">Usuario: {{ item.username }} | Rol: {{ formatRole(item.role) }}</div>
 							<div class="meta">Email: {{ item.email }}</div>
 							<div class="list-actions">
-								<button class="button secondary-button small-button" type="button" @click="editAdminUser(item)">
+								<p-button class="button secondary-button small-button" type="button" @click="editAdminUser(item)" unstyled>
 									Editar usuario
-								</button>
+								</p-button>
 							</div>
 						</li>
 					</ul>
@@ -52,12 +52,12 @@ export const adminUsersTemplate = `
 						<div class="form-feedback" v-if="state.actionTarget === 'adminUser' && state.actionSuccess">{{ state.actionSuccess }}</div>
 						<div class="form-feedback error" v-if="state.actionTarget === 'adminUser' && state.actionError">{{ state.actionError }}</div>
 						<div class="form-actions">
-							<button class="button" type="submit" :disabled="state.submitting">
+							<p-button class="button" type="submit" :disabled="state.submitting" unstyled>
 								{{ state.submitting ? 'Guardando...' : 'Guardar cambios' }}
-							</button>
-							<button class="button secondary-button" type="button" @click="cancelAdminUserEdit">
+							</p-button>
+							<p-button class="button secondary-button" type="button" @click="cancelAdminUserEdit" unstyled>
 								Cancelar
-							</button>
+							</p-button>
 						</div>
 					</form>
 				</article>

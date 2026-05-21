@@ -6,9 +6,9 @@ export const dashboardTemplate = `
 							<h2>Mi historial</h2>
 							<p class="empty">Consulta el estado completo de tus citas, recetas, informes, pruebas y vacunas.</p>
 						</div>
-						<button class="button secondary-button" type="button" @click="setPage(PAGES.patientStatus, ROUTES.patientStatus)">
+						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.patientStatus, ROUTES.patientStatus)" unstyled>
 							Ver historial
-						</button>
+						</p-button>
 					</article>
 
 					<article class="card portal-action-card">
@@ -16,9 +16,9 @@ export const dashboardTemplate = `
 							<h2>Citas</h2>
 							<p class="empty">Solicita una cita con un profesional sanitario.</p>
 						</div>
-						<button class="button secondary-button" type="button" @click="setPage(PAGES.appointments, ROUTES.appointments)">
+						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.appointments, ROUTES.appointments)" unstyled>
 							Solicitar cita
-						</button>
+						</p-button>
 					</article>
 
 					<article class="card portal-action-card">
@@ -26,9 +26,9 @@ export const dashboardTemplate = `
 							<h2>Recetas</h2>
 							<p class="empty">Consulta las recetas que tienes asignadas.</p>
 						</div>
-						<button class="button secondary-button" type="button" @click="setPage(PAGES.prescriptions, ROUTES.prescriptions)">
+						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.prescriptions, ROUTES.prescriptions)" unstyled>
 							Ver recetas
-						</button>
+						</p-button>
 					</article>
 
 					<article class="card portal-action-card">
@@ -36,9 +36,9 @@ export const dashboardTemplate = `
 							<h2>Pruebas médicas</h2>
 							<p class="empty">Consulta todas las pruebas médicas realizadas.</p>
 						</div>
-						<button class="button secondary-button" type="button" @click="setPage(PAGES.medicalTests, ROUTES.medicalTests)">
+						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.medicalTests, ROUTES.medicalTests)" unstyled>
 							Consultar pruebas médicas
-						</button>
+						</p-button>
 					</article>
 
 					<article class="card portal-action-card">
@@ -46,9 +46,9 @@ export const dashboardTemplate = `
 							<h2>Vacunas</h2>
 							<p class="empty">Consulta las vacunas que tienes suministradas.</p>
 						</div>
-						<button class="button secondary-button" type="button" @click="setPage(PAGES.vaccines, ROUTES.vaccines)">
+						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.vaccines, ROUTES.vaccines)" unstyled>
 							Consultar vacunas
-						</button>
+						</p-button>
 					</article>
 
 					<article class="card portal-action-card">
@@ -56,9 +56,9 @@ export const dashboardTemplate = `
 							<h2>Mensajería</h2>
 							<p class="empty">Comunícate con tus profesionales sanitarios.</p>
 						</div>
-						<button class="button secondary-button" type="button" @click="setPage(PAGES.messages, ROUTES.messages)">
+						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.messages, ROUTES.messages)" unstyled>
 							Ver mensajes
-						</button>
+						</p-button>
 					</article>
 
 				</div>
@@ -67,11 +67,11 @@ export const dashboardTemplate = `
 					<article class="card portal-action-card professional-action-card">
 						<div>
 							<h2>Pacientes</h2>
-							<p class="empty">Busca un paciente y consulta su informacion clinica.</p>
+							<p class="empty">Busca un paciente y consulta su información clínica.</p>
 						</div>
-						<button class="button secondary-button" type="button" @click="setPage(PAGES.patients, ROUTES.patients)">
+						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.patients, ROUTES.patients)" unstyled>
 							Buscar pacientes
-						</button>
+						</p-button>
 					</article>
 
 					<article class="card portal-action-card professional-action-card">
@@ -79,9 +79,9 @@ export const dashboardTemplate = `
 							<h2>Recetas</h2>
 							<p class="empty">Emite o consulta recetas para un paciente concreto.</p>
 						</div>
-						<button class="button secondary-button" type="button" @click="setPage(PAGES.prescriptions, ROUTES.prescriptions)">
+						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.prescriptions, ROUTES.prescriptions)" unstyled>
 							Crear receta
-						</button>
+						</p-button>
 					</article>
 
 					<article class="card portal-action-card professional-action-card">
@@ -89,9 +89,9 @@ export const dashboardTemplate = `
 							<h2>Informes Médicos</h2>
 							<p class="empty">Añade diagnóstico, resumen y plan de tratamiento para un paciente.</p>
 						</div>
-						<button class="button secondary-button" type="button" @click="setPage(PAGES.medicalReports, ROUTES.medicalReports)">
+						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.medicalReports, ROUTES.medicalReports)" unstyled>
 							Crear informe médico
-						</button>
+						</p-button>
 					</article>
 
 					<article class="card portal-action-card professional-action-card">
@@ -99,9 +99,9 @@ export const dashboardTemplate = `
 							<h2>Pruebas médicas</h2>
 							<p class="empty">Registra o consulta pruebas médicas realizadas a un paciente.</p>
 						</div>
-						<button class="button secondary-button" type="button" @click="setPage(PAGES.medicalTests, ROUTES.medicalTests)">
+						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.medicalTests, ROUTES.medicalTests)" unstyled>
 							Consultar pruebas médicas
-						</button>
+						</p-button>
 					</article>
 
 					<article class="card portal-action-card professional-action-card">
@@ -109,9 +109,9 @@ export const dashboardTemplate = `
 							<h2>Vacunas</h2>
 							<p class="empty">Registra o consulta vacunas para un paciente concreto.</p>
 						</div>
-						<button class="button secondary-button" type="button" @click="setPage(PAGES.vaccines, ROUTES.vaccines)">
+						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.vaccines, ROUTES.vaccines)" unstyled>
 							Registrar vacunas
-						</button>
+						</p-button>
 					</article>
 
 					<article class="card portal-action-card professional-action-card">
@@ -119,18 +119,18 @@ export const dashboardTemplate = `
 							<h2>Mensajería</h2>
 							<p class="empty">Responde consultas y realiza seguimiento de pacientes por chat.</p>
 						</div>
-						<button class="button secondary-button" type="button" @click="setPage(PAGES.messages, ROUTES.messages)">
+						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.messages, ROUTES.messages)" unstyled>
 							Ver mensajes
-						</button>
+						</p-button>
 					</article>
 				</div>
 
 				<div class="professional-side-column" v-if="isProfessional()">
 					<article class="card professional-calendar-card">
 						<div class="calendar-heading">
-							<button class="calendar-nav-button" type="button" @click="changeCalendarMonth(-1)" aria-label="Mes anterior">&lt;</button>
+							<p-button class="calendar-nav-button" type="button" @click="changeCalendarMonth(-1)" aria-label="Mes anterior" unstyled>&lt;</p-button>
 							<h2>{{ calendarMonthLabel() }}</h2>
-							<button class="calendar-nav-button" type="button" @click="changeCalendarMonth(1)" aria-label="Mes siguiente">&gt;</button>
+							<p-button class="calendar-nav-button" type="button" @click="changeCalendarMonth(1)" aria-label="Mes siguiente" unstyled>&gt;</p-button>
 						</div>
 						<div class="calendar-weekdays">
 							<span>Lun</span>
@@ -142,10 +142,10 @@ export const dashboardTemplate = `
 							<span>Dom</span>
 						</div>
 						<div class="calendar-grid">
-							<button class="calendar-day" v-for="day in professionalCalendarDays()" :key="day.key" type="button" :class="{ 'outside-month': !day.currentMonth, today: day.today, 'has-appointments': day.appointmentCount > 0, selected: day.key === state.selectedCalendarDate }" :disabled="day.appointmentCount === 0" @click="selectCalendarDay(day)">
+							<p-button class="calendar-day" v-for="day in professionalCalendarDays()" :key="day.key" type="button" :class="{ 'outside-month': !day.currentMonth, today: day.today, 'has-appointments': day.appointmentCount > 0, selected: day.key === state.selectedCalendarDate }" :disabled="day.appointmentCount === 0" @click="selectCalendarDay(day)" unstyled>
 								<span>{{ day.day }}</span>
 								<strong v-if="day.appointmentCount">{{ day.appointmentCount }}</strong>
-							</button>
+							</p-button>
 						</div>
 						<div class="calendar-appointments" v-if="selectedCalendarAppointments().length">
 							<h3>{{ selectedCalendarDateLabel() }}</h3>
@@ -183,11 +183,11 @@ export const dashboardTemplate = `
 					<div class="card-heading">
 						<h2>Mis avisos</h2>
 						<div class="patient-detail-actions">
-							<button class="button secondary-button small-button" type="button" @click="setPage(PAGES.alerts, ROUTES.alerts)">
+							<p-button class="button secondary-button small-button" type="button" @click="setPage(PAGES.alerts, ROUTES.alerts)" unstyled>
 								Ver todos
-							</button>
+							</p-button>
 							<div class="info-tooltip">
-								<button class="info-button" type="button" aria-label="Información sobre Mis avisos">i</button>
+								<p-button class="info-button" type="button" aria-label="Información sobre Mis avisos" unstyled>i</p-button>
 								<div class="tooltip-content" role="tooltip">
 									En esta tarjeta se mostrarán pacientes con cita de hoy, futuras citas canceladas, recetas que caducan en los próximos 10 días, e informes, pruebas y vacunas de los últimos 7 días.
 								</div>
@@ -211,9 +211,9 @@ export const dashboardTemplate = `
 				<div class="patient-side-column" v-if="isPatient()">
 					<article class="card patient-calendar-card">
 						<div class="calendar-heading">
-							<button class="calendar-nav-button" type="button" @click="changeCalendarMonth(-1)" aria-label="Mes anterior">&lt;</button>
+							<p-button class="calendar-nav-button" type="button" @click="changeCalendarMonth(-1)" aria-label="Mes anterior" unstyled>&lt;</p-button>
 							<h2>{{ calendarMonthLabel() }}</h2>
-							<button class="calendar-nav-button" type="button" @click="changeCalendarMonth(1)" aria-label="Mes siguiente">&gt;</button>
+							<p-button class="calendar-nav-button" type="button" @click="changeCalendarMonth(1)" aria-label="Mes siguiente" unstyled>&gt;</p-button>
 						</div>
 						<div class="calendar-weekdays">
 							<span>Lun</span>
@@ -225,10 +225,10 @@ export const dashboardTemplate = `
 							<span>Dom</span>
 						</div>
 						<div class="calendar-grid">
-							<button class="calendar-day" v-for="day in professionalCalendarDays()" :key="day.key" type="button" :class="{ 'outside-month': !day.currentMonth, today: day.today, 'has-appointments': day.appointmentCount > 0, selected: day.key === state.selectedCalendarDate }" :disabled="day.appointmentCount === 0" @click="selectCalendarDay(day)">
+							<p-button class="calendar-day" v-for="day in professionalCalendarDays()" :key="day.key" type="button" :class="{ 'outside-month': !day.currentMonth, today: day.today, 'has-appointments': day.appointmentCount > 0, selected: day.key === state.selectedCalendarDate }" :disabled="day.appointmentCount === 0" @click="selectCalendarDay(day)" unstyled>
 								<span>{{ day.day }}</span>
 								<strong v-if="day.appointmentCount">{{ day.appointmentCount }}</strong>
-							</button>
+							</p-button>
 						</div>
 						<div class="calendar-appointments" v-if="selectedCalendarAppointments().length">
 							<h3>{{ selectedCalendarDateLabel() }}</h3>
@@ -266,11 +266,11 @@ export const dashboardTemplate = `
 					<div class="card-heading">
 						<h2>Mis avisos</h2>
 						<div class="patient-detail-actions">
-							<button class="button secondary-button small-button" type="button" @click="setPage(PAGES.alerts, ROUTES.alerts)">
+							<p-button class="button secondary-button small-button" type="button" @click="setPage(PAGES.alerts, ROUTES.alerts)" unstyled>
 								Ver todos
-							</button>
+							</p-button>
 							<div class="info-tooltip">
-								<button class="info-button" type="button" aria-label="Información sobre Mis avisos">i</button>
+								<p-button class="info-button" type="button" aria-label="Información sobre Mis avisos" unstyled>i</p-button>
 								<div class="tooltip-content" role="tooltip">
 									En esta tarjeta se mostrarán recetas que caducan en los próximos 10 días, citas programadas, futuras citas canceladas y vacunas, pruebas e informes de los últimos 10 días.
 								</div>

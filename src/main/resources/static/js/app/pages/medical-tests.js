@@ -1,8 +1,8 @@
 export const medicalTestsTemplate = `
 			<div class="page-actions" v-if="!state.loading && !state.error && state.currentPage === PAGES.medicalTests">
-				<button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)">
+				<p-button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)" unstyled>
 					Volver al portal
-				</button>
+				</p-button>
 			</div>
 
 			<section class="grid medical-tests-grid" v-if="!state.loading && !state.error && state.currentPage === PAGES.medicalTests">
@@ -56,9 +56,9 @@ export const medicalTestsTemplate = `
 						</label>
 						<div class="form-feedback" v-if="state.actionTarget === 'medicalTest' && state.actionSuccess">{{ state.actionSuccess }}</div>
 						<div class="form-feedback error" v-if="state.actionTarget === 'medicalTest' && state.actionError">{{ state.actionError }}</div>
-						<button class="button" type="submit" :disabled="state.submitting || !state.medicalTestFilters.patientId">
+						<p-button class="button" type="submit" :disabled="state.submitting || !state.medicalTestFilters.patientId" unstyled>
 							{{ state.submitting ? 'Guardando...' : 'Crear prueba médica' }}
-						</button>
+						</p-button>
 					</form>
 				</article>
 

@@ -1,17 +1,13 @@
 export const profileTemplate = `
 			<div class="page-actions" v-if="!state.loading && !state.error && state.currentPage === PAGES.profile">
-				<button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)">
-					Volver al portal
-				</button>
+				<p-button class="button secondary-button" label="Volver al portal" unstyled type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)"></p-button>
 			</div>
 
 			<section class="grid profile-page-grid" v-if="!state.loading && !state.error && state.currentPage === PAGES.profile">
 				<article class="card">
 					<div class="card-heading">
 						<h2>Perfil</h2>
-						<button class="button secondary-button small-button" type="button" v-if="!state.profileEditing" @click="editProfile">
-							Editar
-						</button>
+						<p-button class="button secondary-button small-button" label="Editar" unstyled type="button" v-if="!state.profileEditing" @click="editProfile"></p-button>
 					</div>
 
 					<div class="profile-details" v-if="!state.profileEditing">
@@ -65,11 +61,11 @@ export const profileTemplate = `
 						</label>
 						<label class="profile-email-field">
 							<span>Email</span>
-							<input v-model="state.profileForm.email" type="email" maxlength="120" required>
+							<p-input-text class="prime-portal-input" v-model="state.profileForm.email" type="email" maxlength="120" required></p-input-text>
 						</label>
 						<label class="profile-full-name-field">
 							<span>Nombre completo</span>
-							<input v-model="state.profileForm.fullName" type="text" maxlength="120" required>
+							<p-input-text class="prime-portal-input" v-model="state.profileForm.fullName" maxlength="120" required></p-input-text>
 						</label>
 						<label class="profile-document-number-field">
 							<span>DNI/NIE</span>
@@ -102,12 +98,8 @@ export const profileTemplate = `
 						<div class="form-feedback" v-if="state.actionTarget === 'profile' && state.actionSuccess">{{ state.actionSuccess }}</div>
 						<div class="form-feedback error" v-if="state.actionTarget === 'profile' && state.actionError">{{ state.actionError }}</div>
 						<div class="form-actions">
-							<button class="button" type="submit" :disabled="state.submitting">
-								{{ state.submitting ? 'Guardando...' : 'Guardar datos' }}
-							</button>
-							<button class="button secondary-button" type="button" @click="cancelProfileEdit" :disabled="state.submitting">
-								Cancelar
-							</button>
+							<p-button class="button" :label="state.submitting ? 'Guardando...' : 'Guardar datos'" unstyled type="submit" :disabled="state.submitting"></p-button>
+							<p-button class="button secondary-button" label="Cancelar" unstyled type="button" @click="cancelProfileEdit" :disabled="state.submitting"></p-button>
 						</div>
 					</form>
 				</article>
@@ -125,9 +117,7 @@ export const profileTemplate = `
 						</label>
 						<div class="form-feedback" v-if="state.actionTarget === 'password' && state.actionSuccess">{{ state.actionSuccess }}</div>
 						<div class="form-feedback error" v-if="state.actionTarget === 'password' && state.actionError">{{ state.actionError }}</div>
-						<button class="button" type="submit" :disabled="state.submitting">
-							{{ state.submitting ? 'Guardando...' : 'Cambiar contraseña' }}
-						</button>
+						<p-button class="button" :label="state.submitting ? 'Guardando...' : 'Cambiar contraseña'" unstyled type="submit" :disabled="state.submitting"></p-button>
 					</form>
 				</article>
 			</section>

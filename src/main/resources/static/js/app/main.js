@@ -1,4 +1,5 @@
-import { createApp, reactive, onMounted, nextTick } from "https://unpkg.com/vue@3/dist/vue.esm-browser.prod.js";
+const { createApp, reactive, onMounted, nextTick } = window.Vue;
+const PrimeVue = window.primevue;
 import { adminUsersTemplate } from "./pages/admin-users.js";
 import { appointmentsTemplate } from "./pages/appointments.js";
 import { alertsTemplate } from "./pages/alerts.js";
@@ -92,7 +93,7 @@ const getPageFromPath = () => {
 	return route ? PAGES[route[0]] : PAGES.dashboard;
 };
 
-createApp({
+const app = createApp({
 	setup() {
 		const state = reactive(createInitialState(getPageFromPath()));
 
@@ -923,9 +924,9 @@ createApp({
 				</div>
 				<div class="topbar-actions">
 					<div class="badge">{{ formatRole(state.me.role) }}</div>
-					<button class="logout-button" type="button" @click="setPage(PAGES.profile, ROUTES.profile)">Perfil</button>
+					<p-button class="logout-button topbar-prime-button" label="Perfil" unstyled type="button" @click="setPage(PAGES.profile, ROUTES.profile)"></p-button>
 					<form action="/logout" method="post">
-						<button class="logout-button" type="submit">Salir</button>
+						<p-button class="logout-button topbar-prime-button" label="Salir" unstyled type="submit"></p-button>
 					</form>
 				</div>
 			</header>
@@ -959,6 +960,11 @@ createApp({
 		</div>
 
 	`
-}).mount("#app");
+});
+
+app.use(PrimeVue.config.default, { unstyled: true });
+app.component("p-button", PrimeVue.button);
+app.component("p-input-text", PrimeVue.inputtext);
+app.mount("#app");
 
 

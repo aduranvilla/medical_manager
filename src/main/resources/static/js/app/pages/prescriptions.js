@@ -1,8 +1,8 @@
 export const prescriptionsTemplate = `
 			<div class="page-actions" v-if="!state.loading && !state.error && state.currentPage === PAGES.prescriptions">
-				<button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)">
+				<p-button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)" unstyled>
 					Volver al portal
-				</button>
+				</p-button>
 			</div>
 
 			<section class="grid professional-page-grid" v-if="!state.loading && !state.error && state.currentPage === PAGES.prescriptions">
@@ -47,9 +47,9 @@ export const prescriptionsTemplate = `
 						</label>
 						<div class="form-feedback" v-if="state.actionTarget === 'prescription' && state.actionSuccess">{{ state.actionSuccess }}</div>
 						<div class="form-feedback error" v-if="state.actionTarget === 'prescription' && state.actionError">{{ state.actionError }}</div>
-						<button class="button" type="submit" :disabled="state.submitting || !state.prescriptionFilters.patientId">
+						<p-button class="button" type="submit" :disabled="state.submitting || !state.prescriptionFilters.patientId" unstyled>
 							{{ state.submitting ? 'Guardando...' : 'Crear receta' }}
-						</button>
+						</p-button>
 					</form>
 				</article>
 
@@ -70,9 +70,9 @@ export const prescriptionsTemplate = `
 							<div class="meta">Paciente: {{ item.patientName }}</div>
 							<div class="meta">{{ item.instructions }}</div>
 							<div class="list-actions">
-								<button class="button secondary-button small-button" type="button" @click="togglePrescriptionActive(item)" :disabled="state.updatingPrescriptionId === item.id">
+								<p-button class="button secondary-button small-button" type="button" @click="togglePrescriptionActive(item)" :disabled="state.updatingPrescriptionId === item.id" unstyled>
 									{{ state.updatingPrescriptionId === item.id ? 'Actualizando...' : (item.active ? 'Marcar inactiva' : 'Marcar activa') }}
-								</button>
+								</p-button>
 							</div>
 						</li>
 					</ul>

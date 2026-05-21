@@ -1,17 +1,17 @@
 export const patientStatusTemplate = `
 			<div class="page-actions" v-if="!state.loading && !state.error && state.currentPage === PAGES.patientStatus">
-				<button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)">
+				<p-button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)" unstyled>
 					Volver al portal
-				</button>
+				</p-button>
 			</div>
 
 			<section class="grid patient-overview-grid" v-if="!state.loading && !state.error && state.currentPage === PAGES.patientStatus">
 				<article class="card card-wide" v-if="isPatient()">
 					<div class="card-heading">
 						<h2>Mi historial clínico</h2>
-						<button class="button secondary-button small-button" type="button" @click="downloadMyClinicalPdf">
+						<p-button class="button secondary-button small-button" type="button" @click="downloadMyClinicalPdf" unstyled>
 							Descargar PDF
-						</button>
+						</p-button>
 					</div>
 					<div class="patient-detail-grid">
 						<div class="profile-detail">

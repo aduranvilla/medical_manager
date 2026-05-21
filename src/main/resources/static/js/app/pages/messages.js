@@ -1,8 +1,8 @@
 export const messagesTemplate = `
 			<div class="page-actions" v-if="!state.loading && !state.error && state.currentPage === PAGES.messages">
-				<button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)">
+				<p-button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)" unstyled>
 					Volver al portal
-				</button>
+				</p-button>
 			</div>
 
 			<section class="grid messages-page-grid" v-if="!state.loading && !state.error && state.currentPage === PAGES.messages">
@@ -30,19 +30,19 @@ export const messagesTemplate = `
 						<h3>Conversaciones</h3>
 						<div class="form-feedback error" v-if="state.messageThreadError">{{ state.messageThreadError }}</div>
 						<div class="message-thread-list" v-else-if="state.messageThreads.length">
-							<button
+							<p-button
 								class="message-thread-button"
 								type="button"
 								v-for="item in state.messageThreads"
 								:key="messageThreadKey(item.patientId, item.professionalId)"
 								:class="{ selected: selectedMessageThreadKey() === messageThreadKey(item.patientId, item.professionalId) }"
 								@click="openMessageThread(item.patientId, item.professionalId)"
-							>
+							 unstyled>
 								<span class="message-thread-title">{{ isPatient() ? item.professionalName : item.patientName }}</span>
 								<span class="status info" v-if="item.unreadCount">{{ item.unreadCount }}</span>
 								<span class="message-thread-preview">{{ item.lastMessage }}</span>
 								<span class="message-thread-meta">{{ formatDate(item.lastMessageAt) }} <span v-if="formatTime(item.lastMessageAt)">| {{ formatTime(item.lastMessageAt) }}</span></span>
-							</button>
+							</p-button>
 						</div>
 						<p class="empty" v-else>No hay conversaciones iniciadas.</p>
 					</div>
@@ -81,9 +81,9 @@ export const messagesTemplate = `
 							<textarea v-model="state.messageForm.content" rows="4" maxlength="2000" required></textarea>
 						</label>
 						<div class="form-feedback error" v-if="state.actionTarget === 'message' && state.actionError">{{ state.actionError }}</div>
-						<button class="button" type="submit" :disabled="state.submitting || !state.messageForm.content.trim()">
+						<p-button class="button" type="submit" :disabled="state.submitting || !state.messageForm.content.trim()" unstyled>
 							{{ state.submitting ? 'Enviando...' : 'Enviar mensaje' }}
-						</button>
+						</p-button>
 					</form>
 				</article>
 			</section>
