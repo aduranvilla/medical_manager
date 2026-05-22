@@ -24,6 +24,8 @@ public interface PrescriptionRepository extends JpaRepository<Prescription, Long
 			LocalDate start,
 			LocalDate end
 	);
+	void deleteByPatientId(Long patientId);
+	void deleteByProfessionalId(Long professionalId);
 
 	@Modifying
 	@Query("""

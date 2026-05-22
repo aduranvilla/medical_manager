@@ -307,6 +307,14 @@ public class PortalApiController {
 		return portalService.updateAdminUser(username(authentication), userId, request);
 	}
 
+	@DeleteMapping("/users/{userId}")
+	public void deleteAdminUser(
+			Authentication authentication,
+			@PathVariable Long userId
+	) {
+		portalService.deleteAdminUser(username(authentication), userId);
+	}
+
 	@PostMapping("/appointments")
 	public ResponseEntity<AppointmentDto> requestAppointment(
 			Authentication authentication,

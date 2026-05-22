@@ -555,6 +555,8 @@ body {
 .list-actions {
 	display: flex;
 	justify-content: flex-end;
+	gap: 8px;
+	flex-wrap: wrap;
 	margin-top: 10px;
 }
 
@@ -789,12 +791,25 @@ body {
 	align-items: start;
 }
 
+.admin-user-create-card {
+	grid-column: 1 / -1;
+}
+
+.admin-user-create-form {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.admin-user-create-form label:last-of-type {
+	grid-column: auto;
+}
+
 .admin-users-grid.admin-user-selected {
-	grid-auto-rows: 1fr;
+	grid-auto-rows: auto;
 }
 
 .admin-users-grid.admin-user-selected .admin-users-list-card,
 .admin-users-grid.admin-user-selected .admin-user-edit-card {
+	grid-row: 2;
 	height: 100%;
 	min-height: 420px;
 }
@@ -982,6 +997,10 @@ body {
 .form-feedback,
 .button {
 	grid-column: 1 / -1;
+}
+
+.admin-user-create-form label:last-of-type {
+	grid-column: auto;
 }
 
 .form-actions {
@@ -1201,6 +1220,11 @@ body .topbar-prime-button.p-button {
 .form-feedback.error {
 	background: #ffe8e8;
 	color: var(--danger);
+}
+
+.form-feedback.warning {
+	background: #fff4d6;
+	color: #8a5a00;
 }
 
 @media (max-width: 980px) {
