@@ -117,6 +117,10 @@ export function getAdminUsers() {
 	return get("/api/admin/users");
 }
 
+export function createAdminUser(payload) {
+	return post("/api/admin/users", payload);
+}
+
 export function getPatientDetails(patientId) {
 	return get(`/api/patients/${patientId}`);
 }

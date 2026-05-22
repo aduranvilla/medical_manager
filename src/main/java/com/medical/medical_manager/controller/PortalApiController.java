@@ -3,6 +3,7 @@ package com.medical.medical_manager.controller;
 import com.medical.medical_manager.dto.AdminUserDto;
 import com.medical.medical_manager.dto.AppointmentDto;
 import com.medical.medical_manager.dto.AuthenticatedUserDto;
+import com.medical.medical_manager.dto.CreateAdminUserRequest;
 import com.medical.medical_manager.dto.CreateAppointmentRequest;
 import com.medical.medical_manager.dto.CreateMessageRequest;
 import com.medical.medical_manager.dto.CreateMedicalReportRequest;
@@ -195,6 +196,14 @@ public class PortalApiController {
 	@GetMapping("/admin/users")
 	public List<AdminUserDto> adminUsers(Authentication authentication) {
 		return portalService.getAdminUsers(username(authentication));
+	}
+
+	@PostMapping("/admin/users")
+	public AdminUserDto createAdminUser(
+			Authentication authentication,
+			@Valid @RequestBody CreateAdminUserRequest request
+	) {
+		return portalService.createAdminUser(username(authentication), request);
 	}
 
 	@PutMapping("/admin/users/{userId}")

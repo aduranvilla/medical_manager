@@ -68,6 +68,17 @@ export const createInitialState = (currentPage) => ({
 		role: "",
 		enabled: true
 	},
+	adminUserCreateForm: {
+		username: "",
+		password: "",
+		fullName: "",
+		email: "",
+		documentNumber: "",
+		role: "PATIENT",
+		specialty: "",
+		licenseNumber: "",
+		enabled: true
+	},
 	passwordForm: {
 		currentPassword: "",
 		newPassword: ""
