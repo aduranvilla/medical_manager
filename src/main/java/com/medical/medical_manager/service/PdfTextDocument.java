@@ -22,7 +22,7 @@ class PdfTextDocument {
 
 	private final List<StringBuilder> pages = new ArrayList<>();
 	private final PdfImage logo;
-	private int y = PAGE_HEIGHT - MARGIN;
+	private int currentY = PAGE_HEIGHT - MARGIN;
 
 	PdfTextDocument() {
 		newPage();
@@ -58,7 +58,7 @@ class PdfTextDocument {
 	}
 
 	void addBlankLine() {
-		y -= LINE_HEIGHT;
+		currentY -= LINE_HEIGHT;
 		ensureSpace();
 	}
 
@@ -118,7 +118,7 @@ class PdfTextDocument {
 					+ xrefOffset + "\n%%EOF\n").getBytes(StandardCharsets.ISO_8859_1));
 			return output.toByteArray();
 		} catch (Exception exception) {
-			throw new IllegalStateException("No se pudo generar el PDF", exception);
+			throw new IllegalStateException("Could not generate the PDF", exception);
 		}
 	}
 
@@ -129,11 +129,11 @@ class PdfTextDocument {
 				.append(" Tf ")
 				.append(MARGIN)
 				.append(" ")
-				.append(y)
+				.append(currentY)
 				.append(" Td (")
 				.append(escape(text))
 				.append(") Tj ET\n");
-		y -= LINE_HEIGHT;
+		currentY -= LINE_HEIGHT;
 	}
 
 	private void addLogo() {
@@ -150,18 +150,18 @@ class PdfTextDocument {
 				.append(" ")
 				.append(logoY)
 				.append(" cm /Logo Do Q\n");
-		y = logoY - 18;
+		currentY = logoY - 18;
 	}
 
 	private void ensureSpace() {
-		if (y < MIN_Y) {
+		if (currentY < MIN_Y) {
 			newPage();
 		}
 	}
 
 	private void newPage() {
 		pages.add(new StringBuilder());
-		y = PAGE_HEIGHT - MARGIN;
+		currentY = PAGE_HEIGHT - MARGIN;
 	}
 
 	private StringBuilder currentPage() {
@@ -230,7 +230,7 @@ class PdfTextDocument {
 				output.write("\nendstream\n".getBytes(StandardCharsets.ISO_8859_1));
 				return output.toByteArray();
 			} catch (Exception exception) {
-				throw new IllegalStateException("No se pudo generar la imagen del PDF", exception);
+				throw new IllegalStateException("Could not generate the PDF image", exception);
 			}
 		}
 	}

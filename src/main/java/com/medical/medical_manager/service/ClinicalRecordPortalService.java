@@ -28,8 +28,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.FORBIDDEN;
@@ -61,11 +61,7 @@ class ClinicalRecordPortalService {
 	}
 
 	public List<PrescriptionDto> getPrescriptions(String username, Long patientId) {
-		List<PrescriptionDto> prescriptionDtos = new ArrayList<>();
-		for (Prescription prescription : findPrescriptions(username, patientId)) {
-			prescriptionDtos.add(mapper.toPrescriptionDto(prescription));
-		}
-		return prescriptionDtos;
+		return mapRecords(findPrescriptions(username, patientId), mapper::toPrescriptionDto);
 	}
 
 	public PrescriptionDto getPrescription(String username, Long prescriptionId) {
@@ -76,11 +72,7 @@ class ClinicalRecordPortalService {
 	}
 
 	public List<MedicalReportDto> getReports(String username, Long patientId) {
-		List<MedicalReportDto> reportDtos = new ArrayList<>();
-		for (MedicalReport report : findReports(username, patientId)) {
-			reportDtos.add(mapper.toMedicalReportDto(report));
-		}
-		return reportDtos;
+		return mapRecords(findReports(username, patientId), mapper::toMedicalReportDto);
 	}
 
 	public MedicalReportDto getMedicalReport(String username, Long medicalReportId) {
@@ -91,11 +83,7 @@ class ClinicalRecordPortalService {
 	}
 
 	public List<MedicalTestDto> getMedicalTests(String username, Long patientId, Long professionalId) {
-		List<MedicalTestDto> medicalTestDtos = new ArrayList<>();
-		for (MedicalTest medicalTest : findMedicalTests(username, patientId, professionalId)) {
-			medicalTestDtos.add(mapper.toMedicalTestDto(medicalTest));
-		}
-		return medicalTestDtos;
+		return mapRecords(findMedicalTests(username, patientId, professionalId), mapper::toMedicalTestDto);
 	}
 
 	public MedicalTestDto getMedicalTest(String username, Long medicalTestId) {
@@ -106,11 +94,7 @@ class ClinicalRecordPortalService {
 	}
 
 	public List<VaccineDto> getVaccines(String username, Long patientId) {
-		List<VaccineDto> vaccineDtos = new ArrayList<>();
-		for (Vaccine vaccine : findVaccines(username, patientId)) {
-			vaccineDtos.add(mapper.toVaccineDto(vaccine));
-		}
-		return vaccineDtos;
+		return mapRecords(findVaccines(username, patientId), mapper::toVaccineDto);
 	}
 
 	public VaccineDto getVaccine(String username, Long vaccineId) {
@@ -284,6 +268,12 @@ class ClinicalRecordPortalService {
 		UserAccount user = commonService.findUser(username);
 		commonService.requireRole(user, Role.PROFESSIONAL, message);
 		return commonService.findProfessional(username);
+	}
+
+	private <E, D> List<D> mapRecords(List<E> records, Function<E, D> mapperFunction) {
+		return records.stream()
+				.map(mapperFunction)
+				.toList();
 	}
 
 	private void requireClinicalRecordAccess(String username, Long patientId, Long professionalId, String action) {

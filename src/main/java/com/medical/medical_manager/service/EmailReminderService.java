@@ -219,8 +219,8 @@ public class EmailReminderService {
 			}
 			mailSender.send(message);
 		} catch (Exception exception) {
-			LOGGER.warn("No se pudo enviar el recordatorio por email a {}", recipientEmail, exception);
-			throw new IllegalStateException("No se pudo enviar el recordatorio por email", exception);
+			LOGGER.warn("Could not send the email reminder to {}", recipientEmail, exception);
+			throw new IllegalStateException("Could not send the email reminder", exception);
 		}
 	}
 

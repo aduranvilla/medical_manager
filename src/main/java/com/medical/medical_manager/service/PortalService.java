@@ -319,7 +319,7 @@ public class PortalService {
 		return commonService.findUser(username);
 	}
 
-	// Al entrar en el portal se actualizan las citas vencidas para que el estado mostrado sea coherente.
+	// Keep displayed appointment statuses consistent when the portal loads.
 	private void completePastAppointments() {
 		appointmentRepository.completePastScheduledAppointments(
 				AppointmentStatus.SCHEDULED,
@@ -328,7 +328,7 @@ public class PortalService {
 		);
 	}
 
-	// Al entrar en el portal se desactivan las recetas caducadas para que no sigan figurando como activas.
+	// Keep expired prescriptions from appearing as active when the portal loads.
 	private void deactivateExpiredPrescriptions() {
 		prescriptionRepository.deactivateExpiredPrescriptions(LocalDate.now());
 	}
@@ -378,12 +378,8 @@ public class PortalService {
 	private UserProfileDto toUserProfileDto(UserAccount user) {
 		if (user.getRole() == Role.PATIENT) {
 			Patient patient = findPatient(user.getUsername());
-			return new UserProfileDto(
-					user.getUsername(),
-					user.getFullName(),
-					user.getEmail(),
-					user.getDocumentNumber(),
-					user.getRole().name(),
+			return userProfileDto(
+					user,
 					patient.getDateOfBirth(),
 					patient.getInsuranceNumber(),
 					patient.getBloodType(),
@@ -394,12 +390,8 @@ public class PortalService {
 		}
 
 		if (user.getRole() == Role.ADMIN) {
-			return new UserProfileDto(
-					user.getUsername(),
-					user.getFullName(),
-					user.getEmail(),
-					user.getDocumentNumber(),
-					user.getRole().name(),
+			return userProfileDto(
+					user,
 					null,
 					null,
 					null,
@@ -410,18 +402,38 @@ public class PortalService {
 		}
 
 		Professional professional = findProfessional(user.getUsername());
-		return new UserProfileDto(
-				user.getUsername(),
-				user.getFullName(),
-				user.getEmail(),
-				user.getDocumentNumber(),
-				user.getRole().name(),
+		return userProfileDto(
+				user,
 				null,
 				null,
 				null,
 				null,
 				professional.getSpecialty(),
 				professional.getLicenseNumber()
+		);
+	}
+
+	private UserProfileDto userProfileDto(
+			UserAccount user,
+			LocalDate dateOfBirth,
+			String insuranceNumber,
+			String bloodType,
+			String allergies,
+			String specialty,
+			String licenseNumber
+	) {
+		return new UserProfileDto(
+				user.getUsername(),
+				user.getFullName(),
+				user.getEmail(),
+				user.getDocumentNumber(),
+				user.getRole().name(),
+				dateOfBirth,
+				insuranceNumber,
+				bloodType,
+				allergies,
+				specialty,
+				licenseNumber
 		);
 	}
 

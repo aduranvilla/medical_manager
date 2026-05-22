@@ -24,7 +24,7 @@ async function request(path, options = {}) {
 				message = errorBody.message;
 			}
 		} catch (_error) {
-			// Ignora respuestas sin JSON y conserva el mensaje por defecto.
+			// Ignore non-JSON responses and keep the default message.
 		}
 
 		throw new Error(message);

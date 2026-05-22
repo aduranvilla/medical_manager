@@ -98,18 +98,18 @@ const app = createApp({
 	setup() {
 		const state = reactive(createInitialState(getPageFromPath()));
 
-		const loadFilteredList = async (target, errorTarget, filters, fetcher) => {
-			state[errorTarget] = null;
+		const loadFilteredList = async (listStateKey, errorStateKey, filters, listFetcher) => {
+			state[errorStateKey] = null;
 			if (!Object.values(filters).some(Boolean)) {
-				state[target] = [];
+				state[listStateKey] = [];
 				return;
 			}
 
 			try {
-				state[target] = await fetcher(filters);
+				state[listStateKey] = await listFetcher(filters);
 			} catch (error) {
-				state[target] = [];
-				state[errorTarget] = error.message;
+				state[listStateKey] = [];
+				state[errorStateKey] = error.message;
 			}
 		};
 
@@ -401,7 +401,7 @@ const app = createApp({
 			const day = String(date.getDate()).padStart(2, "0");
 			return `${year}-${month}-${day}`;
 		};
-		const sortByDateDesc = (items, field) => [...items].sort((left, right) => new Date(right[field] || 0) - new Date(left[field] || 0));
+		const sortByDateDesc = (records, dateField) => [...records].sort((left, right) => new Date(right[dateField] || 0) - new Date(left[dateField] || 0));
 		const orderedPrescriptions = () => sortByDateDesc(state.prescriptions, "issuedAt");
 		const orderedPrescriptionResults = () => sortByDateDesc(state.prescriptionResults, "issuedAt");
 		const orderedReports = () => sortByDateDesc(state.reports, "createdAt");
@@ -416,7 +416,7 @@ const app = createApp({
 		const upcomingProfessionalAppointments = () => {
 			const now = new Date();
 			return state.appointments
-				.filter((item) => item.status === "SCHEDULED" && new Date(item.scheduledAt) >= now)
+				.filter((appointment) => appointment.status === "SCHEDULED" && new Date(appointment.scheduledAt) >= now)
 				.sort((left, right) => new Date(left.scheduledAt) - new Date(right.scheduledAt))
 				.slice(0, UPCOMING_APPOINTMENT_LIMIT);
 		};
@@ -437,10 +437,10 @@ const app = createApp({
 			});
 		};
 		const scheduledProfessionalAppointmentCounts = () => state.appointments
-			.filter((item) => item.status === "SCHEDULED")
-			.reduce((counts, item) => {
-				const key = dateKey(item.scheduledAt);
-				counts[key] = (counts[key] || 0) + 1;
+			.filter((appointment) => appointment.status === "SCHEDULED")
+			.reduce((counts, appointment) => {
+				const appointmentDateKey = dateKey(appointment.scheduledAt);
+				counts[appointmentDateKey] = (counts[appointmentDateKey] || 0) + 1;
 				return counts;
 			}, {});
 		const calendarMonthLabel = () => {
@@ -486,7 +486,7 @@ const app = createApp({
 			}
 
 			return state.appointments
-				.filter((item) => item.status === "SCHEDULED" && dateKey(item.scheduledAt) === state.selectedCalendarDate)
+				.filter((appointment) => appointment.status === "SCHEDULED" && dateKey(appointment.scheduledAt) === state.selectedCalendarDate)
 				.sort((left, right) => new Date(left.scheduledAt) - new Date(right.scheduledAt));
 		};
 		const selectedCalendarDateLabel = () => {
@@ -498,11 +498,11 @@ const app = createApp({
 			return `${day}-${month}-${year}`;
 		};
 		const selectedPatientName = (patientId) => {
-			const patient = state.patients.find((item) => String(item.id) === patientId);
+			const patient = state.patients.find((patientOption) => String(patientOption.id) === patientId);
 			return patient ? patient.fullName : "Seleccione a un paciente";
 		};
 		const selectedProfessionalName = (professionalId) => {
-			const professional = state.professionals.find((item) => String(item.id) === professionalId);
+			const professional = state.professionals.find((professionalOption) => String(professionalOption.id) === professionalId);
 			return professional ? professional.fullName : "Seleccione a un profesional";
 		};
 		const selectedMedicalTestPatientName = () => selectedPatientName(state.medicalTestFilters.patientId);
@@ -514,11 +514,11 @@ const app = createApp({
 			? messageThreadKey(state.selectedMessageThread.patientId, state.selectedMessageThread.professionalId)
 			: "";
 		const messageContactOptions = () => isPatient() ? state.professionals : state.patients;
-		const formatMessageContact = (item) => isPatient() ? formatProfessionalSummary(item) : formatPatientSummary(item);
-		const visibleItems = (key, items) => items.slice(0, state.visibleListCounts[key] || LIST_PAGE_SIZE);
-		const hasMoreItems = (key, items) => items.length > (state.visibleListCounts[key] || LIST_PAGE_SIZE);
-		const showMoreItems = (key) => {
-			state.visibleListCounts[key] = (state.visibleListCounts[key] || LIST_PAGE_SIZE) + LIST_PAGE_SIZE;
+		const formatMessageContact = (contact) => isPatient() ? formatProfessionalSummary(contact) : formatPatientSummary(contact);
+		const visibleItems = (listKey, records) => records.slice(0, state.visibleListCounts[listKey] || LIST_PAGE_SIZE);
+		const hasMoreItems = (listKey, records) => records.length > (state.visibleListCounts[listKey] || LIST_PAGE_SIZE);
+		const showMoreItems = (listKey) => {
+			state.visibleListCounts[listKey] = (state.visibleListCounts[listKey] || LIST_PAGE_SIZE) + LIST_PAGE_SIZE;
 		};
 		const selectedMessageThreadTitle = () => {
 			if (!state.selectedMessageThread) {
@@ -529,10 +529,10 @@ const app = createApp({
 		const filteredPatients = () => {
 			const query = state.patientSearchQuery.trim().toLowerCase();
 			const patients = query
-				? state.patients.filter((item) => {
-					const fullName = item.fullName.toLowerCase();
-					const documentNumber = (item.documentNumber || "").toLowerCase();
-					const insuranceNumber = (item.insuranceNumber || "").toLowerCase();
+				? state.patients.filter((patient) => {
+					const fullName = patient.fullName.toLowerCase();
+					const documentNumber = (patient.documentNumber || "").toLowerCase();
+					const insuranceNumber = (patient.insuranceNumber || "").toLowerCase();
 					return fullName.includes(query) || documentNumber.includes(query) || insuranceNumber.includes(query);
 				})
 				: state.patients;
@@ -588,8 +588,8 @@ const app = createApp({
 			resetActionMessages();
 			state.messageError = null;
 			state.loadingMessages = true;
-			const thread = state.messageThreads.find((item) =>
-				messageThreadKey(item.patientId, item.professionalId) === messageThreadKey(patientId, professionalId)
+			const thread = state.messageThreads.find((messageThread) =>
+				messageThreadKey(messageThread.patientId, messageThread.professionalId) === messageThreadKey(patientId, professionalId)
 			);
 			state.selectedMessageThread = thread || {
 				patientId,
@@ -628,9 +628,9 @@ const app = createApp({
 			state.messageForm.content = "";
 		};
 
-		const runSubmit = async (target, action) => {
+		const runSubmit = async (actionTargetName, action) => {
 			resetActionMessages();
-			state.actionTarget = target;
+			state.actionTarget = actionTargetName;
 			state.submitting = true;
 			try {
 				await action();
@@ -696,9 +696,9 @@ const app = createApp({
 			}
 		};
 
-		const submitClinicalRecord = async ({ target, create, payload, form, fields, reload, successMessage }) => {
-			await runSubmit(target, async () => {
-				await create(payload());
+		const submitClinicalRecord = async ({ actionTargetName, createRecord, buildRequest, form, fields, reload, successMessage }) => {
+			await runSubmit(actionTargetName, async () => {
+				await createRecord(buildRequest());
 				resetFields(form, fields);
 				await reload();
 				state.actionSuccess = successMessage;
@@ -707,9 +707,9 @@ const app = createApp({
 
 		const submitPrescription = async () => {
 			await submitClinicalRecord({
-				target: "prescription",
-				create: createPrescription,
-				payload: () => ({
+				actionTargetName: "prescription",
+				createRecord: createPrescription,
+				buildRequest: () => ({
 					patientId: Number(state.prescriptionFilters.patientId),
 					medication: state.prescriptionForm.medication,
 					dosage: state.prescriptionForm.dosage,
@@ -728,9 +728,9 @@ const app = createApp({
 
 		const submitMedicalReport = async () => {
 			await submitClinicalRecord({
-				target: "medicalReport",
-				create: createMedicalReport,
-				payload: () => ({
+				actionTargetName: "medicalReport",
+				createRecord: createMedicalReport,
+				buildRequest: () => ({
 					patientId: Number(state.medicalReportFilters.patientId),
 					summary: state.medicalReportForm.summary,
 					diagnosis: state.medicalReportForm.diagnosis,
@@ -748,9 +748,9 @@ const app = createApp({
 
 		const submitMedicalTest = async () => {
 			await submitClinicalRecord({
-				target: "medicalTest",
-				create: createMedicalTest,
-				payload: () => ({
+				actionTargetName: "medicalTest",
+				createRecord: createMedicalTest,
+				buildRequest: () => ({
 					patientId: Number(state.medicalTestFilters.patientId),
 					testName: state.medicalTestForm.testName,
 					result: state.medicalTestForm.result,
@@ -766,9 +766,9 @@ const app = createApp({
 
 		const submitVaccine = async () => {
 			await submitClinicalRecord({
-				target: "vaccine",
-				create: createVaccine,
-				payload: () => ({
+				actionTargetName: "vaccine",
+				createRecord: createVaccine,
+				buildRequest: () => ({
 					patientId: Number(state.vaccineFilters.patientId),
 					name: state.vaccineForm.name,
 					dose: state.vaccineForm.dose,
@@ -784,12 +784,12 @@ const app = createApp({
 
 		const submitMessage = async () => {
 			await runSubmit("message", async () => {
-				const payload = {
+				const messageRequest = {
 					patientId: isProfessional() ? Number(state.messageForm.patientId) : null,
 					professionalId: isPatient() ? Number(state.messageForm.professionalId) : null,
 					content: state.messageForm.content
 				};
-				const message = await createMessage(payload);
+				const message = await createMessage(messageRequest);
 				state.messageForm.content = "";
 				await loadMessageThreads();
 				await openMessageThread(message.patientId, message.professionalId);

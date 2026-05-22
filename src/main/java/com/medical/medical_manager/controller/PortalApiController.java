@@ -382,23 +382,23 @@ public class PortalApiController {
 		return authentication.getName();
 	}
 
-	private <T> ResponseEntity<T> createdResponse(String path, Long id, T body) {
+	private <T> ResponseEntity<T> createdResponse(String resourcePath, Long resourceId, T responseBody) {
 		URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
 				.path("/api/v1")
-				.path(path)
-				.buildAndExpand(id)
+				.path(resourcePath)
+				.buildAndExpand(resourceId)
 				.toUri();
-		return ResponseEntity.created(location).body(body);
+		return ResponseEntity.created(location).body(responseBody);
 	}
 
-	private <T> PageResponse<T> pageResponse(List<T> items, int page, int size) {
+	private <T> PageResponse<T> pageResponse(List<T> allItems, int page, int size) {
 		validatePagination(page, size);
-		int totalElements = items.size();
+		int totalElements = allItems.size();
 		int totalPages = totalElements == 0 ? 0 : (int) Math.ceil((double) totalElements / size);
 		int fromIndex = Math.min(page * size, totalElements);
 		int toIndex = Math.min(fromIndex + size, totalElements);
 		return new PageResponse<>(
-				items.subList(fromIndex, toIndex),
+				allItems.subList(fromIndex, toIndex),
 				page,
 				size,
 				totalElements,
