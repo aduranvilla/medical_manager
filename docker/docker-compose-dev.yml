@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16
+    container_name: medical-manager-db-dev
+    environment:
+      POSTGRES_DB: medical_manager
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - medical-manager-db-dev-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d medical_manager"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: docker.io/alvarodv24/medical-manager:dev
+    container_name: medical-manager-app-dev
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: medical_manager
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      SERVER_PORT: 443
+      SSL_ENABLED: true
+      SSL_KEY_STORE_PASSWORD: changeit
+      JPA_DDL_AUTO: update
+      MAIL_APP_PASSWORD: ""
+    ports:
+      - "443:443"
+
+volumes:
+  medical-manager-db-dev-data:
