@@ -17,6 +17,7 @@ import {
 	API_BASE,
 	cancelAppointment as cancelAppointmentRequest,
 	createAppointment,
+	createAdminUser,
 	createMessage,
 	createMedicalReport,
 	createMedicalTest,
@@ -191,6 +192,18 @@ const app = createApp({
 			state.adminUserForm.documentNumber = "";
 			state.adminUserForm.role = "";
 			state.adminUserForm.enabled = true;
+		};
+
+		const resetAdminUserCreateForm = () => {
+			state.adminUserCreateForm.username = "";
+			state.adminUserCreateForm.password = "";
+			state.adminUserCreateForm.fullName = "";
+			state.adminUserCreateForm.email = "";
+			state.adminUserCreateForm.documentNumber = "";
+			state.adminUserCreateForm.role = "PATIENT";
+			state.adminUserCreateForm.specialty = "";
+			state.adminUserCreateForm.licenseNumber = "";
+			state.adminUserCreateForm.enabled = true;
 		};
 
 		const loadAdminUsers = async () => {
@@ -843,6 +856,27 @@ const app = createApp({
 			});
 		};
 
+		const submitAdminUserCreate = async () => {
+			await runSubmit("adminUserCreate", async () => {
+				const created = await createAdminUser({
+					username: state.adminUserCreateForm.username,
+					password: state.adminUserCreateForm.password,
+					fullName: state.adminUserCreateForm.fullName,
+					email: state.adminUserCreateForm.email,
+					documentNumber: state.adminUserCreateForm.documentNumber,
+					role: state.adminUserCreateForm.role,
+					specialty: state.adminUserCreateForm.specialty,
+					licenseNumber: state.adminUserCreateForm.licenseNumber,
+					enabled: state.adminUserCreateForm.enabled
+				});
+				resetAdminUserCreateForm();
+				await loadAdminUsers();
+				state.selectedAdminUser = created;
+				fillAdminUserForm(created);
+				state.actionSuccess = "El usuario se ha creado correctamente.";
+			});
+		};
+
 		return {
 			PAGES,
 			ROUTES,
@@ -915,6 +949,7 @@ const app = createApp({
 			submitPassword,
 			submitProfile,
 			submitAdminUser,
+			submitAdminUserCreate,
 			submitVaccine,
 			submitMessage,
 			openMessageThread,

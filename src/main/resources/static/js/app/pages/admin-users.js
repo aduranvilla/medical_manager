@@ -24,6 +24,59 @@ export const adminUsersTemplate = `
 					<p class="empty" v-if="!orderedAdminUsers().length">No hay usuarios registrados.</p>
 				</article>
 
+				<article class="card admin-user-create-card">
+					<h2>Crear usuario</h2>
+					<form class="form" @submit.prevent="submitAdminUserCreate">
+						<label>
+							<span>Usuario</span>
+							<input v-model="state.adminUserCreateForm.username" type="text" maxlength="80" required>
+						</label>
+						<label>
+							<span>Contrase&ntilde;a</span>
+							<input v-model="state.adminUserCreateForm.password" type="password" minlength="6" maxlength="80" required>
+						</label>
+						<label>
+							<span>Rol</span>
+							<select v-model="state.adminUserCreateForm.role" required>
+								<option value="PATIENT">Paciente</option>
+								<option value="PROFESSIONAL">Profesional</option>
+								<option value="ADMIN">Administrador</option>
+							</select>
+						</label>
+						<label class="profile-full-name-field">
+							<span>Nombre completo</span>
+							<input v-model="state.adminUserCreateForm.fullName" type="text" maxlength="120" required>
+						</label>
+						<label class="profile-email-field">
+							<span>Email</span>
+							<input v-model="state.adminUserCreateForm.email" type="email" maxlength="120" required>
+						</label>
+						<label class="profile-document-number-field">
+							<span>DNI/NIE</span>
+							<input v-model="state.adminUserCreateForm.documentNumber" type="text" maxlength="20" required>
+						</label>
+						<label v-if="state.adminUserCreateForm.role === 'PROFESSIONAL'">
+							<span>Especialidad</span>
+							<input v-model="state.adminUserCreateForm.specialty" type="text" maxlength="120" :required="state.adminUserCreateForm.role === 'PROFESSIONAL'">
+						</label>
+						<label v-if="state.adminUserCreateForm.role === 'PROFESSIONAL'">
+							<span>N&uacute;mero de licencia</span>
+							<input v-model="state.adminUserCreateForm.licenseNumber" type="text" maxlength="60" :required="state.adminUserCreateForm.role === 'PROFESSIONAL'">
+						</label>
+						<label class="admin-enabled-field">
+							<span>Acceso habilitado</span>
+							<input v-model="state.adminUserCreateForm.enabled" type="checkbox">
+						</label>
+						<div class="form-feedback" v-if="state.actionTarget === 'adminUserCreate' && state.actionSuccess">{{ state.actionSuccess }}</div>
+						<div class="form-feedback error" v-if="state.actionTarget === 'adminUserCreate' && state.actionError">{{ state.actionError }}</div>
+						<div class="form-actions">
+							<button class="button" type="submit" :disabled="state.submitting">
+								{{ state.submitting ? 'Creando...' : 'Crear usuario' }}
+							</button>
+						</div>
+					</form>
+				</article>
+
 				<article class="card admin-user-edit-card">
 					<h2>{{ state.selectedAdminUser ? 'Editar usuario' : 'Seleccione un usuario' }}</h2>
 					<p class="empty" v-if="!state.selectedAdminUser">Elija un usuario de la lista para modificar sus datos o habilitar/deshabilitar su acceso.</p>
