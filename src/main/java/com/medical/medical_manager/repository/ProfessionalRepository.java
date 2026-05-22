@@ -8,5 +8,6 @@ import java.util.Optional;
 
 public interface ProfessionalRepository extends JpaRepository<Professional, Long> {
 	Optional<Professional> findByUserAccountUsername(String username);
+	Optional<Professional> findByUserAccountId(Long userAccountId);
 	List<Professional> findAllByOrderByUserAccountFullNameAsc();
 }

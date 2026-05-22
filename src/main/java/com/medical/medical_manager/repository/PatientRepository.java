@@ -8,5 +8,6 @@ import java.util.Optional;
 
 public interface PatientRepository extends JpaRepository<Patient, Long> {
 	Optional<Patient> findByUserAccountUsername(String username);
+	Optional<Patient> findByUserAccountId(Long userAccountId);
 	List<Patient> findAllByOrderByUserAccountFullNameAsc();
 }

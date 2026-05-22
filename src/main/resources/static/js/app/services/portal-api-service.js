@@ -128,6 +128,10 @@ export function getAdminUsers() {
 	return get(apiPath("/users"));
 }
 
+export function createAdminUser(payload) {
+	return post(apiPath("/users"), payload);
+}
+
 export function getPatientDetails(patientId) {
 	return get(apiPath(`/patients/${patientId}`));
 }
@@ -181,4 +185,8 @@ export function updatePassword(payload) {
 
 export function updateAdminUser(userId, payload) {
 	return put(apiPath(`/users/${userId}`), payload);
+}
+
+export function deleteAdminUser(userId) {
+	return deleteRequest(apiPath(`/users/${userId}`));
 }

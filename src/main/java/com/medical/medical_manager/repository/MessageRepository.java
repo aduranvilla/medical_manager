@@ -10,4 +10,8 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
 	List<Message> findByProfessionalIdOrderBySentAtDesc(Long professionalId);
 	List<Message> findByPatientIdAndProfessionalIdOrderBySentAtAsc(Long patientId, Long professionalId);
 	long countByRecipientUserIdAndReadAtIsNull(Long recipientUserId);
+	void deleteByPatientId(Long patientId);
+	void deleteByProfessionalId(Long professionalId);
+	void deleteBySenderUserId(Long senderUserId);
+	void deleteByRecipientUserId(Long recipientUserId);
 }

@@ -3,6 +3,7 @@ package com.medical.medical_manager.service;
 import com.medical.medical_manager.dto.AdminUserDto;
 import com.medical.medical_manager.dto.AppointmentDto;
 import com.medical.medical_manager.dto.AuthenticatedUserDto;
+import com.medical.medical_manager.dto.CreateAdminUserRequest;
 import com.medical.medical_manager.dto.CreateAppointmentRequest;
 import com.medical.medical_manager.dto.CreateMessageRequest;
 import com.medical.medical_manager.dto.CreateMedicalReportRequest;
@@ -154,8 +155,18 @@ public class PortalService {
 	}
 
 	@Transactional
+	public AdminUserDto createAdminUser(String username, CreateAdminUserRequest request) {
+		return adminUserPortalService.createAdminUser(username, request);
+	}
+
+	@Transactional
 	public AdminUserDto updateAdminUser(String username, Long userId, UpdateAdminUserRequest request) {
 		return adminUserPortalService.updateAdminUser(username, userId, request);
+	}
+
+	@Transactional
+	public void deleteAdminUser(String username, Long userId) {
+		adminUserPortalService.deleteAdminUser(username, userId);
 	}
 
 	public List<PatientAlertDto> getPatientAlerts(String username) {
