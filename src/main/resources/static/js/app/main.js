@@ -1,4 +1,5 @@
-import { createApp, reactive, onMounted, nextTick } from "https://unpkg.com/vue@3/dist/vue.esm-browser.prod.js";
+const { createApp, reactive, onMounted, nextTick } = window.Vue;
+const PrimeVue = window.primevue;
 import { adminUsersTemplate } from "./pages/admin-users.js";
 import { appointmentsTemplate } from "./pages/appointments.js";
 import { alertsTemplate } from "./pages/alerts.js";
@@ -13,6 +14,7 @@ import { vaccinesTemplate } from "./pages/vaccines.js";
 import { messagesTemplate } from "./pages/messages.js";
 import { createInitialState } from "./state.js";
 import {
+	API_BASE,
 	cancelAppointment as cancelAppointmentRequest,
 	createAppointment,
 	createAdminUser,
@@ -36,11 +38,11 @@ import {
 	getProfessionals,
 	getReports,
 	getVaccines,
-	togglePrescriptionActive as togglePrescriptionActiveRequest,
+	updatePrescriptionStatus,
 	updateAdminUser,
 	updatePassword,
 	updateProfile
-} from "./api.js";
+} from "./services/portal-api-service.js";
 
 const PAGES = {
 	adminUsers: "adminUsers",
@@ -86,28 +88,29 @@ const ROLE_TEXT = {
 
 const UPCOMING_APPOINTMENT_LIMIT = 3;
 const CALENDAR_WEEK_LENGTH = 7;
+const LIST_PAGE_SIZE = 10;
 
 const getPageFromPath = () => {
 	const route = Object.entries(ROUTES).find(([_page, path]) => path === window.location.pathname);
 	return route ? PAGES[route[0]] : PAGES.dashboard;
 };
 
-createApp({
+const app = createApp({
 	setup() {
 		const state = reactive(createInitialState(getPageFromPath()));
 
-		const loadFilteredList = async (target, errorTarget, filters, fetcher) => {
-			state[errorTarget] = null;
+		const loadFilteredList = async (listStateKey, errorStateKey, filters, listFetcher) => {
+			state[errorStateKey] = null;
 			if (!Object.values(filters).some(Boolean)) {
-				state[target] = [];
+				state[listStateKey] = [];
 				return;
 			}
 
 			try {
-				state[target] = await fetcher(filters);
+				state[listStateKey] = await listFetcher(filters);
 			} catch (error) {
-				state[target] = [];
-				state[errorTarget] = error.message;
+				state[listStateKey] = [];
+				state[errorStateKey] = error.message;
 			}
 		};
 
@@ -118,6 +121,7 @@ createApp({
 		};
 
 		const resetPageSelections = () => {
+			state.visibleListCounts = {};
 			state.appointmentForm.professionalId = "";
 			state.appointmentForm.date = "";
 			state.appointmentForm.time = "";
@@ -314,11 +318,11 @@ createApp({
 			if (!state.selectedPatientDetails) {
 				return;
 			}
-			window.location.href = `/api/patients/${state.selectedPatientDetails.id}/pdf`;
+			window.location.href = `${API_BASE}/patients/${state.selectedPatientDetails.id}/pdfs`;
 		};
 
 		const downloadMyClinicalPdf = () => {
-			window.location.href = "/api/me/pdf";
+			window.location.href = `${API_BASE}/patients/me/pdfs`;
 		};
 
 		const loadPortalData = async () => {
@@ -410,7 +414,7 @@ createApp({
 			const day = String(date.getDate()).padStart(2, "0");
 			return `${year}-${month}-${day}`;
 		};
-		const sortByDateDesc = (items, field) => [...items].sort((left, right) => new Date(right[field] || 0) - new Date(left[field] || 0));
+		const sortByDateDesc = (records, dateField) => [...records].sort((left, right) => new Date(right[dateField] || 0) - new Date(left[dateField] || 0));
 		const orderedPrescriptions = () => sortByDateDesc(state.prescriptions, "issuedAt");
 		const orderedPrescriptionResults = () => sortByDateDesc(state.prescriptionResults, "issuedAt");
 		const orderedReports = () => sortByDateDesc(state.reports, "createdAt");
@@ -425,7 +429,7 @@ createApp({
 		const upcomingProfessionalAppointments = () => {
 			const now = new Date();
 			return state.appointments
-				.filter((item) => item.status === "SCHEDULED" && new Date(item.scheduledAt) >= now)
+				.filter((appointment) => appointment.status === "SCHEDULED" && new Date(appointment.scheduledAt) >= now)
 				.sort((left, right) => new Date(left.scheduledAt) - new Date(right.scheduledAt))
 				.slice(0, UPCOMING_APPOINTMENT_LIMIT);
 		};
@@ -446,10 +450,10 @@ createApp({
 			});
 		};
 		const scheduledProfessionalAppointmentCounts = () => state.appointments
-			.filter((item) => item.status === "SCHEDULED")
-			.reduce((counts, item) => {
-				const key = dateKey(item.scheduledAt);
-				counts[key] = (counts[key] || 0) + 1;
+			.filter((appointment) => appointment.status === "SCHEDULED")
+			.reduce((counts, appointment) => {
+				const appointmentDateKey = dateKey(appointment.scheduledAt);
+				counts[appointmentDateKey] = (counts[appointmentDateKey] || 0) + 1;
 				return counts;
 			}, {});
 		const calendarMonthLabel = () => {
@@ -495,7 +499,7 @@ createApp({
 			}
 
 			return state.appointments
-				.filter((item) => item.status === "SCHEDULED" && dateKey(item.scheduledAt) === state.selectedCalendarDate)
+				.filter((appointment) => appointment.status === "SCHEDULED" && dateKey(appointment.scheduledAt) === state.selectedCalendarDate)
 				.sort((left, right) => new Date(left.scheduledAt) - new Date(right.scheduledAt));
 		};
 		const selectedCalendarDateLabel = () => {
@@ -507,11 +511,11 @@ createApp({
 			return `${day}-${month}-${year}`;
 		};
 		const selectedPatientName = (patientId) => {
-			const patient = state.patients.find((item) => String(item.id) === patientId);
+			const patient = state.patients.find((patientOption) => String(patientOption.id) === patientId);
 			return patient ? patient.fullName : "Seleccione a un paciente";
 		};
 		const selectedProfessionalName = (professionalId) => {
-			const professional = state.professionals.find((item) => String(item.id) === professionalId);
+			const professional = state.professionals.find((professionalOption) => String(professionalOption.id) === professionalId);
 			return professional ? professional.fullName : "Seleccione a un profesional";
 		};
 		const selectedMedicalTestPatientName = () => selectedPatientName(state.medicalTestFilters.patientId);
@@ -523,25 +527,30 @@ createApp({
 			? messageThreadKey(state.selectedMessageThread.patientId, state.selectedMessageThread.professionalId)
 			: "";
 		const messageContactOptions = () => isPatient() ? state.professionals : state.patients;
-		const formatMessageContact = (item) => isPatient() ? formatProfessionalSummary(item) : formatPatientSummary(item);
+		const formatMessageContact = (contact) => isPatient() ? formatProfessionalSummary(contact) : formatPatientSummary(contact);
+		const visibleItems = (listKey, records) => records.slice(0, state.visibleListCounts[listKey] || LIST_PAGE_SIZE);
+		const hasMoreItems = (listKey, records) => records.length > (state.visibleListCounts[listKey] || LIST_PAGE_SIZE);
+		const showMoreItems = (listKey) => {
+			state.visibleListCounts[listKey] = (state.visibleListCounts[listKey] || LIST_PAGE_SIZE) + LIST_PAGE_SIZE;
+		};
 		const selectedMessageThreadTitle = () => {
 			if (!state.selectedMessageThread) {
-				return "Seleccione una conversaci\u00f3n";
+				return "Seleccione una conversación";
 			}
 			return isPatient() ? state.selectedMessageThread.professionalName : state.selectedMessageThread.patientName;
 		};
 		const filteredPatients = () => {
 			const query = state.patientSearchQuery.trim().toLowerCase();
 			const patients = query
-				? state.patients.filter((item) => {
-					const fullName = item.fullName.toLowerCase();
-					const documentNumber = (item.documentNumber || "").toLowerCase();
-					const insuranceNumber = (item.insuranceNumber || "").toLowerCase();
+				? state.patients.filter((patient) => {
+					const fullName = patient.fullName.toLowerCase();
+					const documentNumber = (patient.documentNumber || "").toLowerCase();
+					const insuranceNumber = (patient.insuranceNumber || "").toLowerCase();
 					return fullName.includes(query) || documentNumber.includes(query) || insuranceNumber.includes(query);
 				})
 				: state.patients;
 
-			return patients.slice(0, 8);
+			return patients;
 		};
 		const setPage = (page, path) => {
 			resetActionMessages();
@@ -592,8 +601,8 @@ createApp({
 			resetActionMessages();
 			state.messageError = null;
 			state.loadingMessages = true;
-			const thread = state.messageThreads.find((item) =>
-				messageThreadKey(item.patientId, item.professionalId) === messageThreadKey(patientId, professionalId)
+			const thread = state.messageThreads.find((messageThread) =>
+				messageThreadKey(messageThread.patientId, messageThread.professionalId) === messageThreadKey(patientId, professionalId)
 			);
 			state.selectedMessageThread = thread || {
 				patientId,
@@ -632,9 +641,9 @@ createApp({
 			state.messageForm.content = "";
 		};
 
-		const runSubmit = async (target, action) => {
+		const runSubmit = async (actionTargetName, action) => {
 			resetActionMessages();
-			state.actionTarget = target;
+			state.actionTarget = actionTargetName;
 			state.submitting = true;
 			try {
 				await action();
@@ -661,7 +670,7 @@ createApp({
 		};
 
 		const cancelAppointment = async (appointment) => {
-			if (!window.confirm("Quieres anular esta cita?")) {
+			if (!window.confirm("¿Quieres anular esta cita?")) {
 				return;
 			}
 
@@ -681,7 +690,7 @@ createApp({
 
 		const togglePrescriptionActive = async (prescription) => {
 			const nextStatus = prescription.active ? "inactiva" : "activa";
-			if (!window.confirm(`Quieres marcar esta receta como ${nextStatus}?`)) {
+			if (!window.confirm(`¿Quieres marcar esta receta como ${nextStatus}?`)) {
 				return;
 			}
 
@@ -689,7 +698,7 @@ createApp({
 			state.actionTarget = "prescriptionToggle";
 			state.updatingPrescriptionId = prescription.id;
 			try {
-				await togglePrescriptionActiveRequest(prescription.id);
+				await updatePrescriptionStatus(prescription.id, !prescription.active);
 				state.prescriptions = await getPrescriptions();
 				await loadPrescriptionResults({ resetMessages: false });
 				state.actionSuccess = `La receta se ha marcado como ${nextStatus}.`;
@@ -700,9 +709,9 @@ createApp({
 			}
 		};
 
-		const submitClinicalRecord = async ({ target, create, payload, form, fields, reload, successMessage }) => {
-			await runSubmit(target, async () => {
-				await create(payload());
+		const submitClinicalRecord = async ({ actionTargetName, createRecord, buildRequest, form, fields, reload, successMessage }) => {
+			await runSubmit(actionTargetName, async () => {
+				await createRecord(buildRequest());
 				resetFields(form, fields);
 				await reload();
 				state.actionSuccess = successMessage;
@@ -711,9 +720,9 @@ createApp({
 
 		const submitPrescription = async () => {
 			await submitClinicalRecord({
-				target: "prescription",
-				create: createPrescription,
-				payload: () => ({
+				actionTargetName: "prescription",
+				createRecord: createPrescription,
+				buildRequest: () => ({
 					patientId: Number(state.prescriptionFilters.patientId),
 					medication: state.prescriptionForm.medication,
 					dosage: state.prescriptionForm.dosage,
@@ -732,9 +741,9 @@ createApp({
 
 		const submitMedicalReport = async () => {
 			await submitClinicalRecord({
-				target: "medicalReport",
-				create: createMedicalReport,
-				payload: () => ({
+				actionTargetName: "medicalReport",
+				createRecord: createMedicalReport,
+				buildRequest: () => ({
 					patientId: Number(state.medicalReportFilters.patientId),
 					summary: state.medicalReportForm.summary,
 					diagnosis: state.medicalReportForm.diagnosis,
@@ -746,15 +755,15 @@ createApp({
 					state.reports = await getReports();
 					await loadMedicalReportResults();
 				},
-				successMessage: "El informe m\u00e9dico se ha creado correctamente."
+				successMessage: "El informe médico se ha creado correctamente."
 			});
 		};
 
 		const submitMedicalTest = async () => {
 			await submitClinicalRecord({
-				target: "medicalTest",
-				create: createMedicalTest,
-				payload: () => ({
+				actionTargetName: "medicalTest",
+				createRecord: createMedicalTest,
+				buildRequest: () => ({
 					patientId: Number(state.medicalTestFilters.patientId),
 					testName: state.medicalTestForm.testName,
 					result: state.medicalTestForm.result,
@@ -764,15 +773,15 @@ createApp({
 				form: state.medicalTestForm,
 				fields: ["testName", "result", "performedAt", "notes"],
 				reload: loadMedicalTests,
-				successMessage: "La prueba m\u00e9dica se ha registrado correctamente."
+				successMessage: "La prueba médica se ha registrado correctamente."
 			});
 		};
 
 		const submitVaccine = async () => {
 			await submitClinicalRecord({
-				target: "vaccine",
-				create: createVaccine,
-				payload: () => ({
+				actionTargetName: "vaccine",
+				createRecord: createVaccine,
+				buildRequest: () => ({
 					patientId: Number(state.vaccineFilters.patientId),
 					name: state.vaccineForm.name,
 					dose: state.vaccineForm.dose,
@@ -788,12 +797,12 @@ createApp({
 
 		const submitMessage = async () => {
 			await runSubmit("message", async () => {
-				const payload = {
+				const messageRequest = {
 					patientId: isProfessional() ? Number(state.messageForm.patientId) : null,
 					professionalId: isPatient() ? Number(state.messageForm.professionalId) : null,
 					content: state.messageForm.content
 				};
-				const message = await createMessage(payload);
+				const message = await createMessage(messageRequest);
 				state.messageForm.content = "";
 				await loadMessageThreads();
 				await openMessageThread(message.patientId, message.professionalId);
@@ -827,7 +836,7 @@ createApp({
 					newPassword: state.passwordForm.newPassword
 				});
 				resetFields(state.passwordForm, ["currentPassword", "newPassword"]);
-				state.actionSuccess = "Tu contrase\u00f1a se ha actualizado correctamente.";
+				state.actionSuccess = "Tu contraseña se ha actualizado correctamente.";
 			});
 		};
 
@@ -912,6 +921,9 @@ createApp({
 			selectedMessageThreadKey,
 			messageContactOptions,
 			formatMessageContact,
+			visibleItems,
+			hasMoreItems,
+			showMoreItems,
 			selectedMessageThreadTitle,
 			filteredPatients,
 			setPage,
@@ -951,20 +963,20 @@ createApp({
 				<div class="topbar-brand">
 					<img class="app-logo" src="/img/logo.png" alt="Medical Manager">
 					<div>
-						<h1>Portal de Gesti&oacute;n M&eacute;dica</h1>
+						<h1>Portal de Gestión Médica</h1>
 						<p>{{ state.me.fullName }} ({{ state.me.username }})</p>
 					</div>
 				</div>
 				<div class="topbar-actions">
 					<div class="badge">{{ formatRole(state.me.role) }}</div>
-					<button class="logout-button" type="button" @click="setPage(PAGES.profile, ROUTES.profile)">Perfil</button>
+					<p-button class="logout-button topbar-prime-button" label="Perfil" unstyled type="button" @click="setPage(PAGES.profile, ROUTES.profile)"></p-button>
 					<form action="/logout" method="post">
-						<button class="logout-button" type="submit">Salir</button>
+						<p-button class="logout-button topbar-prime-button" label="Salir" unstyled type="submit"></p-button>
 					</form>
 				</div>
 			</header>
 
-			<div class="loading" v-if="state.loading">Cargando datos cl&iacute;nicos...</div>
+			<div class="loading" v-if="state.loading">Cargando datos clínicos...</div>
 			<div class="loading" v-else-if="state.error">{{ state.error }}</div>
 
 			${adminUsersTemplate}
@@ -993,6 +1005,11 @@ createApp({
 		</div>
 
 	`
-}).mount("#app");
+});
+
+app.use(PrimeVue.config.default, { unstyled: true });
+app.component("p-button", PrimeVue.button);
+app.component("p-input-text", PrimeVue.inputtext);
+app.mount("#app");
 
 

@@ -33,6 +33,7 @@ export const createInitialState = (currentPage) => ({
 	messageThreadError: null,
 	messageError: null,
 	loadingMessages: false,
+	visibleListCounts: {},
 	patientSearchQuery: "",
 	selectedPatientDetails: null,
 	selectedMessageThread: null,
