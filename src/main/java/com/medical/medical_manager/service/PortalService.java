@@ -164,6 +164,11 @@ public class PortalService {
 		return adminUserPortalService.updateAdminUser(username, userId, request);
 	}
 
+	@Transactional
+	public void deleteAdminUser(String username, Long userId) {
+		adminUserPortalService.deleteAdminUser(username, userId);
+	}
+
 	public List<PatientAlertDto> getPatientAlerts(String username) {
 		return patientAlertPortalService.getPatientAlerts(username);
 	}

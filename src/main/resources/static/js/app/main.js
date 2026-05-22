@@ -23,6 +23,7 @@ import {
 	createMedicalTest,
 	createPrescription,
 	createVaccine,
+	deleteAdminUser,
 	getAlerts,
 	getAdminUsers,
 	getAppointmentAvailableSlots,
@@ -856,6 +857,21 @@ const app = createApp({
 			});
 		};
 
+		const removeAdminUser = async (user) => {
+			if (!window.confirm(`¿Está seguro que quiere eliminar a ${user.fullName}?`)) {
+				return;
+			}
+
+			await runSubmit("adminUserDelete", async () => {
+				await deleteAdminUser(user.id);
+				if (state.selectedAdminUser && state.selectedAdminUser.id === user.id) {
+					resetAdminUserForm();
+				}
+				await loadAdminUsers();
+				state.actionSuccess = "El usuario se ha eliminado correctamente.";
+			});
+		};
+
 		const submitAdminUserCreate = async () => {
 			await runSubmit("adminUserCreate", async () => {
 				const created = await createAdminUser({
@@ -949,6 +965,7 @@ const app = createApp({
 			submitPassword,
 			submitProfile,
 			submitAdminUser,
+			removeAdminUser,
 			submitAdminUserCreate,
 			submitVaccine,
 			submitMessage,

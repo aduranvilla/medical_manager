@@ -8,9 +8,15 @@ import com.medical.medical_manager.model.Patient;
 import com.medical.medical_manager.model.Professional;
 import com.medical.medical_manager.model.Role;
 import com.medical.medical_manager.model.UserAccount;
+import com.medical.medical_manager.repository.AppointmentRepository;
+import com.medical.medical_manager.repository.MedicalReportRepository;
+import com.medical.medical_manager.repository.MedicalTestRepository;
+import com.medical.medical_manager.repository.MessageRepository;
 import com.medical.medical_manager.repository.PatientRepository;
+import com.medical.medical_manager.repository.PrescriptionRepository;
 import com.medical.medical_manager.repository.ProfessionalRepository;
 import com.medical.medical_manager.repository.UserAccountRepository;
+import com.medical.medical_manager.repository.VaccineRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +33,12 @@ class AdminUserPortalService {
 	private final UserAccountRepository userAccountRepository;
 	private final PatientRepository patientRepository;
 	private final ProfessionalRepository professionalRepository;
+	private final AppointmentRepository appointmentRepository;
+	private final MedicalReportRepository medicalReportRepository;
+	private final MedicalTestRepository medicalTestRepository;
+	private final MessageRepository messageRepository;
+	private final PrescriptionRepository prescriptionRepository;
+	private final VaccineRepository vaccineRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final PortalCommonService commonService;
 	private final PortalMapper mapper;
@@ -35,6 +47,12 @@ class AdminUserPortalService {
 			UserAccountRepository userAccountRepository,
 			PatientRepository patientRepository,
 			ProfessionalRepository professionalRepository,
+			AppointmentRepository appointmentRepository,
+			MedicalReportRepository medicalReportRepository,
+			MedicalTestRepository medicalTestRepository,
+			MessageRepository messageRepository,
+			PrescriptionRepository prescriptionRepository,
+			VaccineRepository vaccineRepository,
 			PasswordEncoder passwordEncoder,
 			PortalCommonService commonService,
 			PortalMapper mapper
@@ -42,6 +60,12 @@ class AdminUserPortalService {
 		this.userAccountRepository = userAccountRepository;
 		this.patientRepository = patientRepository;
 		this.professionalRepository = professionalRepository;
+		this.appointmentRepository = appointmentRepository;
+		this.medicalReportRepository = medicalReportRepository;
+		this.medicalTestRepository = medicalTestRepository;
+		this.messageRepository = messageRepository;
+		this.prescriptionRepository = prescriptionRepository;
+		this.vaccineRepository = vaccineRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.commonService = commonService;
 		this.mapper = mapper;
@@ -81,6 +105,24 @@ class AdminUserPortalService {
 		createRoleProfile(user, request);
 
 		return mapper.toAdminUserDto(user);
+	}
+
+	@Transactional
+	public void deleteAdminUser(String username, Long userId) {
+		UserAccount admin = commonService.findUser(username);
+		commonService.requireRole(admin, Role.ADMIN, "Solo un administrador puede gestionar usuarios");
+
+		UserAccount user = userAccountRepository.findById(userId)
+				.orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado: " + userId));
+		if (admin.getId().equals(user.getId())) {
+			throw new ResponseStatusException(BAD_REQUEST, "No puedes eliminar tu propio usuario administrador");
+		}
+
+		patientRepository.findByUserAccountId(userId).ifPresent(this::deletePatientProfile);
+		professionalRepository.findByUserAccountId(userId).ifPresent(this::deleteProfessionalProfile);
+		messageRepository.deleteBySenderUserId(userId);
+		messageRepository.deleteByRecipientUserId(userId);
+		userAccountRepository.delete(user);
 	}
 
 	@Transactional
@@ -147,6 +189,28 @@ class AdminUserPortalService {
 			professional.setLicenseNumber(requiredTrim(request.licenseNumber(), "El numero de licencia es obligatorio para profesionales"));
 			professionalRepository.save(professional);
 		}
+	}
+
+	private void deletePatientProfile(Patient patient) {
+		Long patientId = patient.getId();
+		messageRepository.deleteByPatientId(patientId);
+		appointmentRepository.deleteByPatientId(patientId);
+		prescriptionRepository.deleteByPatientId(patientId);
+		medicalReportRepository.deleteByPatientId(patientId);
+		medicalTestRepository.deleteByPatientId(patientId);
+		vaccineRepository.deleteByPatientId(patientId);
+		patientRepository.delete(patient);
+	}
+
+	private void deleteProfessionalProfile(Professional professional) {
+		Long professionalId = professional.getId();
+		messageRepository.deleteByProfessionalId(professionalId);
+		appointmentRepository.deleteByProfessionalId(professionalId);
+		prescriptionRepository.deleteByProfessionalId(professionalId);
+		medicalReportRepository.deleteByProfessionalId(professionalId);
+		medicalTestRepository.deleteByProfessionalId(professionalId);
+		vaccineRepository.deleteByProfessionalId(professionalId);
+		professionalRepository.delete(professional);
 	}
 
 	private String requiredTrim(String value, String message) {

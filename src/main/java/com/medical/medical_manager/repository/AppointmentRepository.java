@@ -41,6 +41,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 			LocalDateTime start,
 			LocalDateTime end
 	);
+	void deleteByPatientId(Long patientId);
+	void deleteByProfessionalId(Long professionalId);
 
 	@Modifying
 	@Query("""
