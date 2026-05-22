@@ -24,8 +24,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
@@ -121,7 +121,7 @@ class PatientPdfPortalService {
 		pdf.addLine("DNI/NIE: " + formatPdfValue(details.documentNumber()));
 		pdf.addLine("Fecha de nacimiento: " + formatPdfValue(details.dateOfBirth()));
 		pdf.addLine("Seguro: " + formatPdfValue(details.insuranceNumber()));
-		pdf.addLine("Grupo sanguineo: " + formatPdfValue(details.bloodType()));
+		pdf.addLine("Grupo sanguíneo: " + formatPdfValue(details.bloodType()));
 		pdf.addWrappedLine("Alergias: " + formatPdfValue(details.allergies()));
 		pdf.addLine("Estado: " + (details.enabled() ? "Activo" : "Inactivo"));
 
@@ -141,11 +141,11 @@ class PatientPdfPortalService {
 			return;
 		}
 
-		for (AppointmentDto item : appointments) {
-			pdf.addLine(formatPdfValue(item.scheduledAt()) + " | " + item.status() + " | " + item.reason());
-			pdf.addLine("Profesional: " + item.professionalName());
-			if (hasText(item.notes())) {
-				pdf.addWrappedLine("Notas: " + item.notes());
+		for (AppointmentDto appointment : appointments) {
+			pdf.addLine(formatPdfValue(appointment.scheduledAt()) + " | " + appointment.status() + " | " + appointment.reason());
+			pdf.addLine("Profesional: " + appointment.professionalName());
+			if (hasText(appointment.notes())) {
+				pdf.addWrappedLine("Notas: " + appointment.notes());
 			}
 			pdf.addBlankLine();
 		}
@@ -158,47 +158,47 @@ class PatientPdfPortalService {
 			return;
 		}
 
-		for (PrescriptionDto item : prescriptions) {
-			pdf.addLine(formatPdfValue(item.issuedAt()) + " | " + item.medication() + " | " + (item.active() ? "Activa" : "Inactiva"));
-			pdf.addWrappedLine("Dosis: " + item.dosage());
-			pdf.addLine("Profesional: " + item.professionalName());
-			if (item.expiresAt() != null) {
-				pdf.addLine("Caduca: " + formatPdfValue(item.expiresAt()));
+		for (PrescriptionDto prescription : prescriptions) {
+			pdf.addLine(formatPdfValue(prescription.issuedAt()) + " | " + prescription.medication() + " | " + (prescription.active() ? "Activa" : "Inactiva"));
+			pdf.addWrappedLine("Dosis: " + prescription.dosage());
+			pdf.addLine("Profesional: " + prescription.professionalName());
+			if (prescription.expiresAt() != null) {
+				pdf.addLine("Caduca: " + formatPdfValue(prescription.expiresAt()));
 			}
-			pdf.addWrappedLine("Instrucciones: " + item.instructions());
+			pdf.addWrappedLine("Instrucciones: " + prescription.instructions());
 			pdf.addBlankLine();
 		}
 	}
 
 	private void addMedicalTests(PdfTextDocument pdf, List<MedicalTestDto> medicalTests) {
-		pdf.addSection("Pruebas medicas");
+		pdf.addSection("Pruebas médicas");
 		if (medicalTests.isEmpty()) {
-			pdf.addLine("No hay pruebas medicas registradas.");
+			pdf.addLine("No hay pruebas médicas registradas.");
 			return;
 		}
 
-		for (MedicalTestDto item : medicalTests) {
-			pdf.addLine(formatPdfValue(item.performedAt()) + " | " + item.testName());
-			pdf.addWrappedLine("Resultado: " + item.result());
-			if (hasText(item.notes())) {
-				pdf.addWrappedLine("Notas: " + item.notes());
+		for (MedicalTestDto medicalTest : medicalTests) {
+			pdf.addLine(formatPdfValue(medicalTest.performedAt()) + " | " + medicalTest.testName());
+			pdf.addWrappedLine("Resultado: " + medicalTest.result());
+			if (hasText(medicalTest.notes())) {
+				pdf.addWrappedLine("Notas: " + medicalTest.notes());
 			}
 			pdf.addBlankLine();
 		}
 	}
 
 	private void addReports(PdfTextDocument pdf, List<MedicalReportDto> reports) {
-		pdf.addSection("Informes medicos");
+		pdf.addSection("Informes médicos");
 		if (reports.isEmpty()) {
-			pdf.addLine("No hay informes medicos registrados.");
+			pdf.addLine("No hay informes médicos registrados.");
 			return;
 		}
 
-		for (MedicalReportDto item : reports) {
-			pdf.addLine(formatPdfValue(item.createdAt()) + " | " + item.diagnosis());
-			pdf.addWrappedLine("Resumen: " + item.summary());
-			if (hasText(item.treatmentPlan())) {
-				pdf.addWrappedLine("Plan: " + item.treatmentPlan());
+		for (MedicalReportDto report : reports) {
+			pdf.addLine(formatPdfValue(report.createdAt()) + " | " + report.diagnosis());
+			pdf.addWrappedLine("Resumen: " + report.summary());
+			if (hasText(report.treatmentPlan())) {
+				pdf.addWrappedLine("Plan: " + report.treatmentPlan());
 			}
 			pdf.addBlankLine();
 		}
@@ -211,96 +211,62 @@ class PatientPdfPortalService {
 			return;
 		}
 
-		for (VaccineDto item : vaccines) {
-			pdf.addLine(formatPdfValue(item.administeredAt()) + " | " + item.name());
-			if (hasText(item.dose())) {
-				pdf.addLine("Dosis: " + item.dose());
+		for (VaccineDto vaccine : vaccines) {
+			pdf.addLine(formatPdfValue(vaccine.administeredAt()) + " | " + vaccine.name());
+			if (hasText(vaccine.dose())) {
+				pdf.addLine("Dosis: " + vaccine.dose());
 			}
-			if (hasText(item.notes())) {
-				pdf.addWrappedLine("Notas: " + item.notes());
+			if (hasText(vaccine.notes())) {
+				pdf.addWrappedLine("Notas: " + vaccine.notes());
 			}
 			pdf.addBlankLine();
 		}
 	}
 
 	private List<AppointmentDto> getProfessionalPatientAppointments(Long professionalId, Long patientId) {
-		List<AppointmentDto> appointmentDtos = new ArrayList<>();
-		for (Appointment appointment : appointmentRepository.findByProfessionalIdAndPatientIdOrderByScheduledAtDesc(professionalId, patientId)) {
-			appointmentDtos.add(mapper.toAppointmentDto(appointment));
-		}
-		return appointmentDtos;
+		return mapRecords(appointmentRepository.findByProfessionalIdAndPatientIdOrderByScheduledAtDesc(professionalId, patientId), mapper::toAppointmentDto);
 	}
 
 	private List<PrescriptionDto> getProfessionalPatientPrescriptions(Long professionalId, Long patientId) {
-		List<PrescriptionDto> prescriptionDtos = new ArrayList<>();
-		for (Prescription prescription : prescriptionRepository.findByProfessionalIdAndPatientIdOrderByIssuedAtDesc(professionalId, patientId)) {
-			prescriptionDtos.add(mapper.toPrescriptionDto(prescription));
-		}
-		return prescriptionDtos;
+		return mapRecords(prescriptionRepository.findByProfessionalIdAndPatientIdOrderByIssuedAtDesc(professionalId, patientId), mapper::toPrescriptionDto);
 	}
 
 	private List<MedicalTestDto> getProfessionalPatientMedicalTests(Long professionalId, Long patientId) {
-		List<MedicalTestDto> medicalTestDtos = new ArrayList<>();
-		for (MedicalTest medicalTest : medicalTestRepository.findByProfessionalIdAndPatientIdOrderByPerformedAtDesc(professionalId, patientId)) {
-			medicalTestDtos.add(mapper.toMedicalTestDto(medicalTest));
-		}
-		return medicalTestDtos;
+		return mapRecords(medicalTestRepository.findByProfessionalIdAndPatientIdOrderByPerformedAtDesc(professionalId, patientId), mapper::toMedicalTestDto);
 	}
 
 	private List<MedicalReportDto> getProfessionalPatientReports(Long professionalId, Long patientId) {
-		List<MedicalReportDto> reportDtos = new ArrayList<>();
-		for (MedicalReport report : medicalReportRepository.findByProfessionalIdAndPatientIdOrderByCreatedAtDesc(professionalId, patientId)) {
-			reportDtos.add(mapper.toMedicalReportDto(report));
-		}
-		return reportDtos;
+		return mapRecords(medicalReportRepository.findByProfessionalIdAndPatientIdOrderByCreatedAtDesc(professionalId, patientId), mapper::toMedicalReportDto);
 	}
 
 	private List<VaccineDto> getProfessionalPatientVaccines(Long professionalId, Long patientId) {
-		List<VaccineDto> vaccineDtos = new ArrayList<>();
-		for (Vaccine vaccine : vaccineRepository.findByProfessionalIdAndPatientIdOrderByAdministeredAtDesc(professionalId, patientId)) {
-			vaccineDtos.add(mapper.toVaccineDto(vaccine));
-		}
-		return vaccineDtos;
+		return mapRecords(vaccineRepository.findByProfessionalIdAndPatientIdOrderByAdministeredAtDesc(professionalId, patientId), mapper::toVaccineDto);
 	}
 
 	private List<AppointmentDto> getPatientAppointments(Long patientId) {
-		List<AppointmentDto> appointmentDtos = new ArrayList<>();
-		for (Appointment appointment : appointmentRepository.findByPatientIdOrderByScheduledAtDesc(patientId)) {
-			appointmentDtos.add(mapper.toAppointmentDto(appointment));
-		}
-		return appointmentDtos;
+		return mapRecords(appointmentRepository.findByPatientIdOrderByScheduledAtDesc(patientId), mapper::toAppointmentDto);
 	}
 
 	private List<PrescriptionDto> getPatientPrescriptions(Long patientId) {
-		List<PrescriptionDto> prescriptionDtos = new ArrayList<>();
-		for (Prescription prescription : prescriptionRepository.findByPatientIdOrderByIssuedAtDesc(patientId)) {
-			prescriptionDtos.add(mapper.toPrescriptionDto(prescription));
-		}
-		return prescriptionDtos;
+		return mapRecords(prescriptionRepository.findByPatientIdOrderByIssuedAtDesc(patientId), mapper::toPrescriptionDto);
 	}
 
 	private List<MedicalTestDto> getPatientMedicalTests(Long patientId) {
-		List<MedicalTestDto> medicalTestDtos = new ArrayList<>();
-		for (MedicalTest medicalTest : medicalTestRepository.findByPatientIdOrderByPerformedAtDesc(patientId)) {
-			medicalTestDtos.add(mapper.toMedicalTestDto(medicalTest));
-		}
-		return medicalTestDtos;
+		return mapRecords(medicalTestRepository.findByPatientIdOrderByPerformedAtDesc(patientId), mapper::toMedicalTestDto);
 	}
 
 	private List<MedicalReportDto> getPatientReports(Long patientId) {
-		List<MedicalReportDto> reportDtos = new ArrayList<>();
-		for (MedicalReport report : medicalReportRepository.findByPatientIdOrderByCreatedAtDesc(patientId)) {
-			reportDtos.add(mapper.toMedicalReportDto(report));
-		}
-		return reportDtos;
+		return mapRecords(medicalReportRepository.findByPatientIdOrderByCreatedAtDesc(patientId), mapper::toMedicalReportDto);
 	}
 
 	private List<VaccineDto> getPatientVaccines(Long patientId) {
-		List<VaccineDto> vaccineDtos = new ArrayList<>();
-		for (Vaccine vaccine : vaccineRepository.findByPatientIdOrderByAdministeredAtDesc(patientId)) {
-			vaccineDtos.add(mapper.toVaccineDto(vaccine));
-		}
-		return vaccineDtos;
+		return mapRecords(vaccineRepository.findByPatientIdOrderByAdministeredAtDesc(patientId), mapper::toVaccineDto);
+	}
+
+	private <E, D> List<D> mapRecords(List<E> records, Function<E, D> mapperFunction) {
+		return records.stream()
+				.map(mapperFunction)
+				.toList();
 	}
 
 	private String formatPdfValue(Object value) {

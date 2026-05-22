@@ -1,13 +1,13 @@
 export const medicalTestsTemplate = `
 			<div class="page-actions" v-if="!state.loading && !state.error && state.currentPage === PAGES.medicalTests">
-				<button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)">
+				<p-button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)" unstyled>
 					Volver al portal
-				</button>
+				</p-button>
 			</div>
 
 			<section class="grid medical-tests-grid" v-if="!state.loading && !state.error && state.currentPage === PAGES.medicalTests">
 				<article class="card card-wide medical-tests-filter-card">
-					<h2>Pruebas m&eacute;dicas</h2>
+					<h2>Pruebas médicas</h2>
 					<form class="form medical-tests-filter">
 						<label v-if="isProfessional()">
 							<span>Paciente</span>
@@ -31,7 +31,7 @@ export const medicalTestsTemplate = `
 				</article>
 
 				<article class="card medical-test-entry-card" v-if="isProfessional()">
-					<h2>Nueva prueba m&eacute;dica</h2>
+					<h2>Nueva prueba médica</h2>
 					<p class="empty">Registra una prueba realizada a un paciente.</p>
 					<form class="form" @submit.prevent="submitMedicalTest">
 						<label>
@@ -56,9 +56,9 @@ export const medicalTestsTemplate = `
 						</label>
 						<div class="form-feedback" v-if="state.actionTarget === 'medicalTest' && state.actionSuccess">{{ state.actionSuccess }}</div>
 						<div class="form-feedback error" v-if="state.actionTarget === 'medicalTest' && state.actionError">{{ state.actionError }}</div>
-						<button class="button" type="submit" :disabled="state.submitting || !state.medicalTestFilters.patientId">
-							{{ state.submitting ? 'Guardando...' : 'Crear prueba m\u00e9dica' }}
-						</button>
+						<p-button class="button" type="submit" :disabled="state.submitting || !state.medicalTestFilters.patientId" unstyled>
+							{{ state.submitting ? 'Guardando...' : 'Crear prueba médica' }}
+						</p-button>
 					</form>
 				</article>
 
@@ -66,7 +66,7 @@ export const medicalTestsTemplate = `
 					<h2>Pruebas Realizadas</h2>
 					<div class="form-feedback error" v-if="state.medicalTestError">{{ state.medicalTestError }}</div>
 					<ul class="list" v-else-if="state.medicalTests.length">
-						<li v-for="item in orderedMedicalTests()" :key="item.id">
+						<li v-for="item in visibleItems('medicalTests', orderedMedicalTests())" :key="item.id">
 							<div class="line">
 								<strong>{{ item.testName }}</strong>
 								<span class="status">PRUEBA</span>
@@ -77,7 +77,10 @@ export const medicalTestsTemplate = `
 							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay pruebas m&eacute;dicas registradas.</p>
+					<div class="more-results-action" v-if="hasMoreItems('medicalTests', orderedMedicalTests())">
+						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('medicalTests')"></p-button>
+					</div>
+					<p class="empty" v-if="!state.medicalTests.length">No hay pruebas médicas registradas.</p>
 				</article>
 			</section>
 `;

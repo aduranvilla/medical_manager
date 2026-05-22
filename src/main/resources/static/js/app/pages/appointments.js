@@ -1,8 +1,6 @@
 export const appointmentsTemplate = `
 			<div class="page-actions" v-if="!state.loading && !state.error && state.currentPage === PAGES.appointments">
-				<button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)">
-					Volver al portal
-				</button>
+				<p-button class="button secondary-button" label="Volver al portal" unstyled type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)"></p-button>
 			</div>
 
 			<section class="grid appointment-page-grid" v-if="!state.loading && !state.error && state.currentPage === PAGES.appointments">
@@ -38,7 +36,7 @@ export const appointmentsTemplate = `
 						</p>
 						<label class="appointment-reason-field">
 							<span>Motivo</span>
-							<input v-model="state.appointmentForm.reason" type="text" maxlength="255" required>
+							<p-input-text class="prime-portal-input" v-model="state.appointmentForm.reason" maxlength="255" required></p-input-text>
 						</label>
 						<label>
 							<span>Notas</span>
@@ -46,17 +44,15 @@ export const appointmentsTemplate = `
 						</label>
 						<div class="form-feedback" v-if="state.actionTarget === 'appointment' && state.actionSuccess">{{ state.actionSuccess }}</div>
 						<div class="form-feedback error" v-if="state.actionTarget === 'appointment' && state.actionError">{{ state.actionError }}</div>
-						<button class="button" type="submit" :disabled="state.submitting || !state.appointmentForm.professionalId || !state.appointmentForm.date || !state.appointmentForm.time">
-							{{ state.submitting ? 'Enviando...' : 'Solicitar cita' }}
-						</button>
+						<p-button class="button" :label="state.submitting ? 'Enviando...' : 'Solicitar cita'" unstyled type="submit" :disabled="state.submitting || !state.appointmentForm.professionalId || !state.appointmentForm.date || !state.appointmentForm.time"></p-button>
 					</form>
 				</article>
 
 				<article class="card appointment-calendar-card" v-if="isPatient()">
 					<div class="calendar-heading">
-						<button class="calendar-nav-button" type="button" @click="changeCalendarMonth(-1)" aria-label="Mes anterior">&lt;</button>
+						<p-button class="calendar-nav-button" type="button" @click="changeCalendarMonth(-1)" aria-label="Mes anterior" unstyled>&lt;</p-button>
 						<h2>{{ calendarMonthLabel() }}</h2>
-						<button class="calendar-nav-button" type="button" @click="changeCalendarMonth(1)" aria-label="Mes siguiente">&gt;</button>
+						<p-button class="calendar-nav-button" type="button" @click="changeCalendarMonth(1)" aria-label="Mes siguiente" unstyled>&gt;</p-button>
 					</div>
 					<div class="calendar-weekdays">
 						<span>Lun</span>
@@ -68,15 +64,15 @@ export const appointmentsTemplate = `
 						<span>Dom</span>
 					</div>
 					<div class="calendar-grid">
-						<button class="calendar-day" v-for="day in professionalCalendarDays()" :key="day.key" type="button" :class="{ 'outside-month': !day.currentMonth, today: day.today, 'has-appointments': day.appointmentCount > 0, selected: day.key === state.selectedCalendarDate }" :disabled="day.appointmentCount === 0" @click="selectCalendarDay(day)">
+						<p-button class="calendar-day" v-for="day in professionalCalendarDays()" :key="day.key" type="button" :class="{ 'outside-month': !day.currentMonth, today: day.today, 'has-appointments': day.appointmentCount > 0, selected: day.key === state.selectedCalendarDate }" :disabled="day.appointmentCount === 0" @click="selectCalendarDay(day)" unstyled>
 							<span>{{ day.day }}</span>
 							<strong v-if="day.appointmentCount">{{ day.appointmentCount }}</strong>
-						</button>
+						</p-button>
 					</div>
 					<div class="calendar-appointments" v-if="selectedCalendarAppointments().length">
 						<h3>{{ selectedCalendarDateLabel() }}</h3>
 						<ul class="list">
-							<li v-for="item in selectedCalendarAppointments()" :key="item.id">
+							<li v-for="item in visibleItems('appointmentCalendarAppointments', selectedCalendarAppointments())" :key="item.id">
 								<div class="line">
 									<strong>{{ formatTime(item.scheduledAt) }} - {{ item.reason }}</strong>
 									<span class="status" :class="normalizeStatus(item.status)">{{ formatAppointmentStatus(item.status) }}</span>
@@ -85,6 +81,9 @@ export const appointmentsTemplate = `
 								<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 							</li>
 						</ul>
+						<div class="more-results-action" v-if="hasMoreItems('appointmentCalendarAppointments', selectedCalendarAppointments())">
+							<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('appointmentCalendarAppointments')"></p-button>
+						</div>
 					</div>
 				</article>
 
@@ -93,7 +92,7 @@ export const appointmentsTemplate = `
 					<div class="form-feedback" v-if="state.actionTarget === 'appointmentCancel' && state.actionSuccess">{{ state.actionSuccess }}</div>
 					<div class="form-feedback error" v-if="state.actionTarget === 'appointmentCancel' && state.actionError">{{ state.actionError }}</div>
 					<ul class="list" v-if="state.appointments.length">
-						<li v-for="item in (isPatient() ? orderedPatientAppointments() : state.appointments)" :key="item.id">
+						<li v-for="item in visibleItems('appointments', isPatient() ? orderedPatientAppointments() : state.appointments)" :key="item.id">
 							<div class="line">
 								<strong>{{ item.reason }}</strong>
 								<span class="status" :class="normalizeStatus(item.status)">{{ formatAppointmentStatus(item.status) }}</span>
@@ -103,13 +102,14 @@ export const appointmentsTemplate = `
 							<div class="meta" v-if="isProfessional()">Paciente: {{ item.patientName }}</div>
 							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 							<div class="list-actions" v-if="item.status === 'SCHEDULED'">
-								<button class="button secondary-button danger-button small-button" type="button" @click="cancelAppointment(item)" :disabled="state.cancelingAppointmentId === item.id">
-									{{ state.cancelingAppointmentId === item.id ? 'Anulando...' : 'Anular cita' }}
-								</button>
+								<p-button class="button secondary-button danger-button small-button" :label="state.cancelingAppointmentId === item.id ? 'Anulando...' : 'Anular cita'" unstyled type="button" @click="cancelAppointment(item)" :disabled="state.cancelingAppointmentId === item.id"></p-button>
 							</div>
 						</li>
 					</ul>
-					<p class="empty" v-else>No hay citas registradas.</p>
+					<div class="more-results-action" v-if="hasMoreItems('appointments', isPatient() ? orderedPatientAppointments() : state.appointments)">
+						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('appointments')"></p-button>
+					</div>
+					<p class="empty" v-if="!(isPatient() ? orderedPatientAppointments() : state.appointments).length">No hay citas registradas.</p>
 				</article>
 			</section>
 `;

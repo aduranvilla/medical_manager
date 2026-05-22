@@ -14,6 +14,16 @@ public interface PrescriptionRepository extends JpaRepository<Prescription, Long
 	List<Prescription> findByProfessionalIdOrderByIssuedAtDesc(Long professionalId);
 	List<Prescription> findByProfessionalIdAndPatientIdOrderByIssuedAtDesc(Long professionalId, Long patientId);
 	List<Prescription> findByActiveTrueAndExpiresAtOrderByIssuedAtAsc(LocalDate expiresAt);
+	List<Prescription> findByPatientIdAndActiveTrueAndExpiresAtBetweenOrderByIssuedAtAsc(
+			Long patientId,
+			LocalDate start,
+			LocalDate end
+	);
+	List<Prescription> findByProfessionalIdAndActiveTrueAndExpiresAtBetweenOrderByIssuedAtAsc(
+			Long professionalId,
+			LocalDate start,
+			LocalDate end
+	);
 
 	@Modifying
 	@Query("""

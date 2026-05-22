@@ -54,6 +54,16 @@ class AppointmentPortalService {
 		return appointmentDtos;
 	}
 
+	public AppointmentDto getAppointment(String username, Long appointmentId) {
+		UserAccount user = commonService.findUser(username);
+		Appointment appointment = appointmentRepository.findById(appointmentId)
+				.orElseThrow(() -> new ResourceNotFoundException("Cita no encontrada: " + appointmentId));
+		if (!appointmentBelongsToUser(appointment, user)) {
+			throw new ResponseStatusException(FORBIDDEN, "No puedes consultar una cita que no te pertenece");
+		}
+		return mapper.toAppointmentDto(appointment);
+	}
+
 	private List<Appointment> findAppointments(String username, Long patientId, UserAccount user) {
 		if (user.getRole() == Role.PATIENT) {
 			Patient patient = commonService.findPatient(username);
@@ -137,7 +147,7 @@ class AppointmentPortalService {
 		}
 		LocalTime time = scheduledAt.toLocalTime();
 		if (time.isBefore(FIRST_APPOINTMENT_TIME) || time.isAfter(LAST_APPOINTMENT_TIME.minusMinutes(APPOINTMENT_DURATION_MINUTES))) {
-			throw new ResponseStatusException(BAD_REQUEST, "La hora seleccionada no esta dentro del horario disponible");
+			throw new ResponseStatusException(BAD_REQUEST, "La hora seleccionada no está dentro del horario disponible");
 		}
 
 		LocalDateTime slotStart = scheduledAt;

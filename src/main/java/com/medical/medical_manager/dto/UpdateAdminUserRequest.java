@@ -13,7 +13,7 @@ public record UpdateAdminUserRequest(
 		@Size(max = 120, message = "El nombre completo no puede superar los 120 caracteres")
 		String fullName,
 		@NotBlank(message = "El email es obligatorio")
-		@Email(message = "El email no tiene un formato valido")
+		@Email(message = "El email no tiene un formato válido")
 		@Size(max = 120, message = "El email no puede superar los 120 caracteres")
 		String email,
 		@NotBlank(message = "El DNI/NIE es obligatorio")

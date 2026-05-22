@@ -7,6 +7,7 @@ import com.medical.medical_manager.dto.CreateVaccineRequest;
 import com.medical.medical_manager.dto.MedicalReportDto;
 import com.medical.medical_manager.dto.MedicalTestDto;
 import com.medical.medical_manager.dto.PrescriptionDto;
+import com.medical.medical_manager.dto.UpdatePrescriptionStatusRequest;
 import com.medical.medical_manager.dto.VaccineDto;
 import com.medical.medical_manager.exception.ResourceNotFoundException;
 import com.medical.medical_manager.model.MedicalReport;
@@ -27,8 +28,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.FORBIDDEN;
@@ -60,35 +61,47 @@ class ClinicalRecordPortalService {
 	}
 
 	public List<PrescriptionDto> getPrescriptions(String username, Long patientId) {
-		List<PrescriptionDto> prescriptionDtos = new ArrayList<>();
-		for (Prescription prescription : findPrescriptions(username, patientId)) {
-			prescriptionDtos.add(mapper.toPrescriptionDto(prescription));
-		}
-		return prescriptionDtos;
+		return mapRecords(findPrescriptions(username, patientId), mapper::toPrescriptionDto);
+	}
+
+	public PrescriptionDto getPrescription(String username, Long prescriptionId) {
+		Prescription prescription = prescriptionRepository.findById(prescriptionId)
+				.orElseThrow(() -> new ResourceNotFoundException("Receta no encontrada: " + prescriptionId));
+		requireClinicalRecordAccess(username, prescription.getPatient().getId(), prescription.getProfessional().getId(), "consultar una receta");
+		return mapper.toPrescriptionDto(prescription);
 	}
 
 	public List<MedicalReportDto> getReports(String username, Long patientId) {
-		List<MedicalReportDto> reportDtos = new ArrayList<>();
-		for (MedicalReport report : findReports(username, patientId)) {
-			reportDtos.add(mapper.toMedicalReportDto(report));
-		}
-		return reportDtos;
+		return mapRecords(findReports(username, patientId), mapper::toMedicalReportDto);
+	}
+
+	public MedicalReportDto getMedicalReport(String username, Long medicalReportId) {
+		MedicalReport report = medicalReportRepository.findById(medicalReportId)
+				.orElseThrow(() -> new ResourceNotFoundException("Informe médico no encontrado: " + medicalReportId));
+		requireClinicalRecordAccess(username, report.getPatient().getId(), report.getProfessional().getId(), "consultar un informe médico");
+		return mapper.toMedicalReportDto(report);
 	}
 
 	public List<MedicalTestDto> getMedicalTests(String username, Long patientId, Long professionalId) {
-		List<MedicalTestDto> medicalTestDtos = new ArrayList<>();
-		for (MedicalTest medicalTest : findMedicalTests(username, patientId, professionalId)) {
-			medicalTestDtos.add(mapper.toMedicalTestDto(medicalTest));
-		}
-		return medicalTestDtos;
+		return mapRecords(findMedicalTests(username, patientId, professionalId), mapper::toMedicalTestDto);
+	}
+
+	public MedicalTestDto getMedicalTest(String username, Long medicalTestId) {
+		MedicalTest medicalTest = medicalTestRepository.findById(medicalTestId)
+				.orElseThrow(() -> new ResourceNotFoundException("Prueba médica no encontrada: " + medicalTestId));
+		requireClinicalRecordAccess(username, medicalTest.getPatient().getId(), medicalTest.getProfessional().getId(), "consultar una prueba médica");
+		return mapper.toMedicalTestDto(medicalTest);
 	}
 
 	public List<VaccineDto> getVaccines(String username, Long patientId) {
-		List<VaccineDto> vaccineDtos = new ArrayList<>();
-		for (Vaccine vaccine : findVaccines(username, patientId)) {
-			vaccineDtos.add(mapper.toVaccineDto(vaccine));
-		}
-		return vaccineDtos;
+		return mapRecords(findVaccines(username, patientId), mapper::toVaccineDto);
+	}
+
+	public VaccineDto getVaccine(String username, Long vaccineId) {
+		Vaccine vaccine = vaccineRepository.findById(vaccineId)
+				.orElseThrow(() -> new ResourceNotFoundException("Vacuna no encontrada: " + vaccineId));
+		requireClinicalRecordAccess(username, vaccine.getPatient().getId(), vaccine.getProfessional().getId(), "consultar una vacuna");
+		return mapper.toVaccineDto(vaccine);
 	}
 
 	@Transactional
@@ -115,7 +128,7 @@ class ClinicalRecordPortalService {
 	}
 
 	@Transactional
-	public PrescriptionDto togglePrescriptionActive(String username, Long prescriptionId) {
+	public PrescriptionDto updatePrescriptionActive(String username, Long prescriptionId, UpdatePrescriptionStatusRequest request) {
 		UserAccount user = commonService.findUser(username);
 		commonService.requireRole(user, Role.PROFESSIONAL, "Solo un profesional puede modificar recetas");
 
@@ -126,13 +139,13 @@ class ClinicalRecordPortalService {
 			throw new ResponseStatusException(FORBIDDEN, "No puedes modificar una receta que no te pertenece");
 		}
 
-		prescription.setActive(!prescription.isActive());
+		prescription.setActive(request.active());
 		return mapper.toPrescriptionDto(prescription);
 	}
 
 	@Transactional
 	public MedicalReportDto createMedicalReport(String username, CreateMedicalReportRequest request) {
-		Professional professional = requireProfessional(username, "Solo un profesional puede crear informes medicos");
+		Professional professional = requireProfessional(username, "Solo un profesional puede crear informes médicos");
 		Patient patient = commonService.findPatientById(request.patientId());
 
 		MedicalReport report = new MedicalReport();
@@ -148,7 +161,7 @@ class ClinicalRecordPortalService {
 
 	@Transactional
 	public MedicalTestDto createMedicalTest(String username, CreateMedicalTestRequest request) {
-		Professional professional = requireProfessional(username, "Solo un profesional puede registrar pruebas medicas");
+		Professional professional = requireProfessional(username, "Solo un profesional puede registrar pruebas médicas");
 		Patient patient = commonService.findPatientById(request.patientId());
 
 		MedicalTest medicalTest = new MedicalTest();
@@ -255,5 +268,28 @@ class ClinicalRecordPortalService {
 		UserAccount user = commonService.findUser(username);
 		commonService.requireRole(user, Role.PROFESSIONAL, message);
 		return commonService.findProfessional(username);
+	}
+
+	private <E, D> List<D> mapRecords(List<E> records, Function<E, D> mapperFunction) {
+		return records.stream()
+				.map(mapperFunction)
+				.toList();
+	}
+
+	private void requireClinicalRecordAccess(String username, Long patientId, Long professionalId, String action) {
+		UserAccount user = commonService.findUser(username);
+		if (user.getRole() == Role.PATIENT) {
+			Patient patient = commonService.findPatient(username);
+			if (patient.getId().equals(patientId)) {
+				return;
+			}
+		}
+		if (user.getRole() == Role.PROFESSIONAL) {
+			Professional professional = commonService.findProfessional(username);
+			if (professional.getId().equals(professionalId)) {
+				return;
+			}
+		}
+		throw new ResponseStatusException(FORBIDDEN, "No puedes " + action + " que no te pertenece");
 	}
 }

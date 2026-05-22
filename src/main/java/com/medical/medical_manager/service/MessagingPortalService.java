@@ -3,6 +3,7 @@ package com.medical.medical_manager.service;
 import com.medical.medical_manager.dto.CreateMessageRequest;
 import com.medical.medical_manager.dto.MessageDto;
 import com.medical.medical_manager.dto.MessageThreadDto;
+import com.medical.medical_manager.exception.ResourceNotFoundException;
 import com.medical.medical_manager.model.Message;
 import com.medical.medical_manager.model.Patient;
 import com.medical.medical_manager.model.Professional;
@@ -65,6 +66,20 @@ class MessagingPortalService {
 	}
 
 	@Transactional
+	public MessageDto getMessage(String username, Long messageId) {
+		UserAccount user = commonService.findUser(username);
+		Message message = messageRepository.findById(messageId)
+				.orElseThrow(() -> new ResourceNotFoundException("Mensaje no encontrado: " + messageId));
+		if (!messageBelongsToUser(message, user)) {
+			throw new ResponseStatusException(FORBIDDEN, "No puedes consultar un mensaje que no te pertenece");
+		}
+		if (isUnreadForUser(message, user)) {
+			message.setReadAt(LocalDateTime.now());
+		}
+		return mapper.toMessageDto(message, user);
+	}
+
+	@Transactional
 	public MessageDto createMessage(String username, CreateMessageRequest request) {
 		UserAccount user = commonService.findUser(username);
 		MessageParticipants participants = resolveMessageParticipants(user, request.patientId(), request.professionalId());
@@ -110,7 +125,7 @@ class MessagingPortalService {
 		if (user.getRole() == Role.PROFESSIONAL) {
 			return participants.patient().getUserAccount();
 		}
-		throw new ResponseStatusException(FORBIDDEN, "Un administrador no puede enviar mensajes clinicos");
+		throw new ResponseStatusException(FORBIDDEN, "Un administrador no puede enviar mensajes clínicos");
 	}
 
 	private MessageThreadDto findThread(List<MessageThreadDto> threads, Message message) {
@@ -155,6 +170,18 @@ class MessagingPortalService {
 		return message.getRecipientUser().getId().equals(user.getId()) && message.getReadAt() == null;
 	}
 
+	private boolean messageBelongsToUser(Message message, UserAccount user) {
+		if (user.getRole() == Role.PATIENT) {
+			Patient patient = commonService.findPatient(user.getUsername());
+			return message.getPatient().getId().equals(patient.getId());
+		}
+		if (user.getRole() == Role.PROFESSIONAL) {
+			Professional professional = commonService.findProfessional(user.getUsername());
+			return message.getProfessional().getId().equals(professional.getId());
+		}
+		return false;
+	}
+
 	private List<MessageDto> toMessageDtos(List<Message> messages, UserAccount user) {
 		List<MessageDto> messageDtos = new ArrayList<>();
 		for (Message message : messages) {
@@ -177,7 +204,7 @@ class MessagingPortalService {
 		if (user.getRole() == Role.PROFESSIONAL) {
 			return resolveParticipantsForProfessional(user, patientId, professionalId);
 		}
-		throw new ResponseStatusException(FORBIDDEN, "Un administrador no puede acceder a mensajes clinicos");
+		throw new ResponseStatusException(FORBIDDEN, "Un administrador no puede acceder a mensajes clínicos");
 	}
 
 	private MessageParticipants resolveParticipantsForPatient(UserAccount user, Long patientId, Long professionalId) {

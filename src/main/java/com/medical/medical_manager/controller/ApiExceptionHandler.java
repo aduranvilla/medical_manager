@@ -19,20 +19,20 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.StringJoiner;
 
-@RestControllerAdvice
+@RestControllerAdvice(assignableTypes = PortalApiController.class)
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
 	@ExceptionHandler(ResourceNotFoundException.class)
-	public ResponseEntity<Map<String, Object>> handleNotFound(ResourceNotFoundException ex) {
+	public ResponseEntity<Map<String, Object>> handleNotFound(ResourceNotFoundException exception) {
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
 				"timestamp", Instant.now().toString(),
 				"error", "NOT_FOUND",
-				"message", ex.getMessage()
+				"message", exception.getMessage()
 		));
 	}
 
 	@ExceptionHandler(DataIntegrityViolationException.class)
-	public ResponseEntity<Map<String, Object>> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+	public ResponseEntity<Map<String, Object>> handleDataIntegrityViolation(DataIntegrityViolationException exception) {
 		return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
 				"timestamp", Instant.now().toString(),
 				"error", "DATA_INTEGRITY_ERROR",
@@ -41,9 +41,9 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 	}
 
 	@ExceptionHandler(ResponseStatusException.class)
-	public ResponseEntity<Map<String, Object>> handleResponseStatusException(ResponseStatusException ex) {
-		HttpStatusCode statusCode = ex.getStatusCode();
-		String message = ex.getReason() != null ? ex.getReason() : "La solicitud no se pudo procesar";
+	public ResponseEntity<Map<String, Object>> handleResponseStatusException(ResponseStatusException exception) {
+		HttpStatusCode statusCode = exception.getStatusCode();
+		String message = exception.getReason() != null ? exception.getReason() : "La solicitud no se pudo procesar";
 
 		return ResponseEntity.status(statusCode).body(Map.of(
 				"timestamp", Instant.now().toString(),
@@ -54,14 +54,14 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
 	@Override
 	protected ResponseEntity<Object> handleMethodArgumentNotValid(
-			MethodArgumentNotValidException ex,
+			MethodArgumentNotValidException exception,
 			HttpHeaders headers,
 			HttpStatusCode status,
 			WebRequest request
 	) {
 		Map<String, String> fieldErrors = new LinkedHashMap<>();
 		StringJoiner message = new StringJoiner(". ");
-		for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
+		for (FieldError fieldError : exception.getBindingResult().getFieldErrors()) {
 			fieldErrors.put(fieldError.getField(), fieldError.getDefaultMessage());
 			message.add(fieldError.getDefaultMessage());
 		}

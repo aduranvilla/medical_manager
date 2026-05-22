@@ -20,6 +20,7 @@ import com.medical.medical_manager.dto.ProfessionalSummaryDto;
 import com.medical.medical_manager.dto.PrescriptionDto;
 import com.medical.medical_manager.dto.UpdateAdminUserRequest;
 import com.medical.medical_manager.dto.UpdatePasswordRequest;
+import com.medical.medical_manager.dto.UpdatePrescriptionStatusRequest;
 import com.medical.medical_manager.dto.UpdateProfileRequest;
 import com.medical.medical_manager.dto.UserProfileDto;
 import com.medical.medical_manager.dto.VaccineDto;
@@ -111,6 +112,10 @@ public class PortalService {
 		return appointmentPortalService.getAppointments(username, patientId);
 	}
 
+	public AppointmentDto getAppointment(String username, Long appointmentId) {
+		return appointmentPortalService.getAppointment(username, appointmentId);
+	}
+
 	public List<String> getAvailableAppointmentSlots(String username, Long professionalId, LocalDate date) {
 		return appointmentPortalService.getAvailableAppointmentSlots(username, professionalId, date);
 	}
@@ -122,6 +127,11 @@ public class PortalService {
 	@Transactional
 	public List<MessageDto> getMessages(String username, Long patientId, Long professionalId) {
 		return messagingPortalService.getMessages(username, patientId, professionalId);
+	}
+
+	@Transactional
+	public MessageDto getMessage(String username, Long messageId) {
+		return messagingPortalService.getMessage(username, messageId);
 	}
 
 	@Transactional
@@ -182,7 +192,7 @@ public class PortalService {
 	public void updatePassword(String username, UpdatePasswordRequest request) {
 		UserAccount user = findUser(username);
 		if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
-			throw new ResponseStatusException(BAD_REQUEST, "La contrasena actual no es correcta");
+			throw new ResponseStatusException(BAD_REQUEST, "La contraseña actual no es correcta");
 		}
 
 		user.setPassword(passwordEncoder.encode(request.newPassword()));
@@ -192,16 +202,32 @@ public class PortalService {
 		return clinicalRecordPortalService.getPrescriptions(username, patientId);
 	}
 
+	public PrescriptionDto getPrescription(String username, Long prescriptionId) {
+		return clinicalRecordPortalService.getPrescription(username, prescriptionId);
+	}
+
 	public List<MedicalReportDto> getReports(String username, Long patientId) {
 		return clinicalRecordPortalService.getReports(username, patientId);
+	}
+
+	public MedicalReportDto getMedicalReport(String username, Long medicalReportId) {
+		return clinicalRecordPortalService.getMedicalReport(username, medicalReportId);
 	}
 
 	public List<MedicalTestDto> getMedicalTests(String username, Long patientId, Long professionalId) {
 		return clinicalRecordPortalService.getMedicalTests(username, patientId, professionalId);
 	}
 
+	public MedicalTestDto getMedicalTest(String username, Long medicalTestId) {
+		return clinicalRecordPortalService.getMedicalTest(username, medicalTestId);
+	}
+
 	public List<VaccineDto> getVaccines(String username, Long patientId) {
 		return clinicalRecordPortalService.getVaccines(username, patientId);
+	}
+
+	public VaccineDto getVaccine(String username, Long vaccineId) {
+		return clinicalRecordPortalService.getVaccine(username, vaccineId);
 	}
 
 	public List<ProfessionalSummaryDto> getProfessionals() {
@@ -270,8 +296,8 @@ public class PortalService {
 	}
 
 	@Transactional
-	public PrescriptionDto togglePrescriptionActive(String username, Long prescriptionId) {
-		return clinicalRecordPortalService.togglePrescriptionActive(username, prescriptionId);
+	public PrescriptionDto updatePrescriptionActive(String username, Long prescriptionId, UpdatePrescriptionStatusRequest request) {
+		return clinicalRecordPortalService.updatePrescriptionActive(username, prescriptionId, request);
 	}
 
 	@Transactional
@@ -293,7 +319,7 @@ public class PortalService {
 		return commonService.findUser(username);
 	}
 
-	// Al entrar en el portal se actualizan las citas vencidas para que el estado mostrado sea coherente.
+	// Keep displayed appointment statuses consistent when the portal loads.
 	private void completePastAppointments() {
 		appointmentRepository.completePastScheduledAppointments(
 				AppointmentStatus.SCHEDULED,
@@ -302,7 +328,7 @@ public class PortalService {
 		);
 	}
 
-	// Al entrar en el portal se desactivan las recetas caducadas para que no sigan figurando como activas.
+	// Keep expired prescriptions from appearing as active when the portal loads.
 	private void deactivateExpiredPrescriptions() {
 		prescriptionRepository.deactivateExpiredPrescriptions(LocalDate.now());
 	}
@@ -334,7 +360,7 @@ public class PortalService {
 	private void updateProfessionalProfile(String username, UpdateProfileRequest request) {
 		Professional professional = findProfessional(username);
 		professional.setSpecialty(requiredTrim(request.specialty(), "La especialidad es obligatoria"));
-		professional.setLicenseNumber(requiredTrim(request.licenseNumber(), "El numero de licencia es obligatorio"));
+		professional.setLicenseNumber(requiredTrim(request.licenseNumber(), "El número de licencia es obligatorio"));
 	}
 
 	private String trimToNull(String value) {
@@ -352,12 +378,8 @@ public class PortalService {
 	private UserProfileDto toUserProfileDto(UserAccount user) {
 		if (user.getRole() == Role.PATIENT) {
 			Patient patient = findPatient(user.getUsername());
-			return new UserProfileDto(
-					user.getUsername(),
-					user.getFullName(),
-					user.getEmail(),
-					user.getDocumentNumber(),
-					user.getRole().name(),
+			return userProfileDto(
+					user,
 					patient.getDateOfBirth(),
 					patient.getInsuranceNumber(),
 					patient.getBloodType(),
@@ -368,12 +390,8 @@ public class PortalService {
 		}
 
 		if (user.getRole() == Role.ADMIN) {
-			return new UserProfileDto(
-					user.getUsername(),
-					user.getFullName(),
-					user.getEmail(),
-					user.getDocumentNumber(),
-					user.getRole().name(),
+			return userProfileDto(
+					user,
 					null,
 					null,
 					null,
@@ -384,18 +402,38 @@ public class PortalService {
 		}
 
 		Professional professional = findProfessional(user.getUsername());
-		return new UserProfileDto(
-				user.getUsername(),
-				user.getFullName(),
-				user.getEmail(),
-				user.getDocumentNumber(),
-				user.getRole().name(),
+		return userProfileDto(
+				user,
 				null,
 				null,
 				null,
 				null,
 				professional.getSpecialty(),
 				professional.getLicenseNumber()
+		);
+	}
+
+	private UserProfileDto userProfileDto(
+			UserAccount user,
+			LocalDate dateOfBirth,
+			String insuranceNumber,
+			String bloodType,
+			String allergies,
+			String specialty,
+			String licenseNumber
+	) {
+		return new UserProfileDto(
+				user.getUsername(),
+				user.getFullName(),
+				user.getEmail(),
+				user.getDocumentNumber(),
+				user.getRole().name(),
+				dateOfBirth,
+				insuranceNumber,
+				bloodType,
+				allergies,
+				specialty,
+				licenseNumber
 		);
 	}
 
