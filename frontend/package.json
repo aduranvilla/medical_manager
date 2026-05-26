@@ -2,6 +2,7 @@
   "version": "0.2.0",
   "type": "module",
   "scripts": {
+    "build:frontend": "vite build",
     "test:frontend": "vitest run --coverage",
     "test:frontend:unit": "vitest run tests/unit --coverage",
     "test:frontend:integration": "vitest run tests/integration"
