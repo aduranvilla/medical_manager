@@ -1,0 +1,149 @@
+name: Full quality
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - develop
+      - master
+
+jobs:
+  backend-full:
+    name: Backend full checks
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: medical_manager_test
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d medical_manager_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Make Maven wrapper executable
+        run: chmod +x mvnw
+
+      - name: Compile backend
+        run: ./mvnw -DskipTests compile
+
+      - name: Run backend unit tests
+        run: ./mvnw -Dtest=*UnitTest test
+
+      - name: Run backend integration tests
+        run: ./mvnw -Dtest=PortalServiceIntegrationTest test
+        env:
+          TEST_POSTGRES_URL: jdbc:postgresql://localhost:5433/medical_manager_test
+          TEST_POSTGRES_USERNAME: test
+          TEST_POSTGRES_PASSWORD: test
+
+      - name: Run backend system tests
+        run: ./mvnw -Dtest=*E2ETest test
+
+  frontend-full:
+    name: Frontend full checks
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: medical_manager_frontend_test
+          POSTGRES_USER: frontend_test
+          POSTGRES_PASSWORD: frontend_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U frontend_test -d medical_manager_frontend_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build:frontend
+
+      - name: Run frontend unit tests
+        working-directory: frontend
+        run: npm run test:frontend:unit
+
+      - name: Make Maven wrapper executable
+        working-directory: backend
+        run: chmod +x mvnw
+
+      - name: Start backend for frontend integration tests
+        working-directory: backend
+        run: |
+          ./mvnw spring-boot:run > ../backend-for-frontend.log 2>&1 &
+          for i in {1..60}; do
+            if curl -fsS http://localhost:8080/login > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat ../backend-for-frontend.log
+          exit 1
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_NAME: medical_manager_frontend_test
+          DB_USERNAME: frontend_test
+          DB_PASSWORD: frontend_test
+          JPA_DDL_AUTO: create-drop
+          SPRING_MAIL_PASSWORD: ""
+          MEDICAL_MANAGER_REMINDERS_EMAIL_ENABLED: false
+          MEDICAL_MANAGER_INITIAL_ADMIN_USERNAME: ci-admin
+          MEDICAL_MANAGER_INITIAL_ADMIN_PASSWORD: ci-admin-password
+
+      - name: Run frontend integration tests against backend
+        working-directory: frontend
+        run: npm run test:frontend:integration
+        env:
+          FRONTEND_API_BASE: http://localhost:8080
+          FRONTEND_TEST_USERNAME: ci-admin
+          FRONTEND_TEST_PASSWORD: ci-admin-password
