@@ -32,6 +32,7 @@ build/
 ### Node/Vitest ###
 node_modules/
 coverage/
+frontend/dist/
 
 ### VS Code ###
 .vscode/
