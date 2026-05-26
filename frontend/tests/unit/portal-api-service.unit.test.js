@@ -1,0 +1,59 @@
+import { beforeEach, describe, expect, test, vi } from "vitest";
+
+async function loadService() {
+	vi.resetModules();
+	return import("../../static/js/app/services/portal-api-service.js");
+}
+
+describe("portal API service unit tests", () => {
+	beforeEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	test("shouldUseDefaultApiBaseWhenNoCustomBaseIsConfigured", async () => {
+		const service = await loadService();
+		const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({
+			username: "patient",
+			role: "PATIENT"
+		}));
+
+		await service.getMe();
+
+		expect(fetchMock).toHaveBeenCalledWith("/api/v1/users/me", expect.objectContaining({
+			method: "GET",
+			credentials: "same-origin"
+		}));
+	});
+
+	test("shouldUseConfiguredApiBaseAndUnwrapPagedContent", async () => {
+		const service = await loadService();
+		const appointments = [{ id: 1, reason: "Revision" }];
+		const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({
+			content: appointments
+		}));
+
+		service.setApiBase("http://localhost:8080/api/v1");
+		const result = await service.getAppointments({ patientId: 10 });
+
+		expect(result).toEqual(appointments);
+		expect(fetchMock).toHaveBeenCalledWith("http://localhost:8080/api/v1/appointments?patientId=10", expect.any(Object));
+	});
+
+	test("shouldThrowApiErrorMessageWhenResponseIsNotOk", async () => {
+		const service = await loadService();
+		vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({
+			message: "No autorizado"
+		}, { status: 403 }));
+
+		await expect(service.getAdminUsers()).rejects.toThrow("No autorizado");
+	});
+});
+
+function jsonResponse(body, { status = 200 } = {}) {
+	return new Response(JSON.stringify(body), {
+		status,
+		headers: {
+			"Content-Type": "application/json"
+		}
+	});
+}
