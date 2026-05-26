@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
   pull_request:
     branches:
+      - develop
       - master
 
 jobs:
   backend-full:
     name: Backend full checks
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'develop'
 
     services:
       postgres:
@@ -65,7 +65,6 @@ jobs:
   frontend-full:
     name: Frontend full checks
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'develop'
 
     steps:
       - name: Checkout repository
