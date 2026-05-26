@@ -74,7 +74,9 @@ jobs:
             exit 1
           fi
 
-          if [[ "${pom_version}" != "${package_version}" ]]; then
+          pom_release_version="${pom_version%-SNAPSHOT}"
+
+          if [[ "${pom_release_version}" != "${package_version}" ]]; then
             echo "Backend version (${pom_version}) and frontend version (${package_version}) do not match" >&2
             exit 1
           fi
@@ -84,7 +86,7 @@ jobs:
 
           if [[ "${EVENT_NAME}" == "release" ]]; then
             release_version="${RELEASE_TAG#v}"
-            image_version="${pom_version%-SNAPSHOT}"
+            image_version="${pom_release_version}"
             compose_image_tag="${release_version}"
 
             image_tags+=("${IMAGE_NAME}:${release_version}")
