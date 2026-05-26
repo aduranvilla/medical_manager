@@ -3,9 +3,18 @@ const defaultHeaders = {
 };
 
 export const API_BASE = "/api/v1";
+let apiBase = API_BASE;
+
+export function setApiBase(value) {
+	apiBase = value || API_BASE;
+}
+
+export function getApiBase() {
+	return apiBase;
+}
 
 function apiPath(path) {
-	return `${API_BASE}${path}`;
+	return `${getApiBase()}${path}`;
 }
 
 async function request(path, options = {}) {
