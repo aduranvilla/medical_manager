@@ -72,6 +72,40 @@ function defaultProfile(overrides = {}) {
 	};
 }
 
+function appointment(overrides = {}) {
+	return {
+		id: 11,
+		reason: "Revision cardiologia",
+		status: "SCHEDULED",
+		scheduledAt: "2026-06-10T09:00:00",
+		professionalName: "Doctora Ruiz",
+		...overrides
+	};
+}
+
+function prescription(overrides = {}) {
+	return {
+		id: 21,
+		medication: "Ibuprofeno",
+		dosage: "600 mg",
+		instructions: "Cada 8 horas",
+		issuedAt: "2026-05-20",
+		active: true,
+		professionalName: "Doctora Ruiz",
+		...overrides
+	};
+}
+
+function medicalReport(overrides = {}) {
+	return {
+		id: 31,
+		diagnosis: "Diagnostico demo",
+		summary: "Resumen demo",
+		createdAt: "2026-05-21T10:00:00",
+		...overrides
+	};
+}
+
 function resetApiMocks() {
 	api.getMe.mockResolvedValue({ username: "patient", fullName: "Paciente Demo", role: "PATIENT" });
 	api.getProfile.mockResolvedValue(defaultProfile());
@@ -154,34 +188,9 @@ describe("portal Vue app unit tests", () => {
 	});
 
 	test("shouldShowPatientClinicalHistoryUsingMockedApiServices", async () => {
-		api.getAppointments.mockResolvedValue([
-			{
-				id: 11,
-				reason: "Revision cardiologia",
-				status: "SCHEDULED",
-				scheduledAt: "2026-06-10T09:00:00",
-				professionalName: "Doctora Ruiz"
-			}
-		]);
-		api.getPrescriptions.mockResolvedValue([
-			{
-				id: 21,
-				medication: "Ibuprofeno",
-				dosage: "600 mg",
-				instructions: "Cada 8 horas",
-				issuedAt: "2026-05-20",
-				active: true,
-				professionalName: "Doctora Ruiz"
-			}
-		]);
-		api.getReports.mockResolvedValue([
-			{
-				id: 31,
-				diagnosis: "Diagnostico demo",
-				summary: "Resumen demo",
-				createdAt: "2026-05-21T10:00:00"
-			}
-		]);
+		api.getAppointments.mockResolvedValue([appointment()]);
+		api.getPrescriptions.mockResolvedValue([prescription()]);
+		api.getReports.mockResolvedValue([medicalReport()]);
 
 		const { container } = mountPortal("/historial");
 		await waitForContent(container, "Revision cardiologia");
