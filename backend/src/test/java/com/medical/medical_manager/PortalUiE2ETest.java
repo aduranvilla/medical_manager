@@ -238,6 +238,8 @@ class PortalUiE2ETest extends E2ETestSupport {
 		ChromeOptions options = new ChromeOptions();
 		options.addArguments("--headless=new");
 		options.addArguments("--disable-gpu");
+		options.addArguments("--no-sandbox");
+		options.addArguments("--disable-dev-shm-usage");
 		options.addArguments("--window-size=1366,900");
 		return options;
 	}

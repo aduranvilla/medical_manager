@@ -66,6 +66,21 @@ jobs:
     name: Frontend full checks
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: medical_manager_frontend_test
+          POSTGRES_USER: frontend_test
+          POSTGRES_PASSWORD: frontend_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U frontend_test -d medical_manager_frontend_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -114,11 +129,12 @@ jobs:
           cat ../backend-for-frontend.log
           exit 1
         env:
-          SPRING_DATASOURCE_URL: jdbc:h2:mem:frontendintegration;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
-          SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.h2.Driver
-          SPRING_DATASOURCE_USERNAME: sa
-          SPRING_DATASOURCE_PASSWORD: ""
-          SPRING_JPA_HIBERNATE_DDL_AUTO: create-drop
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_NAME: medical_manager_frontend_test
+          DB_USERNAME: frontend_test
+          DB_PASSWORD: frontend_test
+          JPA_DDL_AUTO: create-drop
           SPRING_MAIL_PASSWORD: ""
           MEDICAL_MANAGER_REMINDERS_EMAIL_ENABLED: false
           MEDICAL_MANAGER_INITIAL_ADMIN_USERNAME: ci-admin
