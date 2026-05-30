@@ -43,6 +43,13 @@ jobs:
           cache: maven
           cache-dependency-path: backend/pom.xml
 
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
       - name: Make Maven wrapper executable
         run: chmod +x mvnw
 
@@ -58,6 +65,14 @@ jobs:
           TEST_POSTGRES_URL: jdbc:postgresql://localhost:5433/medical_manager_test
           TEST_POSTGRES_USERNAME: test
           TEST_POSTGRES_PASSWORD: test
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend for UI system tests
+        working-directory: frontend
+        run: npm run build:frontend
 
       - name: Run backend system tests
         run: ./mvnw -Dtest=*E2ETest test
