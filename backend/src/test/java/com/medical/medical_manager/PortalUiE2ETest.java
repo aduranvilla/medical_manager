@@ -71,7 +71,7 @@ class PortalUiE2ETest extends E2ETestSupport {
 		waitForText(appointmentReason);
 
 		openPortalPage("/pacientes");
-		waitForText(fixture.patientUser().getFullName());
+		waitForTextLoadingMoreResults(fixture.patientUser().getFullName());
 		waitForText(fixture.patient().getInsuranceNumber());
 
 		openPortalPage("/citas");
