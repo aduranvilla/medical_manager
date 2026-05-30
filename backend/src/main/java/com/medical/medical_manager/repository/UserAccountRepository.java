@@ -2,7 +2,6 @@ package com.medical.medical_manager.repository;
 
 import com.medical.medical_manager.model.UserAccount;
 import org.springframework.data.jpa.repository.JpaRepository;
-
 import java.util.List;
 import java.util.Optional;
 

@@ -1,5 +1,7 @@
-package com.medical.medical_manager.service;
+package com.medical.medical_manager.service.portal;
 
+import com.medical.medical_manager.service.shared.PortalMapper;
+import com.medical.medical_manager.service.shared.PortalCommonService;
 import com.medical.medical_manager.dto.CreateMessageRequest;
 import com.medical.medical_manager.dto.MessageDto;
 import com.medical.medical_manager.dto.MessageThreadDto;
@@ -13,17 +15,15 @@ import com.medical.medical_manager.repository.MessageRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.util.ArrayList;
 import java.time.LocalDateTime;
 import java.util.List;
-
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.FORBIDDEN;
 
 @Service
 @Transactional(readOnly = true)
-class MessagingPortalService {
+public class MessagingPortalService {
 	private final MessageRepository messageRepository;
 	private final PortalCommonService commonService;
 	private final PortalMapper mapper;

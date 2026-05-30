@@ -1,28 +1,28 @@
-package com.medical.medical_manager.service;
+package com.medical.medical_manager.service.clinical;
 
 import com.medical.medical_manager.model.Patient;
 import com.medical.medical_manager.model.Professional;
 import com.medical.medical_manager.model.Role;
 import com.medical.medical_manager.model.UserAccount;
 
-record CurrentUserContext(
+public record CurrentUserContext(
 		UserAccount user,
 		Patient patient,
 		Professional professional
 ) {
-	boolean isPatient() {
+	public boolean isPatient() {
 		return user.getRole() == Role.PATIENT;
 	}
 
-	boolean isProfessional() {
+	public boolean isProfessional() {
 		return user.getRole() == Role.PROFESSIONAL;
 	}
 
-	Long patientId() {
+	public Long patientId() {
 		return patient != null ? patient.getId() : null;
 	}
 
-	Long professionalId() {
+	public Long professionalId() {
 		return professional != null ? professional.getId() : null;
 	}
 }

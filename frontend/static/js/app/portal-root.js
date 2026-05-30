@@ -1,5 +1,5 @@
 import { onMounted, provide, reactive } from "vue";
-import { PAGES, ROUTES } from "./constants.js";
+import { PAGES, ROUTES } from "./core/constants.js";
 import {
 	formatAppointmentStatus,
 	formatDate,
@@ -10,10 +10,10 @@ import {
 	formatRole,
 	formatTime,
 	normalizeStatus
-} from "./formatters.js";
-import { resetPageSelections as resetPortalPageSelections } from "./form-helpers.js";
-import { getPageFromPath } from "./navigation.js";
-import { createInitialState } from "./state.js";
+} from "./utils/formatters.js";
+import { resetPageSelections as resetPortalPageSelections } from "./utils/form-helpers.js";
+import { getPageFromPath } from "./core/navigation.js";
+import { createInitialState } from "./core/state.js";
 import { usePortalActions } from "./composables/use-portal-actions.js";
 import { usePortalDisplay } from "./composables/use-portal-display.js";
 import { usePortalForms } from "./composables/use-portal-forms.js";

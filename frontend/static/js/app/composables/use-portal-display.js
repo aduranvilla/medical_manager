@@ -1,14 +1,14 @@
-import { LIST_PAGE_SIZE, UPCOMING_APPOINTMENT_LIMIT } from "../constants.js";
+import { LIST_PAGE_SIZE, UPCOMING_APPOINTMENT_LIMIT } from "../core/constants.js";
 import {
 	calendarMonthLabel as buildCalendarMonthLabel,
 	professionalCalendarDays as buildProfessionalCalendarDays
-} from "../calendar.js";
+} from "../utils/calendar.js";
 import {
 	dateKey,
 	formatPatientSummary,
 	formatProfessionalSummary,
 	sortByDateDesc
-} from "../formatters.js";
+} from "../utils/formatters.js";
 
 export function usePortalDisplay(state, { isPatient }) {
 	const orderedAdminUsers = () => [...state.adminUsers].sort((left, right) => left.fullName.localeCompare(right.fullName));

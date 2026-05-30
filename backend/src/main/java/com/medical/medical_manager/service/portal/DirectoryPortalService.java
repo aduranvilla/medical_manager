@@ -1,5 +1,7 @@
-package com.medical.medical_manager.service;
+package com.medical.medical_manager.service.portal;
 
+import com.medical.medical_manager.service.shared.PortalMapper;
+import com.medical.medical_manager.service.shared.PortalCommonService;
 import com.medical.medical_manager.dto.PatientDetailsDto;
 import com.medical.medical_manager.dto.PatientSummaryDto;
 import com.medical.medical_manager.dto.ProfessionalSummaryDto;
@@ -11,13 +13,12 @@ import com.medical.medical_manager.repository.PatientRepository;
 import com.medical.medical_manager.repository.ProfessionalRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
-class DirectoryPortalService {
+public class DirectoryPortalService {
 	private final PatientRepository patientRepository;
 	private final ProfessionalRepository professionalRepository;
 	private final PortalCommonService commonService;

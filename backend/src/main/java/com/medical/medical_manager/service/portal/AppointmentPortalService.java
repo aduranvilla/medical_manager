@@ -1,5 +1,7 @@
-package com.medical.medical_manager.service;
+package com.medical.medical_manager.service.portal;
 
+import com.medical.medical_manager.service.shared.PortalMapper;
+import com.medical.medical_manager.service.shared.PortalCommonService;
 import com.medical.medical_manager.dto.AppointmentDto;
 import com.medical.medical_manager.dto.CreateAppointmentRequest;
 import com.medical.medical_manager.exception.ResourceNotFoundException;
@@ -13,19 +15,17 @@ import com.medical.medical_manager.repository.AppointmentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
-
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.FORBIDDEN;
 
 @Service
 @Transactional(readOnly = true)
-class AppointmentPortalService {
+public class AppointmentPortalService {
 	private static final int APPOINTMENT_DURATION_MINUTES = 15;
 	private static final LocalTime FIRST_APPOINTMENT_TIME = LocalTime.of(8, 0);
 	private static final LocalTime LAST_APPOINTMENT_TIME = LocalTime.of(20, 0);

@@ -1,4 +1,4 @@
-import { CALENDAR_WEEK_LENGTH } from "./constants.js";
+import { CALENDAR_WEEK_LENGTH } from "../core/constants.js";
 import { dateKey, toDateKey } from "./formatters.js";
 
 export const scheduledProfessionalAppointmentCounts = (appointments) =>

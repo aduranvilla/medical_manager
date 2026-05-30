@@ -1,4 +1,4 @@
-package com.medical.medical_manager.service;
+package com.medical.medical_manager.service.shared;
 
 import com.medical.medical_manager.dto.AdminUserDto;
 import com.medical.medical_manager.dto.AppointmentDto;
@@ -19,9 +19,9 @@ import com.medical.medical_manager.model.Vaccine;
 import org.springframework.stereotype.Component;
 
 @Component
-class PortalMapper {
+public class PortalMapper {
 
-	AdminUserDto toAdminUserDto(UserAccount user) {
+	public AdminUserDto toAdminUserDto(UserAccount user) {
 		return new AdminUserDto(
 				user.getId(),
 				user.getUsername(),
@@ -33,7 +33,7 @@ class PortalMapper {
 		);
 	}
 
-	AppointmentDto toAppointmentDto(Appointment appointment) {
+	public AppointmentDto toAppointmentDto(Appointment appointment) {
 		return new AppointmentDto(
 				appointment.getId(),
 				appointment.getPatient().getUserAccount().getFullName(),
@@ -45,7 +45,7 @@ class PortalMapper {
 		);
 	}
 
-	PrescriptionDto toPrescriptionDto(Prescription prescription) {
+	public PrescriptionDto toPrescriptionDto(Prescription prescription) {
 		return new PrescriptionDto(
 				prescription.getId(),
 				prescription.getPatient().getUserAccount().getFullName(),
@@ -59,7 +59,7 @@ class PortalMapper {
 		);
 	}
 
-	MedicalReportDto toMedicalReportDto(MedicalReport report) {
+	public MedicalReportDto toMedicalReportDto(MedicalReport report) {
 		return new MedicalReportDto(
 				report.getId(),
 				report.getPatient().getUserAccount().getFullName(),
@@ -71,7 +71,7 @@ class PortalMapper {
 		);
 	}
 
-	MedicalTestDto toMedicalTestDto(MedicalTest medicalTest) {
+	public MedicalTestDto toMedicalTestDto(MedicalTest medicalTest) {
 		return new MedicalTestDto(
 				medicalTest.getId(),
 				medicalTest.getPatient().getUserAccount().getFullName(),
@@ -83,7 +83,7 @@ class PortalMapper {
 		);
 	}
 
-	VaccineDto toVaccineDto(Vaccine vaccine) {
+	public VaccineDto toVaccineDto(Vaccine vaccine) {
 		return new VaccineDto(
 				vaccine.getId(),
 				vaccine.getPatient().getUserAccount().getFullName(),
@@ -96,7 +96,7 @@ class PortalMapper {
 		);
 	}
 
-	PatientDetailsDto toPatientDetailsDto(Patient patient) {
+	public PatientDetailsDto toPatientDetailsDto(Patient patient) {
 		UserAccount user = patient.getUserAccount();
 		return new PatientDetailsDto(
 				patient.getId(),
@@ -112,7 +112,7 @@ class PortalMapper {
 		);
 	}
 
-	MessageDto toMessageDto(Message message, UserAccount currentUser) {
+	public MessageDto toMessageDto(Message message, UserAccount currentUser) {
 		UserAccount sender = message.getSenderUser();
 		UserAccount recipient = message.getRecipientUser();
 		return new MessageDto(

@@ -1,12 +1,13 @@
-package com.medical.medical_manager.service;
+package com.medical.medical_manager.service.portal;
 
+import com.medical.medical_manager.service.shared.PortalCommonService;
 import com.medical.medical_manager.dto.AuthenticatedUserDto;
 import com.medical.medical_manager.model.UserAccount;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class PortalIdentityService {
+public class PortalIdentityService {
 	private final PortalCommonService commonService;
 	private final PortalMaintenanceService maintenanceService;
 

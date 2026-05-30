@@ -2,7 +2,6 @@ package com.medical.medical_manager.repository;
 
 import com.medical.medical_manager.model.MedicalReport;
 import org.springframework.data.jpa.repository.JpaRepository;
-
 import java.time.LocalDateTime;
 import java.util.List;
 

@@ -2,9 +2,7 @@ package com.medical.medical_manager;
 
 import com.medical.medical_manager.model.AppointmentStatus;
 import org.junit.jupiter.api.Test;
-
 import java.time.LocalDate;
-
 import static org.hamcrest.Matchers.hasItem;
 
 class AlertsApiE2ETest extends E2ETestSupport {

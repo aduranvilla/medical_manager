@@ -1,5 +1,10 @@
-package com.medical.medical_manager.service;
+package com.medical.medical_manager.service.portal;
 
+import com.medical.medical_manager.service.clinical.PatientScope;
+import com.medical.medical_manager.service.clinical.CurrentUserContext;
+import com.medical.medical_manager.service.clinical.ClinicalRecordAccessPolicy;
+import com.medical.medical_manager.service.shared.PortalMapper;
+import com.medical.medical_manager.service.shared.PortalCommonService;
 import com.medical.medical_manager.dto.CreateMedicalReportRequest;
 import com.medical.medical_manager.dto.CreateMedicalTestRequest;
 import com.medical.medical_manager.dto.CreatePrescriptionRequest;
@@ -23,17 +28,15 @@ import com.medical.medical_manager.repository.VaccineRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.function.Function;
-
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
 @Service
 @Transactional(readOnly = true)
-class ClinicalRecordPortalService {
+public class ClinicalRecordPortalService {
 	private final PrescriptionRepository prescriptionRepository;
 	private final MedicalReportRepository medicalReportRepository;
 	private final MedicalTestRepository medicalTestRepository;

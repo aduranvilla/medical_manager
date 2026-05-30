@@ -1,5 +1,6 @@
-package com.medical.medical_manager.service;
+package com.medical.medical_manager.service.portal;
 
+import com.medical.medical_manager.service.shared.PortalCommonService;
 import com.medical.medical_manager.dto.PatientAlertDto;
 import com.medical.medical_manager.model.Appointment;
 import com.medical.medical_manager.model.AppointmentStatus;
@@ -18,7 +19,6 @@ import com.medical.medical_manager.repository.PrescriptionRepository;
 import com.medical.medical_manager.repository.VaccineRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -26,7 +26,7 @@ import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
-class PatientAlertPortalService {
+public class PatientAlertPortalService {
 	private static final int PRESCRIPTION_EXPIRING_DAYS = 10;
 	private static final int RECENT_ALERT_DAYS = 10;
 	private static final int PROFESSIONAL_RECENT_ALERT_DAYS = 7;

@@ -1,4 +1,4 @@
-import { APPOINTMENT_STATUS_TEXT, ROLE_TEXT } from "./constants.js";
+import { APPOINTMENT_STATUS_TEXT, ROLE_TEXT } from "../core/constants.js";
 
 export const normalizeStatus = (value) => (value || "").toLowerCase();
 

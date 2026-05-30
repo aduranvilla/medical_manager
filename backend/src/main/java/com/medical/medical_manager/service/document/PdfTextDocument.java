@@ -1,4 +1,4 @@
-package com.medical.medical_manager.service;
+package com.medical.medical_manager.service.document;
 
 import javax.imageio.ImageIO;
 import java.awt.Graphics2D;
@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.zip.DeflaterOutputStream;
 
-class PdfTextDocument {
+public class PdfTextDocument {
 	private static final int PAGE_WIDTH = 595;
 	private static final int PAGE_HEIGHT = 842;
 	private static final int MARGIN = 48;
@@ -26,27 +26,27 @@ class PdfTextDocument {
 	private final PdfImage logo;
 	private int currentY = PAGE_HEIGHT - MARGIN;
 
-	PdfTextDocument() {
+	public PdfTextDocument() {
 		newPage();
 		logo = loadLogo();
 		addLogo();
 	}
 
-	void addTitle(String text) {
+	public void addTitle(String text) {
 		addLine(text, 16);
 		addBlankLine();
 	}
 
-	void addSection(String text) {
+	public void addSection(String text) {
 		addBlankLine();
 		addLine(text, 13);
 	}
 
-	void addLine(String text) {
+	public void addLine(String text) {
 		addLine(text, 10);
 	}
 
-	void addWrappedLine(String text) {
+	public void addWrappedLine(String text) {
 		String remaining = text == null ? "" : text;
 		while (remaining.length() > MAX_CHARS) {
 			int split = remaining.lastIndexOf(' ', MAX_CHARS);
@@ -59,12 +59,12 @@ class PdfTextDocument {
 		addLine(remaining);
 	}
 
-	void addBlankLine() {
+	public void addBlankLine() {
 		currentY -= LINE_HEIGHT;
 		ensureSpace();
 	}
 
-	byte[] toByteArray() {
+	public byte[] toByteArray() {
 		try {
 			ByteArrayOutputStream output = new ByteArrayOutputStream();
 			List<byte[]> objects = new ArrayList<>();

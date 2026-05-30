@@ -1,5 +1,6 @@
 package com.medical.medical_manager.service;
 
+import com.medical.medical_manager.service.notification.EmailReminderService;
 import com.medical.medical_manager.model.EmailReminderLog;
 import com.medical.medical_manager.model.Role;
 import com.medical.medical_manager.model.UserAccount;
@@ -17,9 +18,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.mail.javamail.JavaMailSender;
-
 import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;

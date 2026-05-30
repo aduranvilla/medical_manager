@@ -1,5 +1,8 @@
-package com.medical.medical_manager.service;
+package com.medical.medical_manager.service.portal;
 
+import com.medical.medical_manager.service.document.PdfTextDocument;
+import com.medical.medical_manager.service.shared.PortalMapper;
+import com.medical.medical_manager.service.shared.PortalCommonService;
 import com.medical.medical_manager.dto.AppointmentDto;
 import com.medical.medical_manager.dto.MedicalReportDto;
 import com.medical.medical_manager.dto.MedicalTestDto;
@@ -23,15 +26,13 @@ import com.medical.medical_manager.repository.VaccineRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.util.List;
 import java.util.function.Function;
-
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
 @Service
 @Transactional(readOnly = true)
-class PatientPdfPortalService {
+public class PatientPdfPortalService {
 	private final AppointmentRepository appointmentRepository;
 	private final PrescriptionRepository prescriptionRepository;
 	private final MedicalReportRepository medicalReportRepository;

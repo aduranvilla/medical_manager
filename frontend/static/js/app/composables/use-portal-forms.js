@@ -3,7 +3,7 @@ import {
 	fillProfileForm as fillProfileFormFields,
 	resetAdminUserCreateForm as resetAdminUserCreateFormFields,
 	resetAdminUserForm as resetAdminUserFormState
-} from "../form-helpers.js";
+} from "../utils/form-helpers.js";
 import { getProfile } from "../services/portal-api-service.js";
 
 export function usePortalForms(state, { resetActionMessages }) {

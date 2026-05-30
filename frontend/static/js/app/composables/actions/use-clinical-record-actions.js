@@ -1,4 +1,4 @@
-import { resetFields } from "../../form-helpers.js";
+import { resetFields } from "../../utils/form-helpers.js";
 import {
 	API_BASE,
 	createMedicalReport,

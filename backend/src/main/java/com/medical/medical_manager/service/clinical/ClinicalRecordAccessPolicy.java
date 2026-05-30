@@ -1,46 +1,46 @@
-package com.medical.medical_manager.service;
+package com.medical.medical_manager.service.clinical;
 
 import com.medical.medical_manager.model.Patient;
 import com.medical.medical_manager.model.Professional;
 import com.medical.medical_manager.model.Role;
 import com.medical.medical_manager.model.UserAccount;
+import com.medical.medical_manager.service.shared.PortalCommonService;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.FORBIDDEN;
 
 @Service
-class ClinicalRecordAccessPolicy {
+public class ClinicalRecordAccessPolicy {
 	private final PortalCommonService commonService;
 
-	ClinicalRecordAccessPolicy(PortalCommonService commonService) {
+	public ClinicalRecordAccessPolicy(PortalCommonService commonService) {
 		this.commonService = commonService;
 	}
 
-	CurrentUserContext currentUser(String username) {
+	public CurrentUserContext currentUser(String username) {
 		UserAccount user = commonService.findUser(username);
 		Patient patient = user.getRole() == Role.PATIENT ? commonService.findPatient(username) : null;
 		Professional professional = user.getRole() == Role.PROFESSIONAL ? commonService.findProfessional(username) : null;
 		return new CurrentUserContext(user, patient, professional);
 	}
 
-	Professional requireProfessional(CurrentUserContext currentUser, String message) {
+	public Professional requireProfessional(CurrentUserContext currentUser, String message) {
 		if (!currentUser.isProfessional()) {
 			throw new ResponseStatusException(FORBIDDEN, message);
 		}
 		return currentUser.professional();
 	}
 
-	Patient findPatientById(Long patientId) {
+	public Patient findPatientById(Long patientId) {
 		return commonService.findPatientById(patientId);
 	}
 
-	void requireProfessionalExists(Long professionalId) {
+	public void requireProfessionalExists(Long professionalId) {
 		commonService.findProfessionalById(professionalId);
 	}
 
-	PatientScope optionalPatientScope(Long patientId) {
+	public PatientScope optionalPatientScope(Long patientId) {
 		if (patientId == null) {
 			return PatientScope.allPatients();
 		}
@@ -48,7 +48,7 @@ class ClinicalRecordAccessPolicy {
 		return PatientScope.singlePatient(patientId);
 	}
 
-	PatientScope requiredPatientScope(Long patientId, String message) {
+	public PatientScope requiredPatientScope(Long patientId, String message) {
 		if (patientId == null) {
 			throw new ResponseStatusException(BAD_REQUEST, message);
 		}
@@ -56,7 +56,7 @@ class ClinicalRecordAccessPolicy {
 		return PatientScope.singlePatient(patientId);
 	}
 
-	void requireCanReadRecord(CurrentUserContext currentUser, Long patientId, Long professionalId, String action) {
+	public void requireCanReadRecord(CurrentUserContext currentUser, Long patientId, Long professionalId, String action) {
 		if (currentUser.isPatient() && currentUser.patientId().equals(patientId)) {
 			return;
 		}
@@ -66,7 +66,7 @@ class ClinicalRecordAccessPolicy {
 		throw new ResponseStatusException(FORBIDDEN, "No puedes " + action + " que no te pertenece");
 	}
 
-	void requireCanModifyProfessionalRecord(CurrentUserContext currentUser, Long ownerProfessionalId, String message) {
+	public void requireCanModifyProfessionalRecord(CurrentUserContext currentUser, Long ownerProfessionalId, String message) {
 		Professional professional = requireProfessional(currentUser, message);
 		if (!professional.getId().equals(ownerProfessionalId)) {
 			throw new ResponseStatusException(FORBIDDEN, "No puedes modificar una receta que no te pertenece");

@@ -1,4 +1,4 @@
-package com.medical.medical_manager.service;
+package com.medical.medical_manager.service.portal;
 
 import com.medical.medical_manager.dto.AdminUserDto;
 import com.medical.medical_manager.dto.AppointmentDto;
@@ -27,7 +27,6 @@ import com.medical.medical_manager.dto.UserProfileDto;
 import com.medical.medical_manager.dto.VaccineDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDate;
 import java.util.List;
 
@@ -66,6 +65,7 @@ public class PortalService {
 		this.patientPdfPortalService = patientPdfPortalService;
 	}
 
+	@Transactional
 	public AuthenticatedUserDto getCurrentUser(String username) {
 		return identityService.getCurrentUser(username);
 	}

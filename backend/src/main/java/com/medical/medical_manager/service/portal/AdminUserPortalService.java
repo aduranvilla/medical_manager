@@ -1,5 +1,7 @@
-package com.medical.medical_manager.service;
+package com.medical.medical_manager.service.portal;
 
+import com.medical.medical_manager.service.shared.PortalMapper;
+import com.medical.medical_manager.service.shared.PortalCommonService;
 import com.medical.medical_manager.dto.AdminUserDto;
 import com.medical.medical_manager.dto.CreateAdminUserRequest;
 import com.medical.medical_manager.dto.UpdateAdminUserRequest;
@@ -21,15 +23,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.util.ArrayList;
 import java.util.List;
-
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
 @Service
 @Transactional(readOnly = true)
-class AdminUserPortalService {
+public class AdminUserPortalService {
 	private final UserAccountRepository userAccountRepository;
 	private final PatientRepository patientRepository;
 	private final ProfessionalRepository professionalRepository;
