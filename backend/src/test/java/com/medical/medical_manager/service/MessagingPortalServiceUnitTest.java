@@ -1,5 +1,8 @@
 package com.medical.medical_manager.service;
 
+import com.medical.medical_manager.service.shared.PortalMapper;
+import com.medical.medical_manager.service.shared.PortalCommonService;
+import com.medical.medical_manager.service.portal.MessagingPortalService;
 import com.medical.medical_manager.dto.CreateMessageRequest;
 import com.medical.medical_manager.dto.MessageDto;
 import com.medical.medical_manager.model.Message;
@@ -15,9 +18,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.time.LocalDateTime;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;

@@ -26,7 +26,7 @@ import com.medical.medical_manager.dto.UpdatePrescriptionStatusRequest;
 import com.medical.medical_manager.dto.UpdateProfileRequest;
 import com.medical.medical_manager.dto.UserProfileDto;
 import com.medical.medical_manager.dto.VaccineDto;
-import com.medical.medical_manager.service.PortalService;
+import com.medical.medical_manager.service.portal.PortalService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -43,11 +43,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.net.URI;
 import java.time.LocalDate;
 import java.util.List;
-
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
 @RestController

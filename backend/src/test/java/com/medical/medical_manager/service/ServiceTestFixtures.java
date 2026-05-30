@@ -4,7 +4,6 @@ import com.medical.medical_manager.model.Patient;
 import com.medical.medical_manager.model.Professional;
 import com.medical.medical_manager.model.Role;
 import com.medical.medical_manager.model.UserAccount;
-
 import java.time.LocalDate;
 
 final class ServiceTestFixtures {

@@ -25,17 +25,25 @@ describe("portal API service unit tests", () => {
 		}));
 	});
 
-	test("shouldUseConfiguredApiBaseAndUnwrapPagedContent", async () => {
+	test("shouldUseConfiguredApiBaseAndKeepPaginationMetadata", async () => {
 		const service = await loadService();
-		const appointments = [{ id: 1, reason: "Revision" }];
+		const appointmentsPage = {
+			content: [{ id: 1, reason: "Revision" }],
+			page: 0,
+			size: 20,
+			totalElements: 1,
+			totalPages: 1,
+			first: true,
+			last: true
+		};
 		const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({
-			content: appointments
+			...appointmentsPage
 		}));
 
 		service.setApiBase("http://localhost:8080/api/v1");
-		const result = await service.getAppointments({ patientId: 10 });
+		const result = await service.getAppointmentsPage({ patientId: 10 });
 
-		expect(result).toEqual(appointments);
+		expect(result).toEqual(appointmentsPage);
 		expect(fetchMock).toHaveBeenCalledWith("http://localhost:8080/api/v1/appointments?patientId=10", expect.any(Object));
 	});
 
@@ -45,7 +53,7 @@ describe("portal API service unit tests", () => {
 			message: "No autorizado"
 		}, { status: 403 }));
 
-		await expect(service.getAdminUsers()).rejects.toThrow("No autorizado");
+		await expect(service.getAdminUsersPage()).rejects.toThrow("No autorizado");
 	});
 });
 

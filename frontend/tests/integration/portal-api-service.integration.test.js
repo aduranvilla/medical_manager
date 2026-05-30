@@ -49,9 +49,9 @@ describeWhenApiIsAvailable("portal API service integration tests", () => {
 	});
 
 	test("shouldFetchAdminUsersFromRealRestApi", async () => {
-		const users = await service.getAdminUsers();
+		const usersPage = await service.getAdminUsersPage();
 
-		expect(users).toEqual(expect.arrayContaining([
+		expect(usersPage.content).toEqual(expect.arrayContaining([
 			expect.objectContaining({ username })
 		]));
 	});

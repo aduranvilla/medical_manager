@@ -2,10 +2,8 @@ package com.medical.medical_manager;
 
 import com.medical.medical_manager.model.Role;
 import org.junit.jupiter.api.Test;
-
 import java.time.LocalDate;
 import java.util.Map;
-
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;

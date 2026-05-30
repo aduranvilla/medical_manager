@@ -1,5 +1,6 @@
 package com.medical.medical_manager.service;
 
+import com.medical.medical_manager.service.portal.PortalService;
 import com.medical.medical_manager.dto.AppointmentDto;
 import com.medical.medical_manager.dto.CreateAdminUserRequest;
 import com.medical.medical_manager.dto.CreateAppointmentRequest;
@@ -31,7 +32,6 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.time.LocalDate;
@@ -39,7 +39,6 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
