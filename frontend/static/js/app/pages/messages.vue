@@ -1,9 +1,15 @@
-export const messagesTemplate = `
-			<div class="page-actions" v-if="!state.loading && !state.error && state.currentPage === PAGES.messages">
-				<p-button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)" unstyled>
-					Volver al portal
-				</p-button>
-			</div>
+<script>
+import { usePortal } from "../composables/use-portal.js";
+
+export default {
+	setup() {
+		return usePortal();
+	}
+};
+</script>
+
+<template>
+<PageBackButton v-if="!state.loading && !state.error && state.currentPage === PAGES.messages" @back="setPage(PAGES.dashboard, ROUTES.dashboard)" />
 
 			<section class="grid messages-page-grid" v-if="!state.loading && !state.error && state.currentPage === PAGES.messages">
 				<article class="card messages-sidebar-card">
@@ -44,9 +50,7 @@ export const messagesTemplate = `
 								<span class="message-thread-meta">{{ formatDate(item.lastMessageAt) }} <span v-if="formatTime(item.lastMessageAt)">| {{ formatTime(item.lastMessageAt) }}</span></span>
 							</p-button>
 						</div>
-						<div class="more-results-action" v-if="hasMoreItems('messageThreads', state.messageThreads)">
-							<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('messageThreads')"></p-button>
-						</div>
+						<MoreResultsButton list-key="messageThreads" :records="state.messageThreads" />
 						<p class="empty" v-if="!state.messageThreads.length">No hay conversaciones iniciadas.</p>
 					</div>
 				</article>
@@ -73,9 +77,7 @@ export const messagesTemplate = `
 							</div>
 							<p>{{ item.content }}</p>
 						</div>
-						<div class="more-results-action" v-if="hasMoreItems('messages', state.messages)">
-							<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('messages')"></p-button>
-						</div>
+						<MoreResultsButton list-key="messages" :records="state.messages" />
 						<p class="empty" v-if="!state.messages.length">Todavía no hay mensajes en esta conversación.</p>
 					</div>
 
@@ -93,4 +95,4 @@ export const messagesTemplate = `
 					</form>
 				</article>
 			</section>
-`;
+</template>

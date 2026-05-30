@@ -1,7 +1,15 @@
-export const profileTemplate = `
-			<div class="page-actions" v-if="!state.loading && !state.error && state.currentPage === PAGES.profile">
-				<p-button class="button secondary-button" label="Volver al portal" unstyled type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)"></p-button>
-			</div>
+<script>
+import { usePortal } from "../composables/use-portal.js";
+
+export default {
+	setup() {
+		return usePortal();
+	}
+};
+</script>
+
+<template>
+<PageBackButton v-if="!state.loading && !state.error && state.currentPage === PAGES.profile" @back="setPage(PAGES.dashboard, ROUTES.dashboard)" />
 
 			<section class="grid profile-page-grid" v-if="!state.loading && !state.error && state.currentPage === PAGES.profile">
 				<article class="card">
@@ -121,4 +129,4 @@ export const profileTemplate = `
 					</form>
 				</article>
 			</section>
-`;
+</template>

@@ -1,5 +1,15 @@
-export const dashboardTemplate = `
-			<section class="grid" :class="{ 'professional-dashboard-grid': isProfessional(), 'patient-dashboard-grid': isPatient() }" v-if="!state.loading && !state.error && state.currentPage === PAGES.dashboard">
+<script>
+import { usePortal } from "../composables/use-portal.js";
+
+export default {
+	setup() {
+		return usePortal();
+	}
+};
+</script>
+
+<template>
+<section class="grid" :class="{ 'professional-dashboard-grid': isProfessional(), 'patient-dashboard-grid': isPatient() }" v-if="!state.loading && !state.error && state.currentPage === PAGES.dashboard">
 				<div class="patient-actions-column" v-if="isPatient()">
 					<article class="card portal-action-card">
 						<div>
@@ -126,44 +136,12 @@ export const dashboardTemplate = `
 				</div>
 
 				<div class="professional-side-column" v-if="isProfessional()">
-					<article class="card professional-calendar-card">
-						<div class="calendar-heading">
-							<p-button class="calendar-nav-button" type="button" @click="changeCalendarMonth(-1)" aria-label="Mes anterior" unstyled>&lt;</p-button>
-							<h2>{{ calendarMonthLabel() }}</h2>
-							<p-button class="calendar-nav-button" type="button" @click="changeCalendarMonth(1)" aria-label="Mes siguiente" unstyled>&gt;</p-button>
-						</div>
-						<div class="calendar-weekdays">
-							<span>Lun</span>
-							<span>Mar</span>
-							<span>Mie</span>
-							<span>Jue</span>
-							<span>Vie</span>
-							<span>Sab</span>
-							<span>Dom</span>
-						</div>
-						<div class="calendar-grid">
-							<p-button class="calendar-day" v-for="day in professionalCalendarDays()" :key="day.key" type="button" :class="{ 'outside-month': !day.currentMonth, today: day.today, 'has-appointments': day.appointmentCount > 0, selected: day.key === state.selectedCalendarDate }" :disabled="day.appointmentCount === 0" @click="selectCalendarDay(day)" unstyled>
-								<span>{{ day.day }}</span>
-								<strong v-if="day.appointmentCount">{{ day.appointmentCount }}</strong>
-							</p-button>
-						</div>
-						<div class="calendar-appointments" v-if="selectedCalendarAppointments().length">
-							<h3>{{ selectedCalendarDateLabel() }}</h3>
-							<ul class="list">
-								<li v-for="item in visibleItems('dashboardProfessionalCalendarAppointments', selectedCalendarAppointments())" :key="item.id">
-									<div class="line">
-										<strong>{{ formatTime(item.scheduledAt) }} - {{ item.reason }}</strong>
-										<span class="status" :class="normalizeStatus(item.status)">{{ formatAppointmentStatus(item.status) }}</span>
-									</div>
-									<div class="meta">Paciente: {{ item.patientName }}</div>
-									<div class="meta" v-if="item.notes">{{ item.notes }}</div>
-								</li>
-							</ul>
-							<div class="more-results-action" v-if="hasMoreItems('dashboardProfessionalCalendarAppointments', selectedCalendarAppointments())">
-								<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('dashboardProfessionalCalendarAppointments')"></p-button>
-							</div>
-						</div>
-					</article>
+					<AppointmentCalendar
+						card-class="professional-calendar-card"
+						list-key="dashboardProfessionalCalendarAppointments"
+						person-label="Paciente"
+						person-name-field="patientName"
+					/>
 
 					<article class="card professional-upcoming-card">
 						<h2>Próximas citas</h2>
@@ -212,44 +190,12 @@ export const dashboardTemplate = `
 				</article>
 
 				<div class="patient-side-column" v-if="isPatient()">
-					<article class="card patient-calendar-card">
-						<div class="calendar-heading">
-							<p-button class="calendar-nav-button" type="button" @click="changeCalendarMonth(-1)" aria-label="Mes anterior" unstyled>&lt;</p-button>
-							<h2>{{ calendarMonthLabel() }}</h2>
-							<p-button class="calendar-nav-button" type="button" @click="changeCalendarMonth(1)" aria-label="Mes siguiente" unstyled>&gt;</p-button>
-						</div>
-						<div class="calendar-weekdays">
-							<span>Lun</span>
-							<span>Mar</span>
-							<span>Mie</span>
-							<span>Jue</span>
-							<span>Vie</span>
-							<span>Sab</span>
-							<span>Dom</span>
-						</div>
-						<div class="calendar-grid">
-							<p-button class="calendar-day" v-for="day in professionalCalendarDays()" :key="day.key" type="button" :class="{ 'outside-month': !day.currentMonth, today: day.today, 'has-appointments': day.appointmentCount > 0, selected: day.key === state.selectedCalendarDate }" :disabled="day.appointmentCount === 0" @click="selectCalendarDay(day)" unstyled>
-								<span>{{ day.day }}</span>
-								<strong v-if="day.appointmentCount">{{ day.appointmentCount }}</strong>
-							</p-button>
-						</div>
-						<div class="calendar-appointments" v-if="selectedCalendarAppointments().length">
-							<h3>{{ selectedCalendarDateLabel() }}</h3>
-							<ul class="list">
-								<li v-for="item in visibleItems('dashboardPatientCalendarAppointments', selectedCalendarAppointments())" :key="item.id">
-									<div class="line">
-										<strong>{{ formatTime(item.scheduledAt) }} - {{ item.reason }}</strong>
-										<span class="status" :class="normalizeStatus(item.status)">{{ formatAppointmentStatus(item.status) }}</span>
-									</div>
-									<div class="meta">Profesional: {{ item.professionalName }}</div>
-									<div class="meta" v-if="item.notes">{{ item.notes }}</div>
-								</li>
-							</ul>
-							<div class="more-results-action" v-if="hasMoreItems('dashboardPatientCalendarAppointments', selectedCalendarAppointments())">
-								<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('dashboardPatientCalendarAppointments')"></p-button>
-							</div>
-						</div>
-					</article>
+					<AppointmentCalendar
+						card-class="patient-calendar-card"
+						list-key="dashboardPatientCalendarAppointments"
+						person-label="Profesional"
+						person-name-field="professionalName"
+					/>
 
 					<article class="card patient-upcoming-card">
 						<h2>Próximas citas</h2>
@@ -298,4 +244,4 @@ export const dashboardTemplate = `
 				</article>
 
 			</section>
-`;
+</template>

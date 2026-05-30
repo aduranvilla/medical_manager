@@ -1,9 +1,15 @@
-export const vaccinesTemplate = `
-			<div class="page-actions" v-if="!state.loading && !state.error && state.currentPage === PAGES.vaccines">
-				<p-button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)" unstyled>
-					Volver al portal
-				</p-button>
-			</div>
+<script>
+import { usePortal } from "../composables/use-portal.js";
+
+export default {
+	setup() {
+		return usePortal();
+	}
+};
+</script>
+
+<template>
+<PageBackButton v-if="!state.loading && !state.error && state.currentPage === PAGES.vaccines" @back="setPage(PAGES.dashboard, ROUTES.dashboard)" />
 
 			<section class="grid professional-page-grid" v-if="!state.loading && !state.error && state.currentPage === PAGES.vaccines">
 				<article class="card card-wide professional-filter-card" v-if="isProfessional()">
@@ -68,10 +74,8 @@ export const vaccinesTemplate = `
 							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 						</li>
 					</ul>
-					<div class="more-results-action" v-if="hasMoreItems('vaccineResults', orderedVaccineResults())">
-						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('vaccineResults')"></p-button>
-					</div>
+					<MoreResultsButton list-key="vaccineResults" :records="orderedVaccineResults()" />
 					<p class="empty" v-if="!state.vaccineResults.length">No hay vacunas registradas.</p>
 				</article>
 			</section>
-`;
+</template>

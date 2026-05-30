@@ -13,21 +13,21 @@ vi.mock("../../static/js/app/services/portal-api-service.js", () => ({
 	createPrescription: vi.fn(),
 	createVaccine: vi.fn(),
 	deleteAdminUser: vi.fn(),
-	getAlerts: vi.fn(),
-	getAdminUsers: vi.fn(),
-	getAppointmentAvailableSlots: vi.fn(),
-	getAppointments: vi.fn(),
+	getAlertsPage: vi.fn(),
+	getAdminUsersPage: vi.fn(),
+	getAppointmentAvailableSlotsPage: vi.fn(),
+	getAppointmentsPage: vi.fn(),
 	getMe: vi.fn(),
-	getMessages: vi.fn(),
-	getMessageThreads: vi.fn(),
-	getMedicalTests: vi.fn(),
-	getPatients: vi.fn(),
+	getMessagesPage: vi.fn(),
+	getMessageThreadsPage: vi.fn(),
+	getMedicalTestsPage: vi.fn(),
+	getPatientsPage: vi.fn(),
 	getPatientDetails: vi.fn(),
-	getPrescriptions: vi.fn(),
+	getPrescriptionsPage: vi.fn(),
 	getProfile: vi.fn(),
-	getProfessionals: vi.fn(),
-	getReports: vi.fn(),
-	getVaccines: vi.fn(),
+	getProfessionalsPage: vi.fn(),
+	getReportsPage: vi.fn(),
+	getVaccinesPage: vi.fn(),
 	updateAdminUser: vi.fn(),
 	updatePassword: vi.fn(),
 	updatePrescriptionStatus: vi.fn(),
@@ -106,21 +106,33 @@ function medicalReport(overrides = {}) {
 	};
 }
 
+function page(content = []) {
+	return {
+		content,
+		page: 0,
+		size: 20,
+		totalElements: content.length,
+		totalPages: content.length ? 1 : 0,
+		first: true,
+		last: true
+	};
+}
+
 function resetApiMocks() {
 	api.getMe.mockResolvedValue({ username: "patient", fullName: "Paciente Demo", role: "PATIENT" });
 	api.getProfile.mockResolvedValue(defaultProfile());
-	api.getAppointments.mockResolvedValue([]);
-	api.getPrescriptions.mockResolvedValue([]);
-	api.getReports.mockResolvedValue([]);
-	api.getProfessionals.mockResolvedValue([]);
-	api.getMedicalTests.mockResolvedValue([]);
-	api.getVaccines.mockResolvedValue([]);
-	api.getAlerts.mockResolvedValue([]);
-	api.getMessageThreads.mockResolvedValue([]);
-	api.getAdminUsers.mockResolvedValue([]);
-	api.getPatients.mockResolvedValue([]);
-	api.getMessages.mockResolvedValue([]);
-	api.getAppointmentAvailableSlots.mockResolvedValue([]);
+	api.getAppointmentsPage.mockResolvedValue(page());
+	api.getPrescriptionsPage.mockResolvedValue(page());
+	api.getReportsPage.mockResolvedValue(page());
+	api.getProfessionalsPage.mockResolvedValue(page());
+	api.getMedicalTestsPage.mockResolvedValue(page());
+	api.getVaccinesPage.mockResolvedValue(page());
+	api.getAlertsPage.mockResolvedValue(page());
+	api.getMessageThreadsPage.mockResolvedValue(page());
+	api.getAdminUsersPage.mockResolvedValue(page());
+	api.getPatientsPage.mockResolvedValue(page());
+	api.getMessagesPage.mockResolvedValue(page());
+	api.getAppointmentAvailableSlotsPage.mockResolvedValue(page());
 }
 
 function mountPortal(path = "/portal") {
@@ -167,7 +179,7 @@ describe("portal Vue app unit tests", () => {
 			fullName: "Administrador",
 			role: "ADMIN"
 		}));
-		api.getAdminUsers.mockResolvedValue([
+		api.getAdminUsersPage.mockResolvedValue(page([
 			{
 				id: 1,
 				username: "doctor.demo",
@@ -177,20 +189,20 @@ describe("portal Vue app unit tests", () => {
 				role: "PROFESSIONAL",
 				enabled: true
 			}
-		]);
+		]));
 
 		const { container } = mountPortal("/administracion-usuarios");
 		await waitForContent(container, "Doctor Demo");
 
 		expect(container.textContent).toContain("Doctor Demo");
 		expect(container.textContent).toContain("doctor.demo");
-		expect(api.getAdminUsers).toHaveBeenCalledOnce();
+		expect(api.getAdminUsersPage).toHaveBeenCalledOnce();
 	});
 
 	test("shouldShowPatientClinicalHistoryUsingMockedApiServices", async () => {
-		api.getAppointments.mockResolvedValue([appointment()]);
-		api.getPrescriptions.mockResolvedValue([prescription()]);
-		api.getReports.mockResolvedValue([medicalReport()]);
+		api.getAppointmentsPage.mockResolvedValue(page([appointment()]));
+		api.getPrescriptionsPage.mockResolvedValue(page([prescription()]));
+		api.getReportsPage.mockResolvedValue(page([medicalReport()]));
 
 		const { container } = mountPortal("/historial");
 		await waitForContent(container, "Revision cardiologia");
@@ -198,9 +210,9 @@ describe("portal Vue app unit tests", () => {
 		expect(container.textContent).toContain("Revision cardiologia");
 		expect(container.textContent).toContain("Ibuprofeno");
 		expect(container.textContent).toContain("Diagnostico demo");
-		expect(api.getAppointments).toHaveBeenCalledOnce();
-		expect(api.getPrescriptions).toHaveBeenCalledOnce();
-		expect(api.getReports).toHaveBeenCalledOnce();
+		expect(api.getAppointmentsPage).toHaveBeenCalledOnce();
+		expect(api.getPrescriptionsPage).toHaveBeenCalledOnce();
+		expect(api.getReportsPage).toHaveBeenCalledOnce();
 	});
 
 	test("shouldShowLoadingErrorWhenMockedApiServiceFails", async () => {

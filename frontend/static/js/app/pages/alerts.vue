@@ -1,9 +1,15 @@
-export const alertsTemplate = `
-			<div class="page-actions" v-if="!state.loading && !state.error && state.currentPage === PAGES.alerts">
-				<p-button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)" unstyled>
-					Volver al portal
-				</p-button>
-			</div>
+<script>
+import { usePortal } from "../composables/use-portal.js";
+
+export default {
+	setup() {
+		return usePortal();
+	}
+};
+</script>
+
+<template>
+<PageBackButton v-if="!state.loading && !state.error && state.currentPage === PAGES.alerts" @back="setPage(PAGES.dashboard, ROUTES.dashboard)" />
 
 			<section class="grid profile-page-grid" v-if="!state.loading && !state.error && state.currentPage === PAGES.alerts">
 				<article class="card">
@@ -31,10 +37,8 @@ export const alertsTemplate = `
 							<div class="meta" v-if="isProfessional() && item.patientName">Paciente: {{ item.patientName }}</div>
 						</li>
 					</ul>
-					<div class="more-results-action" v-if="hasMoreItems('alerts', state.alerts)">
-						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('alerts')"></p-button>
-					</div>
+					<MoreResultsButton list-key="alerts" :records="state.alerts" />
 					<p class="empty" v-if="!state.alerts.length">No hay avisos importantes.</p>
 				</article>
 			</section>
-`;
+</template>

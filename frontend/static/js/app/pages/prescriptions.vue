@@ -1,9 +1,15 @@
-export const prescriptionsTemplate = `
-			<div class="page-actions" v-if="!state.loading && !state.error && state.currentPage === PAGES.prescriptions">
-				<p-button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)" unstyled>
-					Volver al portal
-				</p-button>
-			</div>
+<script>
+import { usePortal } from "../composables/use-portal.js";
+
+export default {
+	setup() {
+		return usePortal();
+	}
+};
+</script>
+
+<template>
+<PageBackButton v-if="!state.loading && !state.error && state.currentPage === PAGES.prescriptions" @back="setPage(PAGES.dashboard, ROUTES.dashboard)" />
 
 			<section class="grid professional-page-grid" v-if="!state.loading && !state.error && state.currentPage === PAGES.prescriptions">
 				<article class="card card-wide professional-filter-card" v-if="isProfessional()">
@@ -76,9 +82,7 @@ export const prescriptionsTemplate = `
 							</div>
 						</li>
 					</ul>
-					<div class="more-results-action" v-if="hasMoreItems('prescriptionResults', orderedPrescriptionResults())">
-						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('prescriptionResults')"></p-button>
-					</div>
+					<MoreResultsButton list-key="prescriptionResults" :records="orderedPrescriptionResults()" />
 					<p class="empty" v-if="!state.prescriptionResults.length">No hay recetas para el paciente seleccionado.</p>
 				</article>
 
@@ -97,10 +101,8 @@ export const prescriptionsTemplate = `
 							<div class="meta">{{ item.instructions }}</div>
 						</li>
 					</ul>
-					<div class="more-results-action" v-if="hasMoreItems('prescriptions', orderedPrescriptions())">
-						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('prescriptions')"></p-button>
-					</div>
+					<MoreResultsButton list-key="prescriptions" :records="orderedPrescriptions()" />
 					<p class="empty" v-if="!state.prescriptions.length">No hay recetas registradas.</p>
 				</article>
 			</section>
-`;
+</template>

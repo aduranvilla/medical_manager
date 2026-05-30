@@ -1,9 +1,15 @@
-export const patientStatusTemplate = `
-			<div class="page-actions" v-if="!state.loading && !state.error && state.currentPage === PAGES.patientStatus">
-				<p-button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)" unstyled>
-					Volver al portal
-				</p-button>
-			</div>
+<script>
+import { usePortal } from "../composables/use-portal.js";
+
+export default {
+	setup() {
+		return usePortal();
+	}
+};
+</script>
+
+<template>
+<PageBackButton v-if="!state.loading && !state.error && state.currentPage === PAGES.patientStatus" @back="setPage(PAGES.dashboard, ROUTES.dashboard)" />
 
 			<section class="grid patient-overview-grid" v-if="!state.loading && !state.error && state.currentPage === PAGES.patientStatus">
 				<article class="card card-wide" v-if="isPatient()">
@@ -50,9 +56,7 @@ export const patientStatusTemplate = `
 							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 						</li>
 					</ul>
-					<div class="more-results-action" v-if="hasMoreItems('patientStatusAppointments', state.appointments)">
-						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('patientStatusAppointments')"></p-button>
-					</div>
+					<MoreResultsButton list-key="patientStatusAppointments" :records="state.appointments" />
 					<p class="empty" v-if="!state.appointments.length">No hay citas registradas.</p>
 				</article>
 
@@ -70,9 +74,7 @@ export const patientStatusTemplate = `
 							<div class="meta">{{ item.instructions }}</div>
 						</li>
 					</ul>
-					<div class="more-results-action" v-if="hasMoreItems('patientStatusPrescriptions', orderedPrescriptions())">
-						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('patientStatusPrescriptions')"></p-button>
-					</div>
+					<MoreResultsButton list-key="patientStatusPrescriptions" :records="orderedPrescriptions()" />
 					<p class="empty" v-if="!state.prescriptions.length">No hay recetas registradas.</p>
 				</article>
 
@@ -89,9 +91,7 @@ export const patientStatusTemplate = `
 							<div class="meta" v-if="item.treatmentPlan">{{ item.treatmentPlan }}</div>
 						</li>
 					</ul>
-					<div class="more-results-action" v-if="hasMoreItems('patientStatusReports', orderedReports())">
-						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('patientStatusReports')"></p-button>
-					</div>
+					<MoreResultsButton list-key="patientStatusReports" :records="orderedReports()" />
 					<p class="empty" v-if="!state.reports.length">No hay informes médicos registrados.</p>
 				</article>
 
@@ -108,9 +108,7 @@ export const patientStatusTemplate = `
 							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 						</li>
 					</ul>
-					<div class="more-results-action" v-if="hasMoreItems('patientStatusMedicalTests', orderedDashboardMedicalTests())">
-						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('patientStatusMedicalTests')"></p-button>
-					</div>
+					<MoreResultsButton list-key="patientStatusMedicalTests" :records="orderedDashboardMedicalTests()" />
 					<p class="empty" v-if="!state.dashboardMedicalTests.length">No hay pruebas médicas registradas.</p>
 				</article>
 
@@ -127,9 +125,7 @@ export const patientStatusTemplate = `
 							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 						</li>
 					</ul>
-					<div class="more-results-action" v-if="hasMoreItems('patientStatusVaccines', orderedVaccineResults())">
-						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('patientStatusVaccines')"></p-button>
-					</div>
+					<MoreResultsButton list-key="patientStatusVaccines" :records="orderedVaccineResults()" />
 					<p class="empty" v-if="!state.vaccineResults.length">No hay vacunas registradas.</p>
 				</article>
 
@@ -138,4 +134,4 @@ export const patientStatusTemplate = `
 					<p class="empty">Esta vista está disponible para perfiles de paciente.</p>
 				</article>
 			</section>
-`;
+</template>

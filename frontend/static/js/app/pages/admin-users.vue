@@ -1,5 +1,15 @@
-export const adminUsersTemplate = `
-			<section class="grid admin-users-grid" :class="{ 'admin-user-selected': state.selectedAdminUser }" v-if="!state.loading && !state.error && state.currentPage === PAGES.adminUsers">
+<script>
+import { usePortal } from "../composables/use-portal.js";
+
+export default {
+	setup() {
+		return usePortal();
+	}
+};
+</script>
+
+<template>
+<section class="grid admin-users-grid" :class="{ 'admin-user-selected': state.selectedAdminUser }" v-if="!state.loading && !state.error && state.currentPage === PAGES.adminUsers">
 				<article class="card card-wide admin-user-create-card">
 					<h2>Crear usuario</h2>
 					<form class="form admin-user-create-form" @submit.prevent="submitAdminUserCreate">
@@ -74,9 +84,7 @@ export const adminUsersTemplate = `
 							</div>
 						</li>
 					</ul>
-					<div class="more-results-action" v-if="hasMoreItems('adminUsers', orderedAdminUsers())">
-						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('adminUsers')"></p-button>
-					</div>
+					<MoreResultsButton list-key="adminUsers" :records="orderedAdminUsers()" />
 					<p class="empty" v-if="!orderedAdminUsers().length">No hay usuarios registrados.</p>
 				</article>
 
@@ -129,4 +137,4 @@ export const adminUsersTemplate = `
 					</form>
 				</article>
 			</section>
-`;
+</template>

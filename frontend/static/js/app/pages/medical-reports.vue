@@ -1,9 +1,15 @@
-export const medicalReportsTemplate = `
-			<div class="page-actions" v-if="!state.loading && !state.error && state.currentPage === PAGES.medicalReports">
-				<p-button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)" unstyled>
-					Volver al portal
-				</p-button>
-			</div>
+<script>
+import { usePortal } from "../composables/use-portal.js";
+
+export default {
+	setup() {
+		return usePortal();
+	}
+};
+</script>
+
+<template>
+<PageBackButton v-if="!state.loading && !state.error && state.currentPage === PAGES.medicalReports" @back="setPage(PAGES.dashboard, ROUTES.dashboard)" />
 
 			<section class="grid professional-page-grid" v-if="!state.loading && !state.error && state.currentPage === PAGES.medicalReports">
 				<article class="card card-wide professional-filter-card" v-if="isProfessional()">
@@ -63,9 +69,7 @@ export const medicalReportsTemplate = `
 							<div class="meta" v-if="item.treatmentPlan">{{ item.treatmentPlan }}</div>
 						</li>
 					</ul>
-					<div class="more-results-action" v-if="hasMoreItems('medicalReportResults', orderedMedicalReportResults())">
-						<p-button class="button secondary-button small-button" label="Más resultados" unstyled type="button" @click="showMoreItems('medicalReportResults')"></p-button>
-					</div>
+					<MoreResultsButton list-key="medicalReportResults" :records="orderedMedicalReportResults()" />
 					<p class="empty" v-if="!state.medicalReportResults.length">No hay informes médicos para el paciente seleccionado.</p>
 				</article>
 
@@ -74,4 +78,4 @@ export const medicalReportsTemplate = `
 					<p class="empty">La creación de informes médicos está disponible para perfiles de profesional.</p>
 				</article>
 			</section>
-`;
+</template>
