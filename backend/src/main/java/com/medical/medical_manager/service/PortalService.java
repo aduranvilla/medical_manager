@@ -25,129 +25,63 @@ import com.medical.medical_manager.dto.UpdatePrescriptionStatusRequest;
 import com.medical.medical_manager.dto.UpdateProfileRequest;
 import com.medical.medical_manager.dto.UserProfileDto;
 import com.medical.medical_manager.dto.VaccineDto;
-import com.medical.medical_manager.model.AppointmentStatus;
-import com.medical.medical_manager.model.Patient;
-import com.medical.medical_manager.model.Professional;
-import com.medical.medical_manager.model.Role;
-import com.medical.medical_manager.model.UserAccount;
-import com.medical.medical_manager.repository.AppointmentRepository;
-import com.medical.medical_manager.repository.PatientRepository;
-import com.medical.medical_manager.repository.ProfessionalRepository;
-import com.medical.medical_manager.repository.PrescriptionRepository;
-import com.medical.medical_manager.repository.UserAccountRepository;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-
-import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
 @Service
 @Transactional(readOnly = true)
 public class PortalService {
-	private final UserAccountRepository userAccountRepository;
-	private final PatientRepository patientRepository;
-	private final ProfessionalRepository professionalRepository;
-	private final AppointmentRepository appointmentRepository;
-	private final PrescriptionRepository prescriptionRepository;
-	private final PasswordEncoder passwordEncoder;
+	private final PortalIdentityService identityService;
+	private final ProfilePortalService profilePortalService;
+	private final DirectoryPortalService directoryPortalService;
 	private final AdminUserPortalService adminUserPortalService;
 	private final AppointmentPortalService appointmentPortalService;
 	private final ClinicalRecordPortalService clinicalRecordPortalService;
 	private final MessagingPortalService messagingPortalService;
 	private final PatientAlertPortalService patientAlertPortalService;
 	private final PatientPdfPortalService patientPdfPortalService;
-	private final PortalCommonService commonService;
-	private final PortalMapper mapper;
 
 	public PortalService(
-			UserAccountRepository userAccountRepository,
-			PatientRepository patientRepository,
-			ProfessionalRepository professionalRepository,
-			AppointmentRepository appointmentRepository,
-			PrescriptionRepository prescriptionRepository,
-			PasswordEncoder passwordEncoder,
+			PortalIdentityService identityService,
+			ProfilePortalService profilePortalService,
+			DirectoryPortalService directoryPortalService,
 			AdminUserPortalService adminUserPortalService,
 			AppointmentPortalService appointmentPortalService,
 			ClinicalRecordPortalService clinicalRecordPortalService,
 			MessagingPortalService messagingPortalService,
 			PatientAlertPortalService patientAlertPortalService,
-			PatientPdfPortalService patientPdfPortalService,
-			PortalCommonService commonService,
-			PortalMapper mapper
+			PatientPdfPortalService patientPdfPortalService
 	) {
-		this.userAccountRepository = userAccountRepository;
-		this.patientRepository = patientRepository;
-		this.professionalRepository = professionalRepository;
-		this.appointmentRepository = appointmentRepository;
-		this.prescriptionRepository = prescriptionRepository;
-		this.passwordEncoder = passwordEncoder;
+		this.identityService = identityService;
+		this.profilePortalService = profilePortalService;
+		this.directoryPortalService = directoryPortalService;
 		this.adminUserPortalService = adminUserPortalService;
 		this.appointmentPortalService = appointmentPortalService;
 		this.clinicalRecordPortalService = clinicalRecordPortalService;
 		this.messagingPortalService = messagingPortalService;
 		this.patientAlertPortalService = patientAlertPortalService;
 		this.patientPdfPortalService = patientPdfPortalService;
-		this.commonService = commonService;
-		this.mapper = mapper;
 	}
 
-	@Transactional
 	public AuthenticatedUserDto getCurrentUser(String username) {
-		completePastAppointments();
-		deactivateExpiredPrescriptions();
-		UserAccount user = findUser(username);
-		return new AuthenticatedUserDto(
-				user.getUsername(),
-				user.getFullName(),
-				user.getRole().name()
-		);
-	}
-
-	public List<AppointmentDto> getAppointments(String username, Long patientId) {
-		return appointmentPortalService.getAppointments(username, patientId);
-	}
-
-	public AppointmentDto getAppointment(String username, Long appointmentId) {
-		return appointmentPortalService.getAppointment(username, appointmentId);
-	}
-
-	public List<String> getAvailableAppointmentSlots(String username, Long professionalId, LocalDate date) {
-		return appointmentPortalService.getAvailableAppointmentSlots(username, professionalId, date);
-	}
-
-	public List<MessageThreadDto> getMessageThreads(String username) {
-		return messagingPortalService.getMessageThreads(username);
-	}
-
-	@Transactional
-	public List<MessageDto> getMessages(String username, Long patientId, Long professionalId) {
-		return messagingPortalService.getMessages(username, patientId, professionalId);
-	}
-
-	@Transactional
-	public MessageDto getMessage(String username, Long messageId) {
-		return messagingPortalService.getMessage(username, messageId);
-	}
-
-	@Transactional
-	public MessageDto createMessage(String username, CreateMessageRequest request) {
-		return messagingPortalService.createMessage(username, request);
-	}
-
-	@Transactional
-	public List<MessageDto> markMessageThreadAsRead(String username, Long patientId, Long professionalId) {
-		return messagingPortalService.markMessageThreadAsRead(username, patientId, professionalId);
+		return identityService.getCurrentUser(username);
 	}
 
 	public UserProfileDto getProfile(String username) {
-		UserAccount user = findUser(username);
-		return toUserProfileDto(user);
+		return profilePortalService.getProfile(username);
+	}
+
+	@Transactional
+	public UserProfileDto updateProfile(String username, UpdateProfileRequest request) {
+		return profilePortalService.updateProfile(username, request);
+	}
+
+	@Transactional
+	public void updatePassword(String username, UpdatePasswordRequest request) {
+		profilePortalService.updatePassword(username, request);
 	}
 
 	public List<AdminUserDto> getAdminUsers(String username) {
@@ -169,44 +103,38 @@ public class PortalService {
 		adminUserPortalService.deleteAdminUser(username, userId);
 	}
 
-	public List<PatientAlertDto> getPatientAlerts(String username) {
-		return patientAlertPortalService.getPatientAlerts(username);
+	public List<ProfessionalSummaryDto> getProfessionals() {
+		return directoryPortalService.getProfessionals();
+	}
+
+	public List<PatientSummaryDto> getPatients(String username) {
+		return directoryPortalService.getPatients(username);
+	}
+
+	public PatientDetailsDto getPatientDetails(String username, Long patientId) {
+		return directoryPortalService.getPatientDetails(username, patientId);
+	}
+
+	public List<AppointmentDto> getAppointments(String username, Long patientId) {
+		return appointmentPortalService.getAppointments(username, patientId);
+	}
+
+	public AppointmentDto getAppointment(String username, Long appointmentId) {
+		return appointmentPortalService.getAppointment(username, appointmentId);
+	}
+
+	public List<String> getAvailableAppointmentSlots(String username, Long professionalId, LocalDate date) {
+		return appointmentPortalService.getAvailableAppointmentSlots(username, professionalId, date);
 	}
 
 	@Transactional
-	public UserProfileDto updateProfile(String username, UpdateProfileRequest request) {
-		UserAccount user = findUser(username);
-		String email = request.email().trim();
-		if (userAccountRepository.existsByEmailAndUsernameNot(email, username)) {
-			throw new ResponseStatusException(BAD_REQUEST, "Ya existe otro usuario con ese email");
-		}
-		String documentNumber = trimToNull(request.documentNumber());
-		if (documentNumber != null && userAccountRepository.existsByDocumentNumberAndUsernameNot(documentNumber, username)) {
-			throw new ResponseStatusException(BAD_REQUEST, "Ya existe otro usuario con ese DNI/NIE");
-		}
-
-		user.setFullName(request.fullName().trim());
-		user.setEmail(email);
-		user.setDocumentNumber(documentNumber);
-
-		if (user.getRole() == Role.PATIENT) {
-			updatePatientProfile(username, request);
-		}
-		if (user.getRole() == Role.PROFESSIONAL) {
-			updateProfessionalProfile(username, request);
-		}
-
-		return toUserProfileDto(user);
+	public AppointmentDto requestAppointment(String username, CreateAppointmentRequest request) {
+		return appointmentPortalService.requestAppointment(username, request);
 	}
 
 	@Transactional
-	public void updatePassword(String username, UpdatePasswordRequest request) {
-		UserAccount user = findUser(username);
-		if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
-			throw new ResponseStatusException(BAD_REQUEST, "La contraseña actual no es correcta");
-		}
-
-		user.setPassword(passwordEncoder.encode(request.newPassword()));
+	public AppointmentDto cancelAppointment(String username, Long appointmentId) {
+		return appointmentPortalService.cancelAppointment(username, appointmentId);
 	}
 
 	public List<PrescriptionDto> getPrescriptions(String username, Long patientId) {
@@ -241,66 +169,6 @@ public class PortalService {
 		return clinicalRecordPortalService.getVaccine(username, vaccineId);
 	}
 
-	public List<ProfessionalSummaryDto> getProfessionals() {
-		List<ProfessionalSummaryDto> professionals = new ArrayList<>();
-		for (Professional professional : professionalRepository.findAllByOrderByUserAccountFullNameAsc()) {
-			professionals.add(new ProfessionalSummaryDto(
-					professional.getId(),
-					professional.getUserAccount().getFullName(),
-					professional.getUserAccount().getDocumentNumber(),
-					professional.getSpecialty()
-			));
-		}
-		return professionals;
-	}
-
-	public List<PatientSummaryDto> getPatients(String username) {
-		UserAccount user = findUser(username);
-		requireRole(user, Role.PROFESSIONAL, "Solo un profesional puede consultar el listado de pacientes");
-		List<PatientSummaryDto> patients = new ArrayList<>();
-		for (Patient patient : patientRepository.findAllByOrderByUserAccountFullNameAsc()) {
-			patients.add(new PatientSummaryDto(
-					patient.getId(),
-					patient.getUserAccount().getFullName(),
-					patient.getUserAccount().getDocumentNumber(),
-					patient.getInsuranceNumber()
-			));
-		}
-		return patients;
-	}
-
-	public PatientDetailsDto getPatientDetails(String username, Long patientId) {
-		UserAccount user = findUser(username);
-		requireRole(user, Role.PROFESSIONAL, "Solo un profesional puede consultar el detalle de pacientes");
-		return mapper.toPatientDetailsDto(findPatientById(patientId));
-	}
-
-	public byte[] getPatientPdf(String username, Long patientId) {
-		return patientPdfPortalService.getPatientPdf(username, patientId);
-	}
-
-	public String getPatientPdfFilename(String username, Long patientId) {
-		return patientPdfPortalService.getPatientPdfFilename(username, patientId);
-	}
-
-	public byte[] getMyPatientPdf(String username) {
-		return patientPdfPortalService.getMyPatientPdf(username);
-	}
-
-	public String getMyPatientPdfFilename(String username) {
-		return patientPdfPortalService.getMyPatientPdfFilename(username);
-	}
-
-	@Transactional
-	public AppointmentDto requestAppointment(String username, CreateAppointmentRequest request) {
-		return appointmentPortalService.requestAppointment(username, request);
-	}
-
-	@Transactional
-	public AppointmentDto cancelAppointment(String username, Long appointmentId) {
-		return appointmentPortalService.cancelAppointment(username, appointmentId);
-	}
-
 	@Transactional
 	public PrescriptionDto createPrescription(String username, CreatePrescriptionRequest request) {
 		return clinicalRecordPortalService.createPrescription(username, request);
@@ -326,126 +194,47 @@ public class PortalService {
 		return clinicalRecordPortalService.createVaccine(username, request);
 	}
 
-	private UserAccount findUser(String username) {
-		return commonService.findUser(username);
+	public List<MessageThreadDto> getMessageThreads(String username) {
+		return messagingPortalService.getMessageThreads(username);
 	}
 
-	// Keep displayed appointment statuses consistent when the portal loads.
-	private void completePastAppointments() {
-		appointmentRepository.completePastScheduledAppointments(
-				AppointmentStatus.SCHEDULED,
-				AppointmentStatus.COMPLETED,
-				LocalDateTime.now()
-		);
+	@Transactional
+	public List<MessageDto> getMessages(String username, Long patientId, Long professionalId) {
+		return messagingPortalService.getMessages(username, patientId, professionalId);
 	}
 
-	// Keep expired prescriptions from appearing as active when the portal loads.
-	private void deactivateExpiredPrescriptions() {
-		prescriptionRepository.deactivateExpiredPrescriptions(LocalDate.now());
+	@Transactional
+	public MessageDto getMessage(String username, Long messageId) {
+		return messagingPortalService.getMessage(username, messageId);
 	}
 
-	private Patient findPatient(String username) {
-		return commonService.findPatient(username);
+	@Transactional
+	public MessageDto createMessage(String username, CreateMessageRequest request) {
+		return messagingPortalService.createMessage(username, request);
 	}
 
-	private Professional findProfessional(String username) {
-		return commonService.findProfessional(username);
+	@Transactional
+	public List<MessageDto> markMessageThreadAsRead(String username, Long patientId, Long professionalId) {
+		return messagingPortalService.markMessageThreadAsRead(username, patientId, professionalId);
 	}
 
-	private Patient findPatientById(Long patientId) {
-		return commonService.findPatientById(patientId);
+	public List<PatientAlertDto> getPatientAlerts(String username) {
+		return patientAlertPortalService.getPatientAlerts(username);
 	}
 
-	private void requireRole(UserAccount user, Role expectedRole, String message) {
-		commonService.requireRole(user, expectedRole, message);
+	public byte[] getPatientPdf(String username, Long patientId) {
+		return patientPdfPortalService.getPatientPdf(username, patientId);
 	}
 
-	private void updatePatientProfile(String username, UpdateProfileRequest request) {
-		Patient patient = findPatient(username);
-		patient.setDateOfBirth(request.dateOfBirth());
-		patient.setInsuranceNumber(trimToNull(request.insuranceNumber()));
-		patient.setBloodType(trimToNull(request.bloodType()));
-		patient.setAllergies(trimToNull(request.allergies()));
+	public String getPatientPdfFilename(String username, Long patientId) {
+		return patientPdfPortalService.getPatientPdfFilename(username, patientId);
 	}
 
-	private void updateProfessionalProfile(String username, UpdateProfileRequest request) {
-		Professional professional = findProfessional(username);
-		professional.setSpecialty(requiredTrim(request.specialty(), "La especialidad es obligatoria"));
-		professional.setLicenseNumber(requiredTrim(request.licenseNumber(), "El número de licencia es obligatorio"));
+	public byte[] getMyPatientPdf(String username) {
+		return patientPdfPortalService.getMyPatientPdf(username);
 	}
 
-	private String trimToNull(String value) {
-		return commonService.trimToNull(value);
+	public String getMyPatientPdfFilename(String username) {
+		return patientPdfPortalService.getMyPatientPdfFilename(username);
 	}
-
-	private String requiredTrim(String value, String message) {
-		String trimmed = trimToNull(value);
-		if (trimmed == null) {
-			throw new ResponseStatusException(BAD_REQUEST, message);
-		}
-		return trimmed;
-	}
-
-	private UserProfileDto toUserProfileDto(UserAccount user) {
-		if (user.getRole() == Role.PATIENT) {
-			Patient patient = findPatient(user.getUsername());
-			return userProfileDto(
-					user,
-					patient.getDateOfBirth(),
-					patient.getInsuranceNumber(),
-					patient.getBloodType(),
-					patient.getAllergies(),
-					null,
-					null
-			);
-		}
-
-		if (user.getRole() == Role.ADMIN) {
-			return userProfileDto(
-					user,
-					null,
-					null,
-					null,
-					null,
-					null,
-					null
-			);
-		}
-
-		Professional professional = findProfessional(user.getUsername());
-		return userProfileDto(
-				user,
-				null,
-				null,
-				null,
-				null,
-				professional.getSpecialty(),
-				professional.getLicenseNumber()
-		);
-	}
-
-	private UserProfileDto userProfileDto(
-			UserAccount user,
-			LocalDate dateOfBirth,
-			String insuranceNumber,
-			String bloodType,
-			String allergies,
-			String specialty,
-			String licenseNumber
-	) {
-		return new UserProfileDto(
-				user.getUsername(),
-				user.getFullName(),
-				user.getEmail(),
-				user.getDocumentNumber(),
-				user.getRole().name(),
-				dateOfBirth,
-				insuranceNumber,
-				bloodType,
-				allergies,
-				specialty,
-				licenseNumber
-		);
-	}
-
 }

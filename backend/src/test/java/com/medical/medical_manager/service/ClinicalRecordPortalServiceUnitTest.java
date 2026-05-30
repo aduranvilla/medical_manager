@@ -45,6 +45,9 @@ class ClinicalRecordPortalServiceUnitTest {
 	private VaccineRepository vaccineRepository;
 
 	@Mock
+	private ClinicalRecordAccessPolicy accessPolicy;
+
+	@Mock
 	private PortalCommonService commonService;
 
 	@Mock
@@ -60,10 +63,11 @@ class ClinicalRecordPortalServiceUnitTest {
 		Patient patient = ServiceTestFixtures.patient(10L, ServiceTestFixtures.user(2L, "patient", "Paciente", Role.PATIENT));
 		LocalDate expiresAt = LocalDate.now().plusDays(10);
 		PrescriptionDto expectedDto = new PrescriptionDto(99L, "Paciente", "Doctor", "Ibuprofeno", "600 mg", "Cada 8 horas", LocalDate.now(), expiresAt, true);
+		CurrentUserContext currentUser = new CurrentUserContext(professionalUser, null, professional);
 
-		when(commonService.findUser("doctor")).thenReturn(professionalUser);
-		when(commonService.findProfessional("doctor")).thenReturn(professional);
-		when(commonService.findPatientById(10L)).thenReturn(patient);
+		when(accessPolicy.currentUser("doctor")).thenReturn(currentUser);
+		when(accessPolicy.requireProfessional(currentUser, "Solo un profesional puede emitir recetas")).thenReturn(professional);
+		when(accessPolicy.findPatientById(10L)).thenReturn(patient);
 		when(prescriptionRepository.save(any(Prescription.class))).thenAnswer(invocation -> invocation.getArgument(0));
 		when(mapper.toPrescriptionDto(any(Prescription.class))).thenReturn(expectedDto);
 
@@ -89,10 +93,11 @@ class ClinicalRecordPortalServiceUnitTest {
 		UserAccount professionalUser = ServiceTestFixtures.user(1L, "doctor", "Doctor", Role.PROFESSIONAL);
 		Professional professional = ServiceTestFixtures.professional(20L, professionalUser);
 		Patient patient = ServiceTestFixtures.patient(10L, ServiceTestFixtures.user(2L, "patient", "Paciente", Role.PATIENT));
+		CurrentUserContext currentUser = new CurrentUserContext(professionalUser, null, professional);
 
-		when(commonService.findUser("doctor")).thenReturn(professionalUser);
-		when(commonService.findProfessional("doctor")).thenReturn(professional);
-		when(commonService.findPatientById(10L)).thenReturn(patient);
+		when(accessPolicy.currentUser("doctor")).thenReturn(currentUser);
+		when(accessPolicy.requireProfessional(currentUser, "Solo un profesional puede emitir recetas")).thenReturn(professional);
+		when(accessPolicy.findPatientById(10L)).thenReturn(patient);
 
 		assertThatThrownBy(() -> clinicalRecordPortalService.createPrescription(
 				"doctor",
@@ -112,10 +117,18 @@ class ClinicalRecordPortalServiceUnitTest {
 		);
 		Prescription prescription = new Prescription();
 		prescription.setProfessional(ownerProfessional);
+		CurrentUserContext currentUser = new CurrentUserContext(professionalUser, null, currentProfessional);
 
-		when(commonService.findUser("doctor")).thenReturn(professionalUser);
-		when(commonService.findProfessional("doctor")).thenReturn(currentProfessional);
+		when(accessPolicy.currentUser("doctor")).thenReturn(currentUser);
 		when(prescriptionRepository.findById(100L)).thenReturn(Optional.of(prescription));
+		org.mockito.Mockito.doThrow(new ResponseStatusException(
+				org.springframework.http.HttpStatus.FORBIDDEN,
+				"No puedes modificar una receta que no te pertenece"
+		)).when(accessPolicy).requireCanModifyProfessionalRecord(
+				currentUser,
+				ownerProfessional.getId(),
+				"Solo un profesional puede modificar recetas"
+		);
 
 		assertThatThrownBy(() -> clinicalRecordPortalService.updatePrescriptionActive(
 				"doctor",
