@@ -29,13 +29,33 @@ export function usePortalRoot() {
 		fillProfileForm: forms.fillProfileForm
 	});
 	const display = usePortalDisplay(state, session);
+
+	const requestConfirm = ({
+		title = "Confirmar acción",
+		message,
+		confirmLabel = "Confirmar",
+		cancelLabel = "Cancelar",
+		variant = "default"
+	}) => new Promise((resolve) => {
+		state.confirmDialog = {
+			open: true,
+			title,
+			message,
+			confirmLabel,
+			cancelLabel,
+			variant,
+			resolver: resolve
+		};
+	});
+
 	const actions = usePortalActions(state, {
 		...session,
 		...forms,
 		...loaders,
 		selectedPatientName: display.selectedPatientName,
 		selectedProfessionalName: display.selectedProfessionalName,
-		messageThreadKey: display.messageThreadKey
+		messageThreadKey: display.messageThreadKey,
+		requestConfirm
 	});
 
 	const resetPageSelections = () => {
@@ -49,6 +69,15 @@ export function usePortalRoot() {
 		}
 		state.currentPage = page;
 		window.history.pushState({}, "", path);
+	};
+
+	const closeConfirmDialog = (confirmed) => {
+		const resolver = state.confirmDialog.resolver;
+		state.confirmDialog.open = false;
+		state.confirmDialog.resolver = null;
+		if (resolver) {
+			resolver(confirmed);
+		}
 	};
 
 	onMounted(async () => {
@@ -81,6 +110,8 @@ export function usePortalRoot() {
 		formatDate,
 		formatTime,
 		setPage,
+		closeConfirmDialog,
+		requestConfirm,
 		...session,
 		...forms,
 		...loaders,

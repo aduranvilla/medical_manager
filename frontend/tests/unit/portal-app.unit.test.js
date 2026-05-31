@@ -108,6 +108,29 @@ function medicalReport(overrides = {}) {
 	};
 }
 
+function patientSummary(overrides = {}) {
+	return {
+		id: 10,
+		fullName: "Paciente Demo",
+		documentNumber: "PAT-1",
+		insuranceNumber: "SEG-1",
+		...overrides
+	};
+}
+
+function alert(overrides = {}) {
+	return {
+		type: "RECETA",
+		title: "Receta próxima a caducar",
+		description: "Ibuprofeno",
+		professionalName: null,
+		patientName: "Paciente Demo",
+		date: "2026-06-05T00:00:00",
+		severity: "WARNING",
+		...overrides
+	};
+}
+
 function page(content = []) {
 	return {
 		content,
@@ -161,6 +184,26 @@ async function waitForContent(container, text) {
 		}
 	}
 	throw new Error(`No se encontro el texto esperado: ${text}. Contenido actual: ${container.textContent}`);
+}
+
+async function waitForExpectation(expectation) {
+	let lastError;
+	for (let index = 0; index < 20; index += 1) {
+		await flushPortal();
+		try {
+			expectation();
+			return;
+		} catch (error) {
+			lastError = error;
+		}
+	}
+	throw lastError;
+}
+
+function setControlValue(control, value) {
+	control.value = value;
+	control.dispatchEvent(new Event("input", { bubbles: true }));
+	control.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
 describe("portal Vue app unit tests", () => {
@@ -224,5 +267,56 @@ describe("portal Vue app unit tests", () => {
 		await waitForContent(container, "No se pudo cargar el portal");
 
 		expect(container.textContent).toContain("No se pudo cargar el portal");
+	});
+
+	test("shouldRefreshAlertsAfterCreatingPrescription", async () => {
+		api.getMe.mockResolvedValue({ username: "doctor", fullName: "Doctor Demo", role: "PROFESSIONAL" });
+		api.getProfile.mockResolvedValue(defaultProfile({
+			username: "doctor",
+			fullName: "Doctor Demo",
+			role: "PROFESSIONAL"
+		}));
+		api.getPatientsPage.mockResolvedValue(page([patientSummary()]));
+		api.createPrescription.mockResolvedValue(prescription({
+			patientName: "Paciente Demo",
+			expiresAt: "2026-06-05"
+		}));
+		api.getAlertsPage
+			.mockResolvedValueOnce(page())
+			.mockResolvedValueOnce(page([alert()]));
+
+		const { container } = mountPortal("/recetas");
+		await waitForContent(container, "Crear receta");
+
+		setControlValue(container.querySelector("select"), "10");
+		await flushPortal();
+		const textInputs = container.querySelectorAll("input[type='text']");
+		setControlValue(textInputs[0], "Ibuprofeno");
+		setControlValue(textInputs[1], "600 mg");
+		setControlValue(container.querySelector("textarea"), "Cada 8 horas");
+		setControlValue(container.querySelector("input[type='date']"), "2026-06-05");
+
+		container.querySelectorAll("form")[2].dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+		await waitForExpectation(() => expect(api.createPrescription).toHaveBeenCalledOnce());
+
+		expect(api.getAlertsPage).toHaveBeenCalledTimes(2);
+	});
+
+	test("shouldConfirmAppointmentCancellationWithAppDialog", async () => {
+		api.getAppointmentsPage.mockResolvedValue(page([appointment()]));
+		api.cancelAppointment.mockResolvedValue({});
+
+		const { container } = mountPortal("/citas");
+		await waitForContent(container, "Revision cardiologia");
+
+		const cancelButton = Array.from(container.querySelectorAll("button"))
+			.find((button) => button.textContent.includes("Anular cita"));
+		cancelButton.click();
+		await waitForContent(document.body, "¿Quieres anular esta cita?");
+
+		expect(api.cancelAppointment).not.toHaveBeenCalled();
+
+		document.body.querySelector(".danger-confirm-button").click();
+		await waitForExpectation(() => expect(api.cancelAppointment).toHaveBeenCalledWith(11));
 	});
 });

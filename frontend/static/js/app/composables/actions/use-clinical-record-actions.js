@@ -17,7 +17,8 @@ export function useClinicalRecordActions(state, {
 	loadMedicalTests,
 	loadPrescriptionResults,
 	loadMedicalReportResults,
-	loadVaccineResults
+	loadVaccineResults,
+	loadAlerts
 }) {
 	const downloadPatientPdf = () => {
 		if (!state.selectedPatientDetails) {
@@ -56,6 +57,7 @@ export function useClinicalRecordActions(state, {
 			reload: async () => {
 				state.prescriptions = pageContent(await getPrescriptionsPage());
 				await loadPrescriptionResults({ resetMessages: false });
+				await loadAlerts();
 			},
 			successMessage: "La receta se ha registrado correctamente."
 		});
@@ -76,6 +78,7 @@ export function useClinicalRecordActions(state, {
 			reload: async () => {
 				state.reports = pageContent(await getReportsPage());
 				await loadMedicalReportResults();
+				await loadAlerts();
 			},
 			successMessage: "El informe médico se ha creado correctamente."
 		});
@@ -94,7 +97,10 @@ export function useClinicalRecordActions(state, {
 			}),
 			form: state.medicalTestForm,
 			fields: ["testName", "result", "performedAt", "notes"],
-			reload: loadMedicalTests,
+			reload: async () => {
+				await loadMedicalTests();
+				await loadAlerts();
+			},
 			successMessage: "La prueba médica se ha registrado correctamente."
 		});
 	};
@@ -112,7 +118,10 @@ export function useClinicalRecordActions(state, {
 			}),
 			form: state.vaccineForm,
 			fields: ["name", "dose", "administeredAt", "notes"],
-			reload: loadVaccineResults,
+			reload: async () => {
+				await loadVaccineResults();
+				await loadAlerts();
+			},
 			successMessage: "La vacuna se ha registrado correctamente."
 		});
 	};

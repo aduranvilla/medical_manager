@@ -4,10 +4,9 @@ import {
 	createAppointment,
 	getAppointmentsPage
 } from "../../services/portal-api-service.js";
-import { confirmAction } from "../../services/browser-service.js";
 import { pageContent } from "../page-content.js";
 
-export function useAppointmentActions(state, { resetActionMessages, runSubmit }) {
+export function useAppointmentActions(state, { resetActionMessages, runSubmit, loadAlerts, requestConfirm }) {
 	const submitAppointment = async () => {
 		await runSubmit("appointment", async () => {
 			await createAppointment({
@@ -19,12 +18,19 @@ export function useAppointmentActions(state, { resetActionMessages, runSubmit })
 			resetFields(state.appointmentForm, ["date", "time", "scheduledAt", "reason", "notes"]);
 			state.appointmentAvailableSlots = [];
 			state.appointments = pageContent(await getAppointmentsPage());
+			await loadAlerts();
 			state.actionSuccess = "La cita se ha solicitado correctamente.";
 		});
 	};
 
 	const cancelAppointment = async (appointment) => {
-		if (!confirmAction("¿Quieres anular esta cita?")) {
+		const confirmed = await requestConfirm({
+			title: "Anular cita",
+			message: "¿Quieres anular esta cita?",
+			confirmLabel: "Anular cita",
+			variant: "danger"
+		});
+		if (!confirmed) {
 			return;
 		}
 
@@ -34,6 +40,7 @@ export function useAppointmentActions(state, { resetActionMessages, runSubmit })
 		try {
 			await cancelAppointmentRequest(appointment.id);
 			state.appointments = pageContent(await getAppointmentsPage());
+			await loadAlerts();
 			state.actionSuccess = "La cita se ha anulado correctamente.";
 		} catch (error) {
 			state.actionError = error.message;

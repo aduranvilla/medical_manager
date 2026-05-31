@@ -6,6 +6,15 @@ export const createInitialState = (currentPage) => ({
 	actionSuccess: null,
 	actionTarget: null,
 	submitting: false,
+	confirmDialog: {
+		open: false,
+		title: "",
+		message: "",
+		confirmLabel: "Confirmar",
+		cancelLabel: "Cancelar",
+		variant: "default",
+		resolver: null
+	},
 	adminUsers: [],
 	adminUserError: null,
 	selectedAdminUser: null,

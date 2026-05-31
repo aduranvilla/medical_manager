@@ -32,6 +32,7 @@
 		<ProfilePage />
 		<VaccinesPage />
 		<MessagesPage />
+		<ConfirmDialog />
 	</div>
 </template>
 
@@ -48,6 +49,7 @@ import PatientsPage from "./pages/patients.vue";
 import PrescriptionsPage from "./pages/prescriptions.vue";
 import ProfilePage from "./pages/profile.vue";
 import VaccinesPage from "./pages/vaccines.vue";
+import ConfirmDialog from "./components/ConfirmDialog.vue";
 import { usePortalRoot } from "./portal-root.js";
 
 const {
