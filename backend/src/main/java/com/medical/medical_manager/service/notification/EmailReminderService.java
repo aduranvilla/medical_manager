@@ -51,15 +51,15 @@ public class EmailReminderService {
 	private final Resource logoResource;
 
 	public EmailReminderService(
-			AppointmentRepository appointmentRepository,
-			PrescriptionRepository prescriptionRepository,
-			MessageRepository messageRepository,
-			UserAccountRepository userAccountRepository,
-			EmailReminderLogRepository emailReminderLogRepository,
-			JavaMailSender mailSender,
-			@Value("${medical-manager.reminders.email.from:${spring.mail.username:no-reply@medical-manager.local}}") String fromAddress,
-			@Value("${medical-manager.reminders.email.enabled:true}") boolean enabled,
-			@Value("${medical-manager.frontend.logo-location:file:../frontend/static/img/logo.png}") Resource logoResource
+		AppointmentRepository appointmentRepository,
+		PrescriptionRepository prescriptionRepository,
+		MessageRepository messageRepository,
+		UserAccountRepository userAccountRepository,
+		EmailReminderLogRepository emailReminderLogRepository,
+		JavaMailSender mailSender,
+		@Value("${medical-manager.reminders.email.from:${spring.mail.username:no-reply@medical-manager.local}}") String fromAddress,
+		@Value("${medical-manager.reminders.email.enabled:true}") boolean enabled,
+		@Value("${medical-manager.frontend.logo-location:file:../frontend/static/img/logo.png}") Resource logoResource
 	) {
 		this.appointmentRepository = appointmentRepository;
 		this.prescriptionRepository = prescriptionRepository;
@@ -82,9 +82,9 @@ public class EmailReminderService {
 		LocalDateTime start = LocalDateTime.now().plusHours(APPOINTMENT_REMINDER_HOURS);
 		LocalDateTime end = start.plusMinutes(APPOINTMENT_LOOKAHEAD_MINUTES);
 		List<Appointment> appointments = appointmentRepository.findByStatusAndScheduledAtBetweenOrderByScheduledAtAsc(
-				AppointmentStatus.SCHEDULED,
-				start,
-				end
+			AppointmentStatus.SCHEDULED,
+			start,
+			end
 		);
 
 		for (Appointment appointment : appointments) {
@@ -92,22 +92,22 @@ public class EmailReminderService {
 			String reminderKey = appointmentReminderKey(appointment);
 			String subject = "Recordatorio de cita medica";
 			String body = """
-					Hola %s,
+				Hola %s,
 
-					Le recordamos que tiene una cita medica dentro de 2 horas.
+				Le recordamos que tiene una cita medica dentro de 2 horas.
 
-					Profesional: %s
-					Fecha: %s
-					Hora: %s
-					Motivo: %s
+				Profesional: %s
+				Fecha: %s
+				Hora: %s
+				Motivo: %s
 
-					Un saludo.
-					""".formatted(
-					patientUser.getFullName(),
-					appointment.getProfessional().getUserAccount().getFullName(),
-					appointment.getScheduledAt().format(DATE_FORMATTER),
-					appointment.getScheduledAt().format(TIME_FORMATTER),
-					appointment.getReason()
+				Un saludo.
+				""".formatted(
+				patientUser.getFullName(),
+				appointment.getProfessional().getUserAccount().getFullName(),
+				appointment.getScheduledAt().format(DATE_FORMATTER),
+				appointment.getScheduledAt().format(TIME_FORMATTER),
+				appointment.getReason()
 			);
 			sendOnce(reminderKey, APPOINTMENT_REMINDER_TYPE, patientUser.getEmail(), subject, body);
 		}
@@ -127,22 +127,22 @@ public class EmailReminderService {
 			String reminderKey = prescriptionReminderKey(prescription);
 			String subject = "Recordatorio de caducidad de receta";
 			String body = """
-					Hola %s,
+				Hola %s,
 
-					Le recordamos que tiene una receta activa que caduca manana.
+				Le recordamos que tiene una receta activa que caduca manana.
 
-					Medicamento: %s
-					Dosis: %s
-					Caducidad: %s
-					Profesional: %s
+				Medicamento: %s
+				Dosis: %s
+				Caducidad: %s
+				Profesional: %s
 
-					Un saludo.
-					""".formatted(
-					patientUser.getFullName(),
-					prescription.getMedication(),
-					prescription.getDosage(),
-					prescription.getExpiresAt().format(DATE_FORMATTER),
-					prescription.getProfessional().getUserAccount().getFullName()
+				Un saludo.
+				""".formatted(
+				patientUser.getFullName(),
+				prescription.getMedication(),
+				prescription.getDosage(),
+				prescription.getExpiresAt().format(DATE_FORMATTER),
+				prescription.getProfessional().getUserAccount().getFullName()
 			);
 			sendOnce(reminderKey, PRESCRIPTION_REMINDER_TYPE, patientUser.getEmail(), subject, body);
 		}
@@ -165,14 +165,14 @@ public class EmailReminderService {
 			String reminderKey = unreadMessagesReminderKey(user, today);
 			String subject = "Tienes mensajes pendientes de leer";
 			String body = """
-					Hola %s,
+				Hola %s,
 
-					Tiene %d mensaje(s) pendiente(s) de leer en su portal medico.
+				Tiene %d mensaje(s) pendiente(s) de leer en su portal medico.
 
-					Acceda a la seccion de mensajeria para revisarlos.
+				Acceda a la seccion de mensajeria para revisarlos.
 
-					Un saludo.
-					""".formatted(user.getFullName(), unreadCount);
+				Un saludo.
+				""".formatted(user.getFullName(), unreadCount);
 			sendOnce(reminderKey, UNREAD_MESSAGES_REMINDER_TYPE, user.getEmail(), subject, body);
 		}
 	}
@@ -225,36 +225,36 @@ public class EmailReminderService {
 
 	private String toHtmlEmail(String body, boolean includeLogo) {
 		String logoHtml = includeLogo
-				? "<img src=\"cid:" + LOGO_CONTENT_ID + "\" alt=\"Medical Manager\" style=\"width:96px;height:auto;margin-bottom:20px;\">"
-				: "";
+			? "<img src=\"cid:" + LOGO_CONTENT_ID + "\" alt=\"Medical Manager\" style=\"width:96px;height:auto;margin-bottom:20px;\">"
+			: "";
 		return """
-				<!doctype html>
-				<html lang="es">
-				<body style="margin:0;padding:0;background:#f4f7fb;font-family:Arial,sans-serif;color:#1f2937;">
-					<table role="presentation" width="100%%" cellspacing="0" cellpadding="0" style="background:#f4f7fb;padding:24px 0;">
-						<tr>
-							<td align="center">
-								<table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%%;background:#ffffff;border-radius:8px;padding:28px;border:1px solid #e5e7eb;">
-									<tr>
-										<td>
-											%s
-											<div style="font-size:15px;line-height:1.6;white-space:pre-line;">%s</div>
-										</td>
-									</tr>
-								</table>
-							</td>
-						</tr>
-					</table>
-				</body>
-				</html>
-				""".formatted(logoHtml, escapeHtml(body));
+			<!doctype html>
+			<html lang="es">
+			<body style="margin:0;padding:0;background:#f4f7fb;font-family:Arial,sans-serif;color:#1f2937;">
+				<table role="presentation" width="100%%" cellspacing="0" cellpadding="0" style="background:#f4f7fb;padding:24px 0;">
+					<tr>
+						<td align="center">
+							<table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%%;background:#ffffff;border-radius:8px;padding:28px;border:1px solid #e5e7eb;">
+								<tr>
+									<td>
+										%s
+										<div style="font-size:15px;line-height:1.6;white-space:pre-line;">%s</div>
+									</td>
+								</tr>
+							</table>
+						</td>
+					</tr>
+				</table>
+			</body>
+			</html>
+			""".formatted(logoHtml, escapeHtml(body));
 	}
 
 	private String escapeHtml(String text) {
 		return (text == null ? "" : text)
-				.replace("&", "&amp;")
-				.replace("<", "&lt;")
-				.replace(">", "&gt;")
-				.replace("\"", "&quot;");
+	.replace("&", "&amp;")
+	.replace("<", "&lt;")
+	.replace(">", "&gt;")
+	.replace("\"", "&quot;");
 	}
 }

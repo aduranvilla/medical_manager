@@ -21,7 +21,6 @@ import com.medical.medical_manager.dto.ProfessionalSummaryDto;
 import com.medical.medical_manager.dto.PrescriptionDto;
 import com.medical.medical_manager.dto.UpdateAdminUserRequest;
 import com.medical.medical_manager.dto.UpdatePasswordRequest;
-import com.medical.medical_manager.dto.UpdatePrescriptionStatusRequest;
 import com.medical.medical_manager.dto.UpdateProfileRequest;
 import com.medical.medical_manager.dto.UserProfileDto;
 import com.medical.medical_manager.dto.VaccineDto;
@@ -44,15 +43,15 @@ public class PortalService {
 	private final PatientPdfPortalService patientPdfPortalService;
 
 	public PortalService(
-			PortalIdentityService identityService,
-			ProfilePortalService profilePortalService,
-			DirectoryPortalService directoryPortalService,
-			AdminUserPortalService adminUserPortalService,
-			AppointmentPortalService appointmentPortalService,
-			ClinicalRecordPortalService clinicalRecordPortalService,
-			MessagingPortalService messagingPortalService,
-			PatientAlertPortalService patientAlertPortalService,
-			PatientPdfPortalService patientPdfPortalService
+		PortalIdentityService identityService,
+		ProfilePortalService profilePortalService,
+		DirectoryPortalService directoryPortalService,
+		AdminUserPortalService adminUserPortalService,
+		AppointmentPortalService appointmentPortalService,
+		ClinicalRecordPortalService clinicalRecordPortalService,
+		MessagingPortalService messagingPortalService,
+		PatientAlertPortalService patientAlertPortalService,
+		PatientPdfPortalService patientPdfPortalService
 	) {
 		this.identityService = identityService;
 		this.profilePortalService = profilePortalService;
@@ -172,11 +171,6 @@ public class PortalService {
 	@Transactional
 	public PrescriptionDto createPrescription(String username, CreatePrescriptionRequest request) {
 		return clinicalRecordPortalService.createPrescription(username, request);
-	}
-
-	@Transactional
-	public PrescriptionDto updatePrescriptionActive(String username, Long prescriptionId, UpdatePrescriptionStatusRequest request) {
-		return clinicalRecordPortalService.updatePrescriptionActive(username, prescriptionId, request);
 	}
 
 	@Transactional

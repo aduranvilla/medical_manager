@@ -35,9 +35,9 @@ public class AppointmentPortalService {
 	private final PortalMapper mapper;
 
 	AppointmentPortalService(
-			AppointmentRepository appointmentRepository,
-			PortalCommonService commonService,
-			PortalMapper mapper
+		AppointmentRepository appointmentRepository,
+		PortalCommonService commonService,
+		PortalMapper mapper
 	) {
 		this.appointmentRepository = appointmentRepository;
 		this.commonService = commonService;
@@ -56,8 +56,7 @@ public class AppointmentPortalService {
 
 	public AppointmentDto getAppointment(String username, Long appointmentId) {
 		UserAccount user = commonService.findUser(username);
-		Appointment appointment = appointmentRepository.findById(appointmentId)
-				.orElseThrow(() -> new ResourceNotFoundException("Cita no encontrada: " + appointmentId));
+		Appointment appointment = appointmentRepository.findById(appointmentId).orElseThrow(() -> new ResourceNotFoundException("Cita no encontrada: " + appointmentId));
 		if (!appointmentBelongsToUser(appointment, user)) {
 			throw new ResponseStatusException(FORBIDDEN, "No puedes consultar una cita que no te pertenece");
 		}
@@ -91,9 +90,7 @@ public class AppointmentPortalService {
 		LocalDateTime now = LocalDateTime.now();
 		List<String> slots = new ArrayList<>();
 
-		for (LocalTime time = FIRST_APPOINTMENT_TIME;
-			 !time.isAfter(LAST_APPOINTMENT_TIME.minusMinutes(APPOINTMENT_DURATION_MINUTES));
-			 time = time.plusMinutes(APPOINTMENT_DURATION_MINUTES)) {
+		for (LocalTime time = FIRST_APPOINTMENT_TIME; !time.isAfter(LAST_APPOINTMENT_TIME.minusMinutes(APPOINTMENT_DURATION_MINUTES)); time = time.plusMinutes(APPOINTMENT_DURATION_MINUTES)) {
 			LocalDateTime slotStart = date.atTime(time);
 			LocalDateTime slotEnd = slotStart.plusMinutes(APPOINTMENT_DURATION_MINUTES);
 			if (!slotStart.isBefore(now) && isAppointmentSlotAvailable(activeAppointments, slotStart, slotEnd)) {
@@ -127,8 +124,7 @@ public class AppointmentPortalService {
 	@Transactional
 	public AppointmentDto cancelAppointment(String username, Long appointmentId) {
 		UserAccount user = commonService.findUser(username);
-		Appointment appointment = appointmentRepository.findById(appointmentId)
-				.orElseThrow(() -> new ResourceNotFoundException("Cita no encontrada: " + appointmentId));
+		Appointment appointment = appointmentRepository.findById(appointmentId).orElseThrow(() -> new ResourceNotFoundException("Cita no encontrada: " + appointmentId));
 
 		if (!appointmentBelongsToUser(appointment, user)) {
 			throw new ResponseStatusException(FORBIDDEN, "No puedes anular una cita que no te pertenece");
@@ -159,10 +155,10 @@ public class AppointmentPortalService {
 
 	private List<Appointment> findActiveAppointmentsForDay(Long professionalId, LocalDate date) {
 		return appointmentRepository.findByProfessionalIdAndStatusAndScheduledAtBetweenOrderByScheduledAtAsc(
-				professionalId,
-				AppointmentStatus.SCHEDULED,
-				date.atStartOfDay(),
-				date.plusDays(1).atStartOfDay()
+			professionalId,
+			AppointmentStatus.SCHEDULED,
+			date.atStartOfDay(),
+			date.plusDays(1).atStartOfDay()
 		);
 	}
 

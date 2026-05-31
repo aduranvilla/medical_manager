@@ -226,20 +226,20 @@ abstract class E2ETestSupport {
 
 	protected Map<String, Object> patientPayload(Long professionalId, LocalDateTime scheduledAt, String reason) {
 		return Map.of(
-				"professionalId", professionalId,
-				"scheduledAt", scheduledAt.toString(),
-				"reason", reason,
-				"notes", "Notas E2E"
+			"professionalId", professionalId,
+			"scheduledAt", scheduledAt.toString(),
+			"reason", reason,
+			"notes", "Notas E2E"
 		);
 	}
 
 	protected record Fixture(
-			String suffix,
-			UserAccount adminUser,
-			UserAccount professionalUser,
-			Professional professional,
-			UserAccount patientUser,
-			Patient patient
+		String suffix,
+		UserAccount adminUser,
+		UserAccount professionalUser,
+		Professional professional,
+		UserAccount patientUser,
+		Patient patient
 	) {
 	}
 }

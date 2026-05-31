@@ -16,11 +16,11 @@ class VaccinesApiE2ETest extends E2ETestSupport {
 
 		Integer vaccineId = authenticated(fixture.professionalUser().getUsername())
 				.body(Map.of(
-						"patientId", fixture.patient().getId(),
-						"name", vaccineName,
-						"dose", "Dosis unica",
-						"administeredAt", LocalDate.now().toString(),
-						"notes", "Administrada correctamente"
+					"patientId", fixture.patient().getId(),
+					"name", vaccineName,
+					"dose", "Dosis unica",
+					"administeredAt", LocalDate.now().toString(),
+					"notes", "Administrada correctamente"
 				))
 		.when()
 				.post("/api/v1/vaccines")

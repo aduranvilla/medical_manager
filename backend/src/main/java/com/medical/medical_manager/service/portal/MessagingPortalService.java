@@ -29,9 +29,9 @@ public class MessagingPortalService {
 	private final PortalMapper mapper;
 
 	MessagingPortalService(
-			MessageRepository messageRepository,
-			PortalCommonService commonService,
-			PortalMapper mapper
+		MessageRepository messageRepository,
+		PortalCommonService commonService,
+		PortalMapper mapper
 	) {
 		this.messageRepository = messageRepository;
 		this.commonService = commonService;
@@ -68,8 +68,7 @@ public class MessagingPortalService {
 	@Transactional
 	public MessageDto getMessage(String username, Long messageId) {
 		UserAccount user = commonService.findUser(username);
-		Message message = messageRepository.findById(messageId)
-				.orElseThrow(() -> new ResourceNotFoundException("Mensaje no encontrado: " + messageId));
+		Message message = messageRepository.findById(messageId).orElseThrow(() -> new ResourceNotFoundException("Mensaje no encontrado: " + messageId));
 		if (!messageBelongsToUser(message, user)) {
 			throw new ResponseStatusException(FORBIDDEN, "No puedes consultar un mensaje que no te pertenece");
 		}
@@ -142,27 +141,27 @@ public class MessagingPortalService {
 	private MessageThreadDto createThread(Message message, UserAccount user) {
 		long unreadCount = isUnreadForUser(message, user) ? 1 : 0;
 		return new MessageThreadDto(
-				message.getPatient().getId(),
-				message.getPatient().getUserAccount().getFullName(),
-				message.getProfessional().getId(),
-				message.getProfessional().getUserAccount().getFullName(),
-				message.getContent(),
-				message.getSentAt(),
-				message.getSenderUser().getFullName(),
-				unreadCount
+			message.getPatient().getId(),
+			message.getPatient().getUserAccount().getFullName(),
+			message.getProfessional().getId(),
+			message.getProfessional().getUserAccount().getFullName(),
+			message.getContent(),
+			message.getSentAt(),
+			message.getSenderUser().getFullName(),
+			unreadCount
 		);
 	}
 
 	private MessageThreadDto addOneUnreadMessage(MessageThreadDto thread) {
 		return new MessageThreadDto(
-				thread.patientId(),
-				thread.patientName(),
-				thread.professionalId(),
-				thread.professionalName(),
-				thread.lastMessage(),
-				thread.lastMessageAt(),
-				thread.lastSenderName(),
-				thread.unreadCount() + 1
+			thread.patientId(),
+			thread.patientName(),
+			thread.professionalId(),
+			thread.professionalName(),
+			thread.lastMessage(),
+			thread.lastMessageAt(),
+			thread.lastSenderName(),
+			thread.unreadCount() + 1
 		);
 	}
 
@@ -192,8 +191,8 @@ public class MessagingPortalService {
 
 	private List<Message> getThreadMessages(MessageParticipants participants) {
 		return messageRepository.findByPatientIdAndProfessionalIdOrderBySentAtAsc(
-				participants.patient().getId(),
-				participants.professional().getId()
+			participants.patient().getId(),
+			participants.professional().getId()
 		);
 	}
 

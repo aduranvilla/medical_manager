@@ -14,8 +14,8 @@ public class PortalMaintenanceService {
 	private final PrescriptionRepository prescriptionRepository;
 
 	PortalMaintenanceService(
-			AppointmentRepository appointmentRepository,
-			PrescriptionRepository prescriptionRepository
+		AppointmentRepository appointmentRepository,
+		PrescriptionRepository prescriptionRepository
 	) {
 		this.appointmentRepository = appointmentRepository;
 		this.prescriptionRepository = prescriptionRepository;
@@ -29,9 +29,9 @@ public class PortalMaintenanceService {
 
 	private void completePastAppointments() {
 		appointmentRepository.completePastScheduledAppointments(
-				AppointmentStatus.SCHEDULED,
-				AppointmentStatus.COMPLETED,
-				LocalDateTime.now()
+			AppointmentStatus.SCHEDULED,
+			AppointmentStatus.COMPLETED,
+			LocalDateTime.now()
 		);
 	}
 

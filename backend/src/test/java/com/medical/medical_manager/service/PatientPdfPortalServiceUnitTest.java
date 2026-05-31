@@ -69,16 +69,16 @@ class PatientPdfPortalServiceUnitTest {
 		when(medicalReportRepository.findByProfessionalIdAndPatientIdOrderByCreatedAtDesc(20L, 10L)).thenReturn(List.of());
 		when(vaccineRepository.findByProfessionalIdAndPatientIdOrderByAdministeredAtDesc(20L, 10L)).thenReturn(List.of());
 		when(mapper.toPatientDetailsDto(patient)).thenReturn(new PatientDetailsDto(
-				10L,
-				"patient",
-				"Paciente",
-				"patient@medical.local",
-				"DOC 12/34",
-				LocalDate.of(1990, 1, 1),
-				"SEG-10",
-				"A+",
-				"Sin alergias",
-				true
+			10L,
+			"patient",
+			"Paciente",
+			"patient@medical.local",
+			"DOC 12/34",
+			LocalDate.of(1990, 1, 1),
+			"SEG-10",
+			"A+",
+			"Sin alergias",
+			true
 		));
 
 		byte[] pdf = patientPdfPortalService.getPatientPdf("doctor", 10L);

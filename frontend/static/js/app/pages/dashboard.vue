@@ -37,7 +37,7 @@ export default {
 							<p class="empty">Consulta las recetas que tienes asignadas.</p>
 						</div>
 						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.prescriptions, ROUTES.prescriptions)" unstyled>
-							Ver recetas
+							Consultar recetas
 						</p-button>
 					</article>
 
@@ -67,7 +67,7 @@ export default {
 							<p class="empty">Comunícate con tus profesionales sanitarios.</p>
 						</div>
 						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.messages, ROUTES.messages)" unstyled>
-							Ver mensajes
+							Mensajes
 						</p-button>
 					</article>
 
@@ -110,7 +110,7 @@ export default {
 							<p class="empty">Registra o consulta pruebas médicas realizadas a un paciente.</p>
 						</div>
 						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.medicalTests, ROUTES.medicalTests)" unstyled>
-							Consultar pruebas médicas
+							Registrar pruebas médicas
 						</p-button>
 					</article>
 
@@ -130,7 +130,7 @@ export default {
 							<p class="empty">Responde consultas y realiza seguimiento de pacientes por chat.</p>
 						</div>
 						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.messages, ROUTES.messages)" unstyled>
-							Ver mensajes
+							Mensajes
 						</p-button>
 					</article>
 				</div>

@@ -42,13 +42,13 @@ public class PatientPdfPortalService {
 	private final PortalMapper mapper;
 
 	PatientPdfPortalService(
-			AppointmentRepository appointmentRepository,
-			PrescriptionRepository prescriptionRepository,
-			MedicalReportRepository medicalReportRepository,
-			MedicalTestRepository medicalTestRepository,
-			VaccineRepository vaccineRepository,
-			PortalCommonService commonService,
-			PortalMapper mapper
+		AppointmentRepository appointmentRepository,
+		PrescriptionRepository prescriptionRepository,
+		MedicalReportRepository medicalReportRepository,
+		MedicalTestRepository medicalTestRepository,
+		VaccineRepository vaccineRepository,
+		PortalCommonService commonService,
+		PortalMapper mapper
 	) {
 		this.appointmentRepository = appointmentRepository;
 		this.prescriptionRepository = prescriptionRepository;
@@ -67,12 +67,12 @@ public class PatientPdfPortalService {
 		Patient patient = commonService.findPatientById(patientId);
 
 		return buildPatientPdf(
-				patient,
-				getProfessionalPatientAppointments(professional.getId(), patientId),
-				getProfessionalPatientPrescriptions(professional.getId(), patientId),
-				getProfessionalPatientMedicalTests(professional.getId(), patientId),
-				getProfessionalPatientReports(professional.getId(), patientId),
-				getProfessionalPatientVaccines(professional.getId(), patientId)
+			patient,
+			getProfessionalPatientAppointments(professional.getId(), patientId),
+			getProfessionalPatientPrescriptions(professional.getId(), patientId),
+			getProfessionalPatientMedicalTests(professional.getId(), patientId),
+			getProfessionalPatientReports(professional.getId(), patientId),
+			getProfessionalPatientVaccines(professional.getId(), patientId)
 		);
 	}
 
@@ -90,12 +90,12 @@ public class PatientPdfPortalService {
 		Long patientId = patient.getId();
 
 		return buildPatientPdf(
-				patient,
-				getPatientAppointments(patientId),
-				getPatientPrescriptions(patientId),
-				getPatientMedicalTests(patientId),
-				getPatientReports(patientId),
-				getPatientVaccines(patientId)
+			patient,
+			getPatientAppointments(patientId),
+			getPatientPrescriptions(patientId),
+			getPatientMedicalTests(patientId),
+			getPatientReports(patientId),
+			getPatientVaccines(patientId)
 		);
 	}
 
@@ -106,12 +106,12 @@ public class PatientPdfPortalService {
 	}
 
 	private byte[] buildPatientPdf(
-			Patient patient,
-			List<AppointmentDto> appointments,
-			List<PrescriptionDto> prescriptions,
-			List<MedicalTestDto> medicalTests,
-			List<MedicalReportDto> reports,
-			List<VaccineDto> vaccines
+		Patient patient,
+		List<AppointmentDto> appointments,
+		List<PrescriptionDto> prescriptions,
+		List<MedicalTestDto> medicalTests,
+		List<MedicalReportDto> reports,
+		List<VaccineDto> vaccines
 	) {
 		PdfTextDocument pdf = new PdfTextDocument();
 		PatientDetailsDto details = mapper.toPatientDetailsDto(patient);
@@ -266,8 +266,8 @@ public class PatientPdfPortalService {
 
 	private <E, D> List<D> mapRecords(List<E> records, Function<E, D> mapperFunction) {
 		return records.stream()
-				.map(mapperFunction)
-				.toList();
+	.map(mapperFunction)
+	.toList();
 	}
 
 	private String formatPdfValue(Object value) {

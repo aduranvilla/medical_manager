@@ -10,14 +10,14 @@ public interface MedicalReportRepository extends JpaRepository<MedicalReport, Lo
 	List<MedicalReport> findByProfessionalIdOrderByCreatedAtDesc(Long professionalId);
 	List<MedicalReport> findByProfessionalIdAndPatientIdOrderByCreatedAtDesc(Long professionalId, Long patientId);
 	List<MedicalReport> findByPatientIdAndCreatedAtBetweenOrderByCreatedAtDesc(
-			Long patientId,
-			LocalDateTime start,
-			LocalDateTime end
+		Long patientId,
+		LocalDateTime start,
+		LocalDateTime end
 	);
 	List<MedicalReport> findByProfessionalIdAndCreatedAtBetweenOrderByCreatedAtDesc(
-			Long professionalId,
-			LocalDateTime start,
-			LocalDateTime end
+		Long professionalId,
+		LocalDateTime start,
+		LocalDateTime end
 	);
 	void deleteByPatientId(Long patientId);
 	void deleteByProfessionalId(Long professionalId);

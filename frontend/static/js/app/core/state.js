@@ -10,7 +10,6 @@ export const createInitialState = (currentPage) => ({
 	adminUserError: null,
 	selectedAdminUser: null,
 	cancelingAppointmentId: null,
-	updatingPrescriptionId: null,
 	profileEditing: false,
 	me: null,
 	alerts: [],
@@ -96,7 +95,8 @@ export const createInitialState = (currentPage) => ({
 		medication: "",
 		dosage: "",
 		instructions: "",
-		expiresAt: ""
+		expiresAt: "",
+		chronic: false
 	},
 	prescriptionFilters: {
 		patientId: ""

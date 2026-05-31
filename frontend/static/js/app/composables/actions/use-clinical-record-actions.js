@@ -6,10 +6,9 @@ import {
 	createPrescription,
 	createVaccine,
 	getPrescriptionsPage,
-	getReportsPage,
-	updatePrescriptionStatus
+	getReportsPage
 } from "../../services/portal-api-service.js";
-import { confirmAction, redirectTo } from "../../services/browser-service.js";
+import { redirectTo } from "../../services/browser-service.js";
 import { pageContent } from "../page-content.js";
 
 export function useClinicalRecordActions(state, {
@@ -31,27 +30,6 @@ export function useClinicalRecordActions(state, {
 		redirectTo(`${API_BASE}/patients/me/pdfs`);
 	};
 
-	const togglePrescriptionActive = async (prescription) => {
-		const nextStatus = prescription.active ? "inactiva" : "activa";
-		if (!confirmAction(`¿Quieres marcar esta receta como ${nextStatus}?`)) {
-			return;
-		}
-
-		resetActionMessages();
-		state.actionTarget = "prescriptionToggle";
-		state.updatingPrescriptionId = prescription.id;
-		try {
-			await updatePrescriptionStatus(prescription.id, !prescription.active);
-			state.prescriptions = pageContent(await getPrescriptionsPage());
-			await loadPrescriptionResults({ resetMessages: false });
-			state.actionSuccess = `La receta se ha marcado como ${nextStatus}.`;
-		} catch (error) {
-			state.actionError = error.message;
-		} finally {
-			state.updatingPrescriptionId = null;
-		}
-	};
-
 	const submitClinicalRecord = async ({ actionTargetName, createRecord, buildRequest, form, fields, reload, successMessage }) => {
 		await runSubmit(actionTargetName, async () => {
 			await createRecord(buildRequest());
@@ -70,10 +48,11 @@ export function useClinicalRecordActions(state, {
 				medication: state.prescriptionForm.medication,
 				dosage: state.prescriptionForm.dosage,
 				instructions: state.prescriptionForm.instructions,
-				expiresAt: state.prescriptionForm.expiresAt || null
+				expiresAt: state.prescriptionForm.chronic ? null : state.prescriptionForm.expiresAt || null,
+				chronic: state.prescriptionForm.chronic
 			}),
 			form: state.prescriptionForm,
-			fields: ["medication", "dosage", "instructions", "expiresAt"],
+			fields: ["medication", "dosage", "instructions", "expiresAt", "chronic"],
 			reload: async () => {
 				state.prescriptions = pageContent(await getPrescriptionsPage());
 				await loadPrescriptionResults({ resetMessages: false });
@@ -141,7 +120,6 @@ export function useClinicalRecordActions(state, {
 	return {
 		downloadPatientPdf,
 		downloadMyClinicalPdf,
-		togglePrescriptionActive,
 		submitPrescription,
 		submitMedicalReport,
 		submitMedicalTest,

@@ -6,9 +6,9 @@ import com.medical.medical_manager.model.Role;
 import com.medical.medical_manager.model.UserAccount;
 
 public record CurrentUserContext(
-		UserAccount user,
-		Patient patient,
-		Professional professional
+	UserAccount user,
+	Patient patient,
+	Professional professional
 ) {
 	public boolean isPatient() {
 		return user.getRole() == Role.PATIENT;

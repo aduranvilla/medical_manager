@@ -93,15 +93,15 @@ class EmailReminderServiceUnitTest {
 
 	private EmailReminderService reminderService(boolean enabled) {
 		return new EmailReminderService(
-				appointmentRepository,
-				prescriptionRepository,
-				messageRepository,
-				userAccountRepository,
-				emailReminderLogRepository,
-				mailSender,
-				"no-reply@medical-manager.local",
-				enabled,
-				new FileSystemResource("missing-logo.png")
+			appointmentRepository,
+			prescriptionRepository,
+			messageRepository,
+			userAccountRepository,
+			emailReminderLogRepository,
+			mailSender,
+			"no-reply@medical-manager.local",
+			enabled,
+			new FileSystemResource("missing-logo.png")
 		);
 	}
 }

@@ -47,10 +47,16 @@ export default {
 							<span>Instrucciones</span>
 							<textarea v-model="state.prescriptionForm.instructions" rows="3" maxlength="1000" required></textarea>
 						</label>
-						<label>
-							<span>Caducidad</span>
-							<input v-model="state.prescriptionForm.expiresAt" type="date">
-						</label>
+						<div class="prescription-expiration-field">
+							<label>
+								<span>Caducidad</span>
+								<input v-model="state.prescriptionForm.expiresAt" type="date" :disabled="state.prescriptionForm.chronic" :required="!state.prescriptionForm.chronic">
+							</label>
+							<label class="checkbox-field">
+								<input v-model="state.prescriptionForm.chronic" type="checkbox" @change="state.prescriptionForm.expiresAt = state.prescriptionForm.chronic ? '' : state.prescriptionForm.expiresAt">
+								<span>Crónica</span>
+							</label>
+						</div>
 						<div class="form-feedback" v-if="state.actionTarget === 'prescription' && state.actionSuccess">{{ state.actionSuccess }}</div>
 						<div class="form-feedback error" v-if="state.actionTarget === 'prescription' && state.actionError">{{ state.actionError }}</div>
 						<p-button class="button" type="submit" :disabled="state.submitting || !state.prescriptionFilters.patientId" unstyled>
@@ -61,25 +67,18 @@ export default {
 
 				<article class="card" v-if="isProfessional()">
 					<h2>Recetas del paciente</h2>
-					<div class="form-feedback" v-if="state.actionTarget === 'prescriptionToggle' && state.actionSuccess">{{ state.actionSuccess }}</div>
-					<div class="form-feedback error" v-if="state.actionTarget === 'prescriptionToggle' && state.actionError">{{ state.actionError }}</div>
 					<div class="form-feedback error" v-if="state.prescriptionResultError">{{ state.prescriptionResultError }}</div>
 					<ul class="list" v-else-if="state.prescriptionResults.length">
 						<li v-for="item in visibleItems('prescriptionResults', orderedPrescriptionResults())" :key="item.id">
 							<div class="line">
 								<strong>{{ item.medication }}</strong>
-								<span class="status">{{ item.active ? 'ACTIVA' : 'INACTIVA' }}</span>
+								<span class="status" :class="prescriptionStatusClass(item)">{{ prescriptionStatusLabel(item) }}</span>
 							</div>
 							<div class="meta">Emisión: {{ formatDate(item.issuedAt) }}</div>
-							<div class="meta">Expiración: {{ item.expiresAt ? formatDate(item.expiresAt) : 'Sin expiración' }}</div>
+							<div class="meta">Expiración: {{ prescriptionExpirationLabel(item) }}</div>
 							<div class="meta">Dosis: {{ item.dosage }}</div>
 							<div class="meta">Paciente: {{ item.patientName }}</div>
 							<div class="meta">{{ item.instructions }}</div>
-							<div class="list-actions">
-								<p-button class="button secondary-button small-button" type="button" @click="togglePrescriptionActive(item)" :disabled="state.updatingPrescriptionId === item.id" unstyled>
-									{{ state.updatingPrescriptionId === item.id ? 'Actualizando...' : (item.active ? 'Marcar inactiva' : 'Marcar activa') }}
-								</p-button>
-							</div>
 						</li>
 					</ul>
 					<MoreResultsButton list-key="prescriptionResults" :records="orderedPrescriptionResults()" />
@@ -92,10 +91,10 @@ export default {
 						<li v-for="item in visibleItems('prescriptions', orderedPrescriptions())" :key="item.id">
 							<div class="line">
 								<strong>{{ item.medication }}</strong>
-								<span class="status">{{ item.active ? 'ACTIVA' : 'INACTIVA' }}</span>
+								<span class="status" :class="prescriptionStatusClass(item)">{{ prescriptionStatusLabel(item) }}</span>
 							</div>
 							<div class="meta">Emisión: {{ formatDate(item.issuedAt) }}</div>
-							<div class="meta">Expiración: {{ item.expiresAt ? formatDate(item.expiresAt) : 'Sin expiración' }}</div>
+							<div class="meta">Expiración: {{ prescriptionExpirationLabel(item) }}</div>
 							<div class="meta">Dosis: {{ item.dosage }}</div>
 							<div class="meta">Doctor: {{ item.professionalName }}</div>
 							<div class="meta">{{ item.instructions }}</div>

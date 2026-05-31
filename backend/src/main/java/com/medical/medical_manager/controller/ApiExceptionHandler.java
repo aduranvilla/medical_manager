@@ -24,18 +24,18 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 	@ExceptionHandler(ResourceNotFoundException.class)
 	public ResponseEntity<Map<String, Object>> handleNotFound(ResourceNotFoundException exception) {
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
-				"timestamp", Instant.now().toString(),
-				"error", "NOT_FOUND",
-				"message", exception.getMessage()
+			"timestamp", Instant.now().toString(),
+			"error", "NOT_FOUND",
+			"message", exception.getMessage()
 		));
 	}
 
 	@ExceptionHandler(DataIntegrityViolationException.class)
 	public ResponseEntity<Map<String, Object>> handleDataIntegrityViolation(DataIntegrityViolationException exception) {
 		return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-				"timestamp", Instant.now().toString(),
-				"error", "DATA_INTEGRITY_ERROR",
-				"message", "No se pudo guardar la cita porque la base de datos rechazó los datos."
+			"timestamp", Instant.now().toString(),
+			"error", "DATA_INTEGRITY_ERROR",
+			"message", "No se pudo guardar la cita porque la base de datos rechazó los datos."
 		));
 	}
 
@@ -45,18 +45,18 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		String message = exception.getReason() != null ? exception.getReason() : "La solicitud no se pudo procesar";
 
 		return ResponseEntity.status(statusCode).body(Map.of(
-				"timestamp", Instant.now().toString(),
-				"error", statusCode.toString(),
-				"message", message
+			"timestamp", Instant.now().toString(),
+			"error", statusCode.toString(),
+			"message", message
 		));
 	}
 
 	@Override
 	protected ResponseEntity<Object> handleMethodArgumentNotValid(
-			MethodArgumentNotValidException exception,
-			HttpHeaders headers,
-			HttpStatusCode status,
-			WebRequest request
+		MethodArgumentNotValidException exception,
+		HttpHeaders headers,
+		HttpStatusCode status,
+		WebRequest request
 	) {
 		Map<String, String> fieldErrors = new LinkedHashMap<>();
 		StringJoiner message = new StringJoiner(". ");
@@ -66,10 +66,10 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		}
 
 		return ResponseEntity.badRequest().body(Map.of(
-				"timestamp", Instant.now().toString(),
-				"error", "VALIDATION_ERROR",
-				"message", message.toString(),
-				"fields", fieldErrors
+			"timestamp", Instant.now().toString(),
+			"error", "VALIDATION_ERROR",
+			"message", message.toString(),
+			"fields", fieldErrors
 		));
 	}
 }

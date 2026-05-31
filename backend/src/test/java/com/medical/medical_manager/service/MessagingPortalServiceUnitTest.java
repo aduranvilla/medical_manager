@@ -47,20 +47,20 @@ class MessagingPortalServiceUnitTest {
 		Patient patient = ServiceTestFixtures.patient(10L, patientUser);
 		Professional professional = ServiceTestFixtures.professional(20L, professionalUser);
 		MessageDto expectedDto = new MessageDto(
-				99L,
-				10L,
-				"Paciente",
-				20L,
-				"Doctor",
-				"patient",
-				"Paciente",
-				"PATIENT",
-				"doctor",
-				"Doctor",
-				"Hola",
-				LocalDateTime.now(),
-				null,
-				true
+			99L,
+			10L,
+			"Paciente",
+			20L,
+			"Doctor",
+			"patient",
+			"Paciente",
+			"PATIENT",
+			"doctor",
+			"Doctor",
+			"Hola",
+			LocalDateTime.now(),
+			null,
+			true
 		);
 
 		when(commonService.findUser("patient")).thenReturn(patientUser);
@@ -70,8 +70,8 @@ class MessagingPortalServiceUnitTest {
 		when(mapper.toMessageDto(any(Message.class), any(UserAccount.class))).thenReturn(expectedDto);
 
 		MessageDto result = messagingPortalService.createMessage(
-				"patient",
-				new CreateMessageRequest(null, 20L, " Hola ")
+			"patient",
+			new CreateMessageRequest(null, 20L, " Hola ")
 		);
 
 		assertThat(result).isEqualTo(expectedDto);
@@ -91,8 +91,8 @@ class MessagingPortalServiceUnitTest {
 		when(commonService.findUser("admin")).thenReturn(admin);
 
 		assertThatThrownBy(() -> messagingPortalService.createMessage(
-				"admin",
-				new CreateMessageRequest(10L, 20L, "No permitido")
+			"admin",
+			new CreateMessageRequest(10L, 20L, "No permitido")
 		))
 				.isInstanceOf(ResponseStatusException.class)
 				.hasMessageContaining("Un administrador no puede acceder a mensajes clínicos");

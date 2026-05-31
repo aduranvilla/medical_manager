@@ -11,14 +11,14 @@ public interface MedicalTestRepository extends JpaRepository<MedicalTest, Long> 
 	List<MedicalTest> findByPatientIdAndProfessionalIdOrderByPerformedAtDesc(Long patientId, Long professionalId);
 	List<MedicalTest> findByPatientIdOrderByPerformedAtDesc(Long patientId);
 	List<MedicalTest> findByPatientIdAndPerformedAtBetweenOrderByPerformedAtDesc(
-			Long patientId,
-			LocalDateTime start,
-			LocalDateTime end
+		Long patientId,
+		LocalDateTime start,
+		LocalDateTime end
 	);
 	List<MedicalTest> findByProfessionalIdAndPerformedAtBetweenOrderByPerformedAtDesc(
-			Long professionalId,
-			LocalDateTime start,
-			LocalDateTime end
+		Long professionalId,
+		LocalDateTime start,
+		LocalDateTime end
 	);
 	void deleteByPatientId(Long patientId);
 	void deleteByProfessionalId(Long professionalId);

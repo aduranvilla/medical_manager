@@ -21,13 +21,12 @@ public class DatabaseUserDetailsService implements UserDetailsService {
 	@Override
 	@Transactional(readOnly = true)
 	public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-		UserAccount account = userAccountRepository.findByUsername(username)
-				.orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + username));
+		UserAccount account = userAccountRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + username));
 
 		return User.withUsername(account.getUsername())
-				.password(account.getPassword())
-				.roles(account.getRole().name())
-				.disabled(!account.isEnabled())
-				.build();
+	.password(account.getPassword())
+	.roles(account.getRole().name())
+	.disabled(!account.isEnabled())
+	.build();
 	}
 }

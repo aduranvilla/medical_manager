@@ -166,26 +166,26 @@ class PortalUiE2ETest extends E2ETestSupport {
 
 	private Fixture createAdminUiFixture(String suffix) {
 		UserAccount adminUser = createUser(
-				"admin." + suffix,
-				"AAA Admin " + suffix,
-				"admin." + suffix + "@medical.local",
-				"ADM-" + suffix,
-				com.medical.medical_manager.model.Role.ADMIN
+			"admin." + suffix,
+			"AAA Admin " + suffix,
+			"admin." + suffix + "@medical.local",
+			"ADM-" + suffix,
+			com.medical.medical_manager.model.Role.ADMIN
 		);
 		UserAccount professionalUser = createUser(
-				"doctor." + suffix,
-				"AAA Doctor " + suffix,
-				"doctor." + suffix + "@medical.local",
-				"DOC-" + suffix,
-				com.medical.medical_manager.model.Role.PROFESSIONAL
+			"doctor." + suffix,
+			"AAA Doctor " + suffix,
+			"doctor." + suffix + "@medical.local",
+			"DOC-" + suffix,
+			com.medical.medical_manager.model.Role.PROFESSIONAL
 		);
 		Professional professional = createProfessional(professionalUser, "Medicina interna", "COL-" + suffix);
 		UserAccount patientUser = createUser(
-				"patient." + suffix,
-				"AAA Paciente " + suffix,
-				"patient." + suffix + "@medical.local",
-				"PAT-" + suffix,
-				com.medical.medical_manager.model.Role.PATIENT
+			"patient." + suffix,
+			"AAA Paciente " + suffix,
+			"patient." + suffix + "@medical.local",
+			"PAT-" + suffix,
+			com.medical.medical_manager.model.Role.PATIENT
 		);
 		Patient patient = createPatient(patientUser, "SEG-" + suffix);
 		return new Fixture(suffix, adminUser, professionalUser, professional, patientUser, patient);

@@ -44,18 +44,18 @@ public class AdminUserPortalService {
 	private final PortalMapper mapper;
 
 	AdminUserPortalService(
-			UserAccountRepository userAccountRepository,
-			PatientRepository patientRepository,
-			ProfessionalRepository professionalRepository,
-			AppointmentRepository appointmentRepository,
-			MedicalReportRepository medicalReportRepository,
-			MedicalTestRepository medicalTestRepository,
-			MessageRepository messageRepository,
-			PrescriptionRepository prescriptionRepository,
-			VaccineRepository vaccineRepository,
-			PasswordEncoder passwordEncoder,
-			PortalCommonService commonService,
-			PortalMapper mapper
+		UserAccountRepository userAccountRepository,
+		PatientRepository patientRepository,
+		ProfessionalRepository professionalRepository,
+		AppointmentRepository appointmentRepository,
+		MedicalReportRepository medicalReportRepository,
+		MedicalTestRepository medicalTestRepository,
+		MessageRepository messageRepository,
+		PrescriptionRepository prescriptionRepository,
+		VaccineRepository vaccineRepository,
+		PasswordEncoder passwordEncoder,
+		PortalCommonService commonService,
+		PortalMapper mapper
 	) {
 		this.userAccountRepository = userAccountRepository;
 		this.patientRepository = patientRepository;
@@ -113,7 +113,7 @@ public class AdminUserPortalService {
 		commonService.requireRole(admin, Role.ADMIN, "Solo un administrador puede gestionar usuarios");
 
 		UserAccount user = userAccountRepository.findById(userId)
-				.orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado: " + userId));
+	.orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado: " + userId));
 		if (admin.getId().equals(user.getId())) {
 			throw new ResponseStatusException(BAD_REQUEST, "No puedes eliminar tu propio usuario administrador");
 		}
@@ -131,7 +131,7 @@ public class AdminUserPortalService {
 		commonService.requireRole(admin, Role.ADMIN, "Solo un administrador puede gestionar usuarios");
 
 		UserAccount user = userAccountRepository.findById(userId)
-				.orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado: " + userId));
+		.orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado: " + userId));
 		String nextUsername = request.username().trim();
 		String nextEmail = request.email().trim();
 		String nextDocumentNumber = request.documentNumber().trim();
