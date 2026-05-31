@@ -22,7 +22,6 @@ import com.medical.medical_manager.dto.ProfessionalSummaryDto;
 import com.medical.medical_manager.dto.PrescriptionDto;
 import com.medical.medical_manager.dto.UpdateAdminUserRequest;
 import com.medical.medical_manager.dto.UpdatePasswordRequest;
-import com.medical.medical_manager.dto.UpdatePrescriptionStatusRequest;
 import com.medical.medical_manager.dto.UpdateProfileRequest;
 import com.medical.medical_manager.dto.UserProfileDto;
 import com.medical.medical_manager.dto.VaccineDto;
@@ -70,8 +69,8 @@ public class PortalApiController {
 	public ResponseEntity<byte[]> myClinicalPdf(Authentication authentication) {
 		String username = username(authentication);
 		return pdfResponse(
-				portalService.getMyPatientPdf(username),
-				portalService.getMyPatientPdfFilename(username)
+			portalService.getMyPatientPdf(username),
+			portalService.getMyPatientPdfFilename(username)
 		);
 	}
 
@@ -82,241 +81,241 @@ public class PortalApiController {
 
 	@GetMapping("/alerts")
 	public PageResponse<PatientAlertDto> alerts(
-			Authentication authentication,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
+		Authentication authentication,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
 	) {
 		return pageResponse(portalService.getPatientAlerts(username(authentication)), page, size);
 	}
 
 	@PutMapping("/profiles/me")
 	public UserProfileDto updateProfile(
-			Authentication authentication,
-			@Valid @RequestBody UpdateProfileRequest request
+		Authentication authentication,
+		@Valid @RequestBody UpdateProfileRequest request
 	) {
 		return portalService.updateProfile(username(authentication), request);
 	}
 
 	@PutMapping("/profiles/me/passwords")
 	public void updatePassword(
-			Authentication authentication,
-			@Valid @RequestBody UpdatePasswordRequest request
+		Authentication authentication,
+		@Valid @RequestBody UpdatePasswordRequest request
 	) {
 		portalService.updatePassword(username(authentication), request);
 	}
 
 	@GetMapping("/appointments")
 	public PageResponse<AppointmentDto> appointments(
-			Authentication authentication,
-			@RequestParam(required = false) Long patientId,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
+		Authentication authentication,
+		@RequestParam(required = false) Long patientId,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
 	) {
 		return pageResponse(portalService.getAppointments(username(authentication), patientId), page, size);
 	}
 
 	@GetMapping("/appointments/{appointmentId}")
 	public AppointmentDto appointment(
-			Authentication authentication,
-			@PathVariable Long appointmentId
+		Authentication authentication,
+		@PathVariable Long appointmentId
 	) {
 		return portalService.getAppointment(username(authentication), appointmentId);
 	}
 
 	@GetMapping("/appointment-slots")
 	public PageResponse<String> availableAppointmentSlots(
-			Authentication authentication,
-			@RequestParam Long professionalId,
-			@RequestParam LocalDate date,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
+		Authentication authentication,
+		@RequestParam Long professionalId,
+		@RequestParam LocalDate date,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
 	) {
 		return pageResponse(portalService.getAvailableAppointmentSlots(username(authentication), professionalId, date), page, size);
 	}
 
 	@GetMapping("/prescriptions")
 	public PageResponse<PrescriptionDto> prescriptions(
-			Authentication authentication,
-			@RequestParam(required = false) Long patientId,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
+		Authentication authentication,
+		@RequestParam(required = false) Long patientId,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
 	) {
 		return pageResponse(portalService.getPrescriptions(username(authentication), patientId), page, size);
 	}
 
 	@GetMapping("/prescriptions/{prescriptionId}")
 	public PrescriptionDto prescription(
-			Authentication authentication,
-			@PathVariable Long prescriptionId
+		Authentication authentication,
+		@PathVariable Long prescriptionId
 	) {
 		return portalService.getPrescription(username(authentication), prescriptionId);
 	}
 
 	@GetMapping("/medical-reports")
 	public PageResponse<MedicalReportDto> reports(
-			Authentication authentication,
-			@RequestParam(required = false) Long patientId,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
+		Authentication authentication,
+		@RequestParam(required = false) Long patientId,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
 	) {
 		return pageResponse(portalService.getReports(username(authentication), patientId), page, size);
 	}
 
 	@GetMapping("/medical-reports/{medicalReportId}")
 	public MedicalReportDto medicalReport(
-			Authentication authentication,
-			@PathVariable Long medicalReportId
+		Authentication authentication,
+		@PathVariable Long medicalReportId
 	) {
 		return portalService.getMedicalReport(username(authentication), medicalReportId);
 	}
 
 	@GetMapping("/medical-tests")
 	public PageResponse<MedicalTestDto> medicalTests(
-			Authentication authentication,
-			@RequestParam(required = false) Long patientId,
-			@RequestParam(required = false) Long professionalId,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
+		Authentication authentication,
+		@RequestParam(required = false) Long patientId,
+		@RequestParam(required = false) Long professionalId,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
 	) {
 		return pageResponse(portalService.getMedicalTests(username(authentication), patientId, professionalId), page, size);
 	}
 
 	@GetMapping("/medical-tests/{medicalTestId}")
 	public MedicalTestDto medicalTest(
-			Authentication authentication,
-			@PathVariable Long medicalTestId
+		Authentication authentication,
+		@PathVariable Long medicalTestId
 	) {
 		return portalService.getMedicalTest(username(authentication), medicalTestId);
 	}
 
 	@GetMapping("/vaccines")
 	public PageResponse<VaccineDto> vaccines(
-			Authentication authentication,
-			@RequestParam(required = false) Long patientId,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
+		Authentication authentication,
+		@RequestParam(required = false) Long patientId,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
 	) {
 		return pageResponse(portalService.getVaccines(username(authentication), patientId), page, size);
 	}
 
 	@GetMapping("/vaccines/{vaccineId}")
 	public VaccineDto vaccine(
-			Authentication authentication,
-			@PathVariable Long vaccineId
+		Authentication authentication,
+		@PathVariable Long vaccineId
 	) {
 		return portalService.getVaccine(username(authentication), vaccineId);
 	}
 
 	@GetMapping("/message-threads")
 	public PageResponse<MessageThreadDto> messageThreads(
-			Authentication authentication,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
+		Authentication authentication,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
 	) {
 		return pageResponse(portalService.getMessageThreads(username(authentication)), page, size);
 	}
 
 	@GetMapping("/messages")
 	public PageResponse<MessageDto> messages(
-			Authentication authentication,
-			@RequestParam(required = false) Long patientId,
-			@RequestParam(required = false) Long professionalId,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
+		Authentication authentication,
+		@RequestParam(required = false) Long patientId,
+		@RequestParam(required = false) Long professionalId,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
 	) {
 		return pageResponse(portalService.getMessages(username(authentication), patientId, professionalId), page, size);
 	}
 
 	@GetMapping("/messages/{messageId}")
 	public MessageDto message(
-			Authentication authentication,
-			@PathVariable Long messageId
+		Authentication authentication,
+		@PathVariable Long messageId
 	) {
 		return portalService.getMessage(username(authentication), messageId);
 	}
 
 	@GetMapping("/professionals")
 	public PageResponse<ProfessionalSummaryDto> professionals(
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
 	) {
 		return pageResponse(portalService.getProfessionals(), page, size);
 	}
 
 	@GetMapping("/patients")
 	public PageResponse<PatientSummaryDto> patients(
-			Authentication authentication,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
+		Authentication authentication,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
 	) {
 		return pageResponse(portalService.getPatients(username(authentication)), page, size);
 	}
 
 	@GetMapping("/patients/{patientId}")
 	public PatientDetailsDto patientDetails(
-			Authentication authentication,
-			@PathVariable Long patientId
+		Authentication authentication,
+		@PathVariable Long patientId
 	) {
 		return portalService.getPatientDetails(username(authentication), patientId);
 	}
 
 	@GetMapping("/patients/{patientId}/pdfs")
 	public ResponseEntity<byte[]> patientPdf(
-			Authentication authentication,
-			@PathVariable Long patientId
+		Authentication authentication,
+		@PathVariable Long patientId
 	) {
 		String username = username(authentication);
 		return pdfResponse(
-				portalService.getPatientPdf(username, patientId),
-				portalService.getPatientPdfFilename(username, patientId)
+			portalService.getPatientPdf(username, patientId),
+			portalService.getPatientPdfFilename(username, patientId)
 		);
 	}
 
 	private ResponseEntity<byte[]> pdfResponse(byte[] pdf, String filename) {
 		return ResponseEntity.ok()
-				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
-				.contentType(MediaType.APPLICATION_PDF)
-				.body(pdf);
+			.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+			.contentType(MediaType.APPLICATION_PDF)
+			.body(pdf);
 	}
 
 	@GetMapping("/users")
 	public PageResponse<AdminUserDto> adminUsers(
-			Authentication authentication,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
-			@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
+		Authentication authentication,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
 	) {
 		return pageResponse(portalService.getAdminUsers(username(authentication)), page, size);
 	}
 
 	@PostMapping("/users")
 	public AdminUserDto createAdminUser(
-			Authentication authentication,
-			@Valid @RequestBody CreateAdminUserRequest request
+		Authentication authentication,
+		@Valid @RequestBody CreateAdminUserRequest request
 	) {
 		return portalService.createAdminUser(username(authentication), request);
 	}
-  
+
 	@PutMapping("/users/{userId}")
 	public AdminUserDto updateAdminUser(
-			Authentication authentication,
-			@PathVariable Long userId,
-			@Valid @RequestBody UpdateAdminUserRequest request
+		Authentication authentication,
+		@PathVariable Long userId,
+		@Valid @RequestBody UpdateAdminUserRequest request
 	) {
 		return portalService.updateAdminUser(username(authentication), userId, request);
 	}
 
 	@DeleteMapping("/users/{userId}")
 	public void deleteAdminUser(
-			Authentication authentication,
-			@PathVariable Long userId
+		Authentication authentication,
+		@PathVariable Long userId
 	) {
 		portalService.deleteAdminUser(username(authentication), userId);
 	}
 
 	@PostMapping("/appointments")
 	public ResponseEntity<AppointmentDto> requestAppointment(
-			Authentication authentication,
-			@Valid @RequestBody CreateAppointmentRequest request
+		Authentication authentication,
+		@Valid @RequestBody CreateAppointmentRequest request
 	) {
 		AppointmentDto appointment = portalService.requestAppointment(username(authentication), request);
 		return createdResponse("/appointments/{id}", appointment.id(), appointment);
@@ -324,34 +323,25 @@ public class PortalApiController {
 
 	@DeleteMapping("/appointments/{appointmentId}")
 	public AppointmentDto cancelAppointment(
-			Authentication authentication,
-			@PathVariable Long appointmentId
+		Authentication authentication,
+		@PathVariable Long appointmentId
 	) {
 		return portalService.cancelAppointment(username(authentication), appointmentId);
 	}
 
 	@PostMapping("/prescriptions")
 	public ResponseEntity<PrescriptionDto> createPrescription(
-			Authentication authentication,
-			@Valid @RequestBody CreatePrescriptionRequest request
+		Authentication authentication,
+		@Valid @RequestBody CreatePrescriptionRequest request
 	) {
 		PrescriptionDto prescription = portalService.createPrescription(username(authentication), request);
 		return createdResponse("/prescriptions/{id}", prescription.id(), prescription);
 	}
 
-	@PutMapping("/prescriptions/{prescriptionId}/states")
-	public PrescriptionDto updatePrescriptionStatus(
-			Authentication authentication,
-			@PathVariable Long prescriptionId,
-			@Valid @RequestBody UpdatePrescriptionStatusRequest request
-	) {
-		return portalService.updatePrescriptionActive(username(authentication), prescriptionId, request);
-	}
-
 	@PostMapping("/medical-reports")
 	public ResponseEntity<MedicalReportDto> createMedicalReport(
-			Authentication authentication,
-			@Valid @RequestBody CreateMedicalReportRequest request
+		Authentication authentication,
+		@Valid @RequestBody CreateMedicalReportRequest request
 	) {
 		MedicalReportDto medicalReport = portalService.createMedicalReport(username(authentication), request);
 		return createdResponse("/medical-reports/{id}", medicalReport.id(), medicalReport);
@@ -359,8 +349,8 @@ public class PortalApiController {
 
 	@PostMapping("/medical-tests")
 	public ResponseEntity<MedicalTestDto> createMedicalTest(
-			Authentication authentication,
-			@Valid @RequestBody CreateMedicalTestRequest request
+		Authentication authentication,
+		@Valid @RequestBody CreateMedicalTestRequest request
 	) {
 		MedicalTestDto medicalTest = portalService.createMedicalTest(username(authentication), request);
 		return createdResponse("/medical-tests/{id}", medicalTest.id(), medicalTest);
@@ -368,8 +358,8 @@ public class PortalApiController {
 
 	@PostMapping("/vaccines")
 	public ResponseEntity<VaccineDto> createVaccine(
-			Authentication authentication,
-			@Valid @RequestBody CreateVaccineRequest request
+		Authentication authentication,
+		@Valid @RequestBody CreateVaccineRequest request
 	) {
 		VaccineDto vaccine = portalService.createVaccine(username(authentication), request);
 		return createdResponse("/vaccines/{id}", vaccine.id(), vaccine);
@@ -377,8 +367,8 @@ public class PortalApiController {
 
 	@PostMapping("/messages")
 	public ResponseEntity<MessageDto> createMessage(
-			Authentication authentication,
-			@Valid @RequestBody CreateMessageRequest request
+		Authentication authentication,
+		@Valid @RequestBody CreateMessageRequest request
 	) {
 		MessageDto message = portalService.createMessage(username(authentication), request);
 		return createdResponse("/messages/{id}", message.id(), message);
@@ -386,9 +376,9 @@ public class PortalApiController {
 
 	@PutMapping("/message-read-checks")
 	public List<MessageDto> markMessageThreadAsRead(
-			Authentication authentication,
-			@RequestParam(required = false) Long patientId,
-			@RequestParam(required = false) Long professionalId
+		Authentication authentication,
+		@RequestParam(required = false) Long patientId,
+		@RequestParam(required = false) Long professionalId
 	) {
 		return portalService.markMessageThreadAsRead(username(authentication), patientId, professionalId);
 	}
@@ -399,10 +389,10 @@ public class PortalApiController {
 
 	private <T> ResponseEntity<T> createdResponse(String resourcePath, Long resourceId, T responseBody) {
 		URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
-				.path("/api/v1")
-				.path(resourcePath)
-				.buildAndExpand(resourceId)
-				.toUri();
+			.path("/api/v1")
+			.path(resourcePath)
+			.buildAndExpand(resourceId)
+			.toUri();
 		return ResponseEntity.created(location).body(responseBody);
 	}
 
@@ -413,13 +403,13 @@ public class PortalApiController {
 		int fromIndex = Math.min(page * size, totalElements);
 		int toIndex = Math.min(fromIndex + size, totalElements);
 		return new PageResponse<>(
-				allItems.subList(fromIndex, toIndex),
-				page,
-				size,
-				totalElements,
-				totalPages,
-				page == 0,
-				page >= totalPages - 1
+			allItems.subList(fromIndex, toIndex),
+			page,
+			size,
+			totalElements,
+			totalPages,
+			page == 0,
+			page >= totalPages - 1
 		);
 	}
 

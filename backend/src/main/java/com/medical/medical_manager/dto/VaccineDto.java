@@ -4,13 +4,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public record VaccineDto(
-		Long id,
-		String patientName,
-		String professionalName,
-		String name,
-		String dose,
-		LocalDate administeredAt,
-		String notes,
-		LocalDateTime createdAt
+	Long id,
+	String patientName,
+	String professionalName,
+	String name,
+	String dose,
+	LocalDate administeredAt,
+	String notes,
+	LocalDateTime createdAt
 ) {
 }

@@ -88,12 +88,12 @@ public class PdfTextDocument {
 				int contentObjectId = pageObjectId + 1;
 				String imageResource = logo == null ? "" : " /XObject << /Logo " + logoObjectId + " 0 R >>";
 				String pageObject = "<< /Type /Page /Parent " + pagesObjectId + " 0 R /MediaBox [0 0 " + PAGE_WIDTH + " " + PAGE_HEIGHT
-						+ "] /Resources << /Font << /F1 " + fontObjectId + " 0 R >>" + imageResource + " >> /Contents "
-						+ contentObjectId + " 0 R >>\n";
+					+ "] /Resources << /Font << /F1 " + fontObjectId + " 0 R >>" + imageResource + " >> /Contents "
+					+ contentObjectId + " 0 R >>\n";
 				byte[] content = pages.get(index).toString().getBytes(StandardCharsets.ISO_8859_1);
 				String contentObject = "<< /Length " + content.length + " >>\nstream\n"
-						+ pages.get(index)
-						+ "endstream\n";
+					+ pages.get(index)
+					+ "endstream\n";
 				objects.add(pageObject.getBytes(StandardCharsets.ISO_8859_1));
 				objects.add(contentObject.getBytes(StandardCharsets.ISO_8859_1));
 			}
@@ -117,7 +117,7 @@ public class PdfTextDocument {
 				output.write(String.format("%010d 00000 n \n", offset).getBytes(StandardCharsets.ISO_8859_1));
 			}
 			output.write(("trailer\n<< /Size " + (objects.size() + 1) + " /Root 1 0 R >>\nstartxref\n"
-					+ xrefOffset + "\n%%EOF\n").getBytes(StandardCharsets.ISO_8859_1));
+				+ xrefOffset + "\n%%EOF\n").getBytes(StandardCharsets.ISO_8859_1));
 			return output.toByteArray();
 		} catch (Exception exception) {
 			throw new IllegalStateException("Could not generate the PDF", exception);
@@ -127,14 +127,14 @@ public class PdfTextDocument {
 	private void addLine(String text, int fontSize) {
 		ensureSpace();
 		currentPage().append("BT /F1 ")
-				.append(fontSize)
-				.append(" Tf ")
-				.append(MARGIN)
-				.append(" ")
-				.append(currentY)
-				.append(" Td (")
-				.append(escape(text))
-				.append(") Tj ET\n");
+			.append(fontSize)
+			.append(" Tf ")
+			.append(MARGIN)
+			.append(" ")
+			.append(currentY)
+			.append(" Td (")
+			.append(escape(text))
+			.append(") Tj ET\n");
 		currentY -= LINE_HEIGHT;
 	}
 
@@ -144,14 +144,14 @@ public class PdfTextDocument {
 		}
 		int logoY = PAGE_HEIGHT - MARGIN - LOGO_SIZE;
 		currentPage().append("q ")
-				.append(LOGO_SIZE)
-				.append(" 0 0 ")
-				.append(LOGO_SIZE)
-				.append(" ")
-				.append(MARGIN)
-				.append(" ")
-				.append(logoY)
-				.append(" cm /Logo Do Q\n");
+			.append(LOGO_SIZE)
+			.append(" 0 0 ")
+			.append(LOGO_SIZE)
+			.append(" ")
+			.append(MARGIN)
+			.append(" ")
+			.append(logoY)
+			.append(" cm /Logo Do Q\n");
 		currentY = logoY - 18;
 	}
 
@@ -172,9 +172,9 @@ public class PdfTextDocument {
 
 	private String escape(String text) {
 		return (text == null ? "" : text)
-				.replace("\\", "\\\\")
-				.replace("(", "\\(")
-				.replace(")", "\\)");
+	.replace("\\", "\\\\")
+	.replace("(", "\\(")
+	.replace(")", "\\)");
 	}
 
 	private PdfImage loadLogo() {
@@ -237,9 +237,9 @@ public class PdfTextDocument {
 			try {
 				ByteArrayOutputStream output = new ByteArrayOutputStream();
 				output.write(("<< /Type /XObject /Subtype /Image /Width " + width
-						+ " /Height " + height
-						+ " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length "
-						+ data.length + " >>\nstream\n").getBytes(StandardCharsets.ISO_8859_1));
+					+ " /Height " + height
+					+ " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length "
+					+ data.length + " >>\nstream\n").getBytes(StandardCharsets.ISO_8859_1));
 				output.write(data);
 				output.write("\nendstream\n".getBytes(StandardCharsets.ISO_8859_1));
 				return output.toByteArray();

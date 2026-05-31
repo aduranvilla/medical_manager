@@ -30,7 +30,6 @@ vi.mock("../../static/js/app/services/portal-api-service.js", () => ({
 	getVaccinesPage: vi.fn(),
 	updateAdminUser: vi.fn(),
 	updatePassword: vi.fn(),
-	updatePrescriptionStatus: vi.fn(),
 	updateProfile: vi.fn()
 }));
 
@@ -90,7 +89,10 @@ function prescription(overrides = {}) {
 		dosage: "600 mg",
 		instructions: "Cada 8 horas",
 		issuedAt: "2026-05-20",
+		expiresAt: "2026-06-20",
 		active: true,
+		chronic: false,
+		status: "VIGENTE",
 		professionalName: "Doctora Ruiz",
 		...overrides
 	};

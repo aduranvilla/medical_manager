@@ -14,25 +14,25 @@ public interface PrescriptionRepository extends JpaRepository<Prescription, Long
 	List<Prescription> findByProfessionalIdAndPatientIdOrderByIssuedAtDesc(Long professionalId, Long patientId);
 	List<Prescription> findByActiveTrueAndExpiresAtOrderByIssuedAtAsc(LocalDate expiresAt);
 	List<Prescription> findByPatientIdAndActiveTrueAndExpiresAtBetweenOrderByIssuedAtAsc(
-			Long patientId,
-			LocalDate start,
-			LocalDate end
+		Long patientId,
+		LocalDate start,
+		LocalDate end
 	);
 	List<Prescription> findByProfessionalIdAndActiveTrueAndExpiresAtBetweenOrderByIssuedAtAsc(
-			Long professionalId,
-			LocalDate start,
-			LocalDate end
+		Long professionalId,
+		LocalDate start,
+		LocalDate end
 	);
 	void deleteByPatientId(Long patientId);
 	void deleteByProfessionalId(Long professionalId);
 
 	@Modifying
 	@Query("""
-			update Prescription prescription
-			set prescription.active = false
-			where prescription.active = true
-			and prescription.expiresAt is not null
-			and prescription.expiresAt < :today
-			""")
+		update Prescription prescription
+		set prescription.active = false
+		where prescription.active = true
+		and prescription.expiresAt is not null
+		and prescription.expiresAt < :today
+		""")
 	int deactivateExpiredPrescriptions(@Param("today") LocalDate today);
 }

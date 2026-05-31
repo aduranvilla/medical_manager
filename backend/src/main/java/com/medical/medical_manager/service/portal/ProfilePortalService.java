@@ -24,9 +24,9 @@ public class ProfilePortalService {
 	private final PortalCommonService commonService;
 
 	ProfilePortalService(
-			UserAccountRepository userAccountRepository,
-			PasswordEncoder passwordEncoder,
-			PortalCommonService commonService
+		UserAccountRepository userAccountRepository,
+		PasswordEncoder passwordEncoder,
+		PortalCommonService commonService
 	) {
 		this.userAccountRepository = userAccountRepository;
 		this.passwordEncoder = passwordEncoder;
@@ -99,61 +99,61 @@ public class ProfilePortalService {
 		if (user.getRole() == Role.PATIENT) {
 			Patient patient = commonService.findPatient(user.getUsername());
 			return userProfileDto(
-					user,
-					patient.getDateOfBirth(),
-					patient.getInsuranceNumber(),
-					patient.getBloodType(),
-					patient.getAllergies(),
-					null,
-					null
+				user,
+				patient.getDateOfBirth(),
+				patient.getInsuranceNumber(),
+				patient.getBloodType(),
+				patient.getAllergies(),
+				null,
+				null
 			);
 		}
 
 		if (user.getRole() == Role.ADMIN) {
 			return userProfileDto(
-					user,
-					null,
-					null,
-					null,
-					null,
-					null,
-					null
-			);
-		}
-
-		Professional professional = commonService.findProfessional(user.getUsername());
-		return userProfileDto(
 				user,
 				null,
 				null,
 				null,
 				null,
-				professional.getSpecialty(),
-				professional.getLicenseNumber()
+				null,
+				null
+			);
+		}
+
+		Professional professional = commonService.findProfessional(user.getUsername());
+		return userProfileDto(
+			user,
+			null,
+			null,
+			null,
+			null,
+			professional.getSpecialty(),
+			professional.getLicenseNumber()
 		);
 	}
 
 	private UserProfileDto userProfileDto(
-			UserAccount user,
-			LocalDate dateOfBirth,
-			String insuranceNumber,
-			String bloodType,
-			String allergies,
-			String specialty,
-			String licenseNumber
+		UserAccount user,
+		LocalDate dateOfBirth,
+		String insuranceNumber,
+		String bloodType,
+		String allergies,
+		String specialty,
+		String licenseNumber
 	) {
 		return new UserProfileDto(
-				user.getUsername(),
-				user.getFullName(),
-				user.getEmail(),
-				user.getDocumentNumber(),
-				user.getRole().name(),
-				dateOfBirth,
-				insuranceNumber,
-				bloodType,
-				allergies,
-				specialty,
-				licenseNumber
+			user.getUsername(),
+			user.getFullName(),
+			user.getEmail(),
+			user.getDocumentNumber(),
+			user.getRole().name(),
+			dateOfBirth,
+			insuranceNumber,
+			bloodType,
+			allergies,
+			specialty,
+			licenseNumber
 		);
 	}
 }

@@ -66,11 +66,11 @@ export default {
 						<li v-for="item in visibleItems('patientStatusPrescriptions', orderedPrescriptions())" :key="item.id">
 							<div class="line">
 								<strong>{{ item.medication }}</strong>
-								<span class="status">{{ item.active ? 'ACTIVA' : 'INACTIVA' }}</span>
+								<span class="status" :class="prescriptionStatusClass(item)">{{ prescriptionStatusLabel(item) }}</span>
 							</div>
 							<div class="meta">{{ item.dosage }} | Emisión: {{ formatDate(item.issuedAt) }}</div>
 							<div class="meta">Profesional: {{ item.professionalName }}</div>
-							<div class="meta" v-if="item.expiresAt">Caduca: {{ formatDate(item.expiresAt) }}</div>
+							<div class="meta">Caducidad: {{ prescriptionExpirationLabel(item) }}</div>
 							<div class="meta">{{ item.instructions }}</div>
 						</li>
 					</ul>

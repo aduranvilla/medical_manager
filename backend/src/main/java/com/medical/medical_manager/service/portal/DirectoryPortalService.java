@@ -25,10 +25,10 @@ public class DirectoryPortalService {
 	private final PortalMapper mapper;
 
 	DirectoryPortalService(
-			PatientRepository patientRepository,
-			ProfessionalRepository professionalRepository,
-			PortalCommonService commonService,
-			PortalMapper mapper
+		PatientRepository patientRepository,
+		ProfessionalRepository professionalRepository,
+		PortalCommonService commonService,
+		PortalMapper mapper
 	) {
 		this.patientRepository = patientRepository;
 		this.professionalRepository = professionalRepository;
@@ -40,10 +40,10 @@ public class DirectoryPortalService {
 		List<ProfessionalSummaryDto> professionals = new ArrayList<>();
 		for (Professional professional : professionalRepository.findAllByOrderByUserAccountFullNameAsc()) {
 			professionals.add(new ProfessionalSummaryDto(
-					professional.getId(),
-					professional.getUserAccount().getFullName(),
-					professional.getUserAccount().getDocumentNumber(),
-					professional.getSpecialty()
+				professional.getId(),
+				professional.getUserAccount().getFullName(),
+				professional.getUserAccount().getDocumentNumber(),
+				professional.getSpecialty()
 			));
 		}
 		return professionals;
@@ -55,10 +55,10 @@ public class DirectoryPortalService {
 		List<PatientSummaryDto> patients = new ArrayList<>();
 		for (Patient patient : patientRepository.findAllByOrderByUserAccountFullNameAsc()) {
 			patients.add(new PatientSummaryDto(
-					patient.getId(),
-					patient.getUserAccount().getFullName(),
-					patient.getUserAccount().getDocumentNumber(),
-					patient.getInsuranceNumber()
+				patient.getId(),
+				patient.getUserAccount().getFullName(),
+				patient.getUserAccount().getDocumentNumber(),
+				patient.getInsuranceNumber()
 			));
 		}
 		return patients;

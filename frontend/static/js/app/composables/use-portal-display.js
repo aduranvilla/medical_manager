@@ -5,6 +5,7 @@ import {
 } from "../utils/calendar.js";
 import {
 	dateKey,
+	formatDate,
 	formatPatientSummary,
 	formatProfessionalSummary,
 	sortByDateDesc
@@ -14,6 +15,27 @@ export function usePortalDisplay(state, { isPatient }) {
 	const orderedAdminUsers = () => [...state.adminUsers].sort((left, right) => left.fullName.localeCompare(right.fullName));
 	const orderedPrescriptions = () => sortByDateDesc(state.prescriptions, "issuedAt");
 	const orderedPrescriptionResults = () => sortByDateDesc(state.prescriptionResults, "issuedAt");
+	const prescriptionStatusLabel = (prescription) => {
+		if (prescription.status === "CRONICA" || prescription.chronic) {
+			return "CRÓNICA";
+		}
+		if (prescription.status === "CADUCADA" || !prescription.active) {
+			return "CADUCADA";
+		}
+		return "VIGENTE";
+	};
+	const prescriptionStatusClass = (prescription) => {
+		if (prescription.status === "CRONICA" || prescription.chronic) {
+			return "prescription-chronic";
+		}
+		if (prescription.status === "CADUCADA" || !prescription.active) {
+			return "prescription-expired";
+		}
+		return "prescription-current";
+	};
+	const prescriptionExpirationLabel = (prescription) => prescription.chronic || !prescription.expiresAt
+		? "No caduca"
+		: formatDate(prescription.expiresAt);
 	const orderedReports = () => sortByDateDesc(state.reports, "createdAt");
 	const orderedMedicalReportResults = () => sortByDateDesc(state.medicalReportResults, "createdAt");
 	const orderedMedicalTests = () => sortByDateDesc(state.medicalTests, "performedAt");
@@ -139,6 +161,9 @@ export function usePortalDisplay(state, { isPatient }) {
 		orderedAdminUsers,
 		orderedPrescriptions,
 		orderedPrescriptionResults,
+		prescriptionStatusLabel,
+		prescriptionStatusClass,
+		prescriptionExpirationLabel,
 		orderedReports,
 		orderedMedicalReportResults,
 		orderedMedicalTests,

@@ -1,6 +1,6 @@
 export const resetFields = (form, fields) => {
 	fields.forEach((field) => {
-		form[field] = "";
+		form[field] = typeof form[field] === "boolean" ? false : "";
 	});
 };
 

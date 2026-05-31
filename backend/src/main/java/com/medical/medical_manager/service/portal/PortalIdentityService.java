@@ -12,8 +12,8 @@ public class PortalIdentityService {
 	private final PortalMaintenanceService maintenanceService;
 
 	PortalIdentityService(
-			PortalCommonService commonService,
-			PortalMaintenanceService maintenanceService
+		PortalCommonService commonService,
+		PortalMaintenanceService maintenanceService
 	) {
 		this.commonService = commonService;
 		this.maintenanceService = maintenanceService;
@@ -24,9 +24,9 @@ public class PortalIdentityService {
 		maintenanceService.refreshPortalState();
 		UserAccount user = commonService.findUser(username);
 		return new AuthenticatedUserDto(
-				user.getUsername(),
-				user.getFullName(),
-				user.getRole().name()
+			user.getUsername(),
+			user.getFullName(),
+			user.getRole().name()
 		);
 	}
 }

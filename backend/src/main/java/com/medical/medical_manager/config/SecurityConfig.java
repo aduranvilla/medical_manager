@@ -12,54 +12,54 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfig {
 	private static final String[] PUBLIC_ROUTES = {
-			"/css/**",
-			"/js/**",
-			"/img/**",
-			"/h2-console/**",
-			"/error"
+		"/css/**",
+		"/js/**",
+		"/img/**",
+		"/h2-console/**",
+		"/error"
 	};
 
 	private static final String[] PRIVATE_ROUTES = {
-			"/",
-			"/portal",
-			"/administracion-usuarios",
-			"/pruebas-medicas",
-			"/citas",
-			"/recetas",
-			"/informes-medicos",
-			"/vacunas",
-			"/mensajeria",
-			"/pacientes",
-			"/perfil",
-			"/api/**"
+		"/",
+		"/portal",
+		"/administracion-usuarios",
+		"/pruebas-medicas",
+		"/citas",
+		"/recetas",
+		"/informes-medicos",
+		"/vacunas",
+		"/mensajeria",
+		"/pacientes",
+		"/perfil",
+		"/api/**"
 	};
 
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http
-				.authorizeHttpRequests(auth -> auth
-						.requestMatchers(PUBLIC_ROUTES).permitAll()
-						.requestMatchers(PRIVATE_ROUTES).authenticated()
-						.anyRequest().authenticated()
-				)
-				.formLogin(login -> login
-						.loginPage("/login")
-						.successHandler((request, response, authentication) -> {
-							if (isAdmin(authentication)) {
-								response.sendRedirect("/administracion-usuarios");
-							} else {
-								response.sendRedirect("/portal");
-							}
-						})
-						.permitAll()
-				)
-				.logout(logout -> logout
-						.logoutUrl("/logout")
-						.logoutSuccessUrl("/login?logout")
-						.permitAll()
-				)
-				.csrf(csrf -> csrf.disable())
-				.headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
+			.authorizeHttpRequests(auth -> auth
+					.requestMatchers(PUBLIC_ROUTES).permitAll()
+					.requestMatchers(PRIVATE_ROUTES).authenticated()
+					.anyRequest().authenticated()
+			)
+			.formLogin(login -> login
+					.loginPage("/login")
+					.successHandler((request, response, authentication) -> {
+						if (isAdmin(authentication)) {
+							response.sendRedirect("/administracion-usuarios");
+						} else {
+							response.sendRedirect("/portal");
+						}
+					})
+					.permitAll()
+			)
+			.logout(logout -> logout
+					.logoutUrl("/logout")
+					.logoutSuccessUrl("/login?logout")
+					.permitAll()
+			)
+			.csrf(csrf -> csrf.disable())
+			.headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
 
 		return http.build();
 	}

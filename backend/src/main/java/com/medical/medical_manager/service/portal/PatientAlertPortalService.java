@@ -39,12 +39,12 @@ public class PatientAlertPortalService {
 	private final PortalCommonService commonService;
 
 	PatientAlertPortalService(
-			AppointmentRepository appointmentRepository,
-			PrescriptionRepository prescriptionRepository,
-			MedicalReportRepository medicalReportRepository,
-			MedicalTestRepository medicalTestRepository,
-			VaccineRepository vaccineRepository,
-			PortalCommonService commonService
+		AppointmentRepository appointmentRepository,
+		PrescriptionRepository prescriptionRepository,
+		MedicalReportRepository medicalReportRepository,
+		MedicalTestRepository medicalTestRepository,
+		VaccineRepository vaccineRepository,
+		PortalCommonService commonService
 	) {
 		this.appointmentRepository = appointmentRepository;
 		this.prescriptionRepository = prescriptionRepository;
@@ -95,48 +95,48 @@ public class PatientAlertPortalService {
 
 	private void addPatientPrescriptionAlerts(List<PatientAlertDto> alerts, Long patientId, LocalDate today) {
 		List<Prescription> prescriptions = prescriptionRepository.findByPatientIdAndActiveTrueAndExpiresAtBetweenOrderByIssuedAtAsc(
-				patientId,
-				today,
-				today.plusDays(PRESCRIPTION_EXPIRING_DAYS)
+			patientId,
+			today,
+			today.plusDays(PRESCRIPTION_EXPIRING_DAYS)
 		);
 		for (Prescription prescription : prescriptions) {
 			alerts.add(new PatientAlertDto(
-					"RECETA",
-					"Receta proxima a caducar",
-					prescription.getMedication(),
-					prescription.getProfessional().getUserAccount().getFullName(),
-					null,
-					prescription.getExpiresAt().atStartOfDay(),
-					"WARNING"
+				"RECETA",
+				"Receta próxima a caducar",
+				prescription.getMedication(),
+				prescription.getProfessional().getUserAccount().getFullName(),
+				null,
+				prescription.getExpiresAt().atStartOfDay(),
+				"WARNING"
 			));
 		}
 	}
 
 	private void addPatientAppointmentAlerts(List<PatientAlertDto> alerts, Long patientId, LocalDate today, LocalDateTime now) {
 		List<Appointment> scheduledAppointments =
-				appointmentRepository.findByPatientIdAndStatusAndScheduledAtGreaterThanEqualOrderByScheduledAtAsc(
-						patientId,
-						AppointmentStatus.SCHEDULED,
-						now
-				);
+			appointmentRepository.findByPatientIdAndStatusAndScheduledAtGreaterThanEqualOrderByScheduledAtAsc(
+				patientId,
+				AppointmentStatus.SCHEDULED,
+				now
+			);
 		for (Appointment appointment : scheduledAppointments) {
 			alerts.add(new PatientAlertDto(
-					"CITA",
-					"Cita programada",
-					appointment.getReason(),
-					appointment.getProfessional().getUserAccount().getFullName(),
-					null,
-					appointment.getScheduledAt(),
-					"INFO"
+				"CITA",
+				"Cita programada",
+				appointment.getReason(),
+				appointment.getProfessional().getUserAccount().getFullName(),
+				null,
+				appointment.getScheduledAt(),
+				"INFO"
 			));
 		}
 
 		List<Appointment> canceledAppointments =
-				appointmentRepository.findByPatientIdAndStatusAndScheduledAtGreaterThanEqualOrderByScheduledAtAsc(
-						patientId,
-						AppointmentStatus.CANCELED,
-						today.atStartOfDay()
-				);
+			appointmentRepository.findByPatientIdAndStatusAndScheduledAtGreaterThanEqualOrderByScheduledAtAsc(
+				patientId,
+				AppointmentStatus.CANCELED,
+				today.atStartOfDay()
+			);
 		for (Appointment appointment : canceledAppointments) {
 			alerts.add(new PatientAlertDto(
 					"CANCELADA",
@@ -261,7 +261,7 @@ public class PatientAlertPortalService {
 		for (Prescription prescription : prescriptions) {
 			alerts.add(new PatientAlertDto(
 					"RECETA",
-					"Receta proxima a caducar",
+					"Receta próxima a caducar",
 					prescription.getMedication(),
 					null,
 					prescription.getPatient().getUserAccount().getFullName(),

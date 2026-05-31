@@ -160,10 +160,6 @@ export function createPrescription(payload) {
 	return post(apiPath("/prescriptions"), payload);
 }
 
-export function updatePrescriptionStatus(prescriptionId, active) {
-	return put(apiPath(`/prescriptions/${prescriptionId}/states`), { active });
-}
-
 export function createMedicalReport(payload) {
 	return post(apiPath("/medical-reports"), payload);
 }

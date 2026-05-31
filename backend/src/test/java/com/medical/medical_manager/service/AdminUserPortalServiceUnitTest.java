@@ -86,17 +86,17 @@ class AdminUserPortalServiceUnitTest {
 		when(mapper.toAdminUserDto(any(UserAccount.class))).thenReturn(expectedDto);
 
 		AdminUserDto result = adminUserPortalService.createAdminUser(
-				"admin",
-				new CreateAdminUserRequest(
-						" doctor.new ",
-						"secret123",
-						" Doctora Nueva ",
-						" doctor.new@medical.local ",
-						" DOC-NEW ",
-						Role.PROFESSIONAL,
-						" Cardiologia ",
-						" COL-123 ",
-						true
+			"admin",
+			new CreateAdminUserRequest(
+					" doctor.new ",
+					"secret123",
+					" Doctora Nueva ",
+					" doctor.new@medical.local ",
+					" DOC-NEW ",
+					Role.PROFESSIONAL,
+					" Cardiologia ",
+					" COL-123 ",
+					true
 				)
 		);
 

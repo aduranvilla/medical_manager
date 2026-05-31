@@ -12,7 +12,6 @@ import com.medical.medical_manager.dto.CreateVaccineRequest;
 import com.medical.medical_manager.dto.MedicalReportDto;
 import com.medical.medical_manager.dto.MedicalTestDto;
 import com.medical.medical_manager.dto.PrescriptionDto;
-import com.medical.medical_manager.dto.UpdatePrescriptionStatusRequest;
 import com.medical.medical_manager.dto.VaccineDto;
 import com.medical.medical_manager.exception.ResourceNotFoundException;
 import com.medical.medical_manager.model.MedicalReport;
@@ -46,13 +45,13 @@ public class ClinicalRecordPortalService {
 	private final PortalMapper mapper;
 
 	ClinicalRecordPortalService(
-			PrescriptionRepository prescriptionRepository,
-			MedicalReportRepository medicalReportRepository,
-			MedicalTestRepository medicalTestRepository,
-			VaccineRepository vaccineRepository,
-			ClinicalRecordAccessPolicy accessPolicy,
-			PortalCommonService commonService,
-			PortalMapper mapper
+		PrescriptionRepository prescriptionRepository,
+		MedicalReportRepository medicalReportRepository,
+		MedicalTestRepository medicalTestRepository,
+		VaccineRepository vaccineRepository,
+		ClinicalRecordAccessPolicy accessPolicy,
+		PortalCommonService commonService,
+		PortalMapper mapper
 	) {
 		this.prescriptionRepository = prescriptionRepository;
 		this.medicalReportRepository = medicalReportRepository;
@@ -68,8 +67,7 @@ public class ClinicalRecordPortalService {
 	}
 
 	public PrescriptionDto getPrescription(String username, Long prescriptionId) {
-		Prescription prescription = prescriptionRepository.findById(prescriptionId)
-				.orElseThrow(() -> new ResourceNotFoundException("Receta no encontrada: " + prescriptionId));
+		Prescription prescription = prescriptionRepository.findById(prescriptionId).orElseThrow(() -> new ResourceNotFoundException("Receta no encontrada: " + prescriptionId));
 		accessPolicy.requireCanReadRecord(accessPolicy.currentUser(username), prescription.getPatient().getId(), prescription.getProfessional().getId(), "consultar una receta");
 		return mapper.toPrescriptionDto(prescription);
 	}
@@ -79,8 +77,7 @@ public class ClinicalRecordPortalService {
 	}
 
 	public MedicalReportDto getMedicalReport(String username, Long medicalReportId) {
-		MedicalReport report = medicalReportRepository.findById(medicalReportId)
-				.orElseThrow(() -> new ResourceNotFoundException("Informe médico no encontrado: " + medicalReportId));
+		MedicalReport report = medicalReportRepository.findById(medicalReportId).orElseThrow(() -> new ResourceNotFoundException("Informe médico no encontrado: " + medicalReportId));
 		accessPolicy.requireCanReadRecord(accessPolicy.currentUser(username), report.getPatient().getId(), report.getProfessional().getId(), "consultar un informe médico");
 		return mapper.toMedicalReportDto(report);
 	}
@@ -90,8 +87,7 @@ public class ClinicalRecordPortalService {
 	}
 
 	public MedicalTestDto getMedicalTest(String username, Long medicalTestId) {
-		MedicalTest medicalTest = medicalTestRepository.findById(medicalTestId)
-				.orElseThrow(() -> new ResourceNotFoundException("Prueba médica no encontrada: " + medicalTestId));
+		MedicalTest medicalTest = medicalTestRepository.findById(medicalTestId).orElseThrow(() -> new ResourceNotFoundException("Prueba médica no encontrada: " + medicalTestId));
 		accessPolicy.requireCanReadRecord(accessPolicy.currentUser(username), medicalTest.getPatient().getId(), medicalTest.getProfessional().getId(), "consultar una prueba médica");
 		return mapper.toMedicalTestDto(medicalTest);
 	}
@@ -101,8 +97,7 @@ public class ClinicalRecordPortalService {
 	}
 
 	public VaccineDto getVaccine(String username, Long vaccineId) {
-		Vaccine vaccine = vaccineRepository.findById(vaccineId)
-				.orElseThrow(() -> new ResourceNotFoundException("Vacuna no encontrada: " + vaccineId));
+		Vaccine vaccine = vaccineRepository.findById(vaccineId).orElseThrow(() -> new ResourceNotFoundException("Vacuna no encontrada: " + vaccineId));
 		accessPolicy.requireCanReadRecord(accessPolicy.currentUser(username), vaccine.getPatient().getId(), vaccine.getProfessional().getId(), "consultar una vacuna");
 		return mapper.toVaccineDto(vaccine);
 	}
@@ -113,8 +108,15 @@ public class ClinicalRecordPortalService {
 		Professional professional = accessPolicy.requireProfessional(currentUser, "Solo un profesional puede emitir recetas");
 		Patient patient = accessPolicy.findPatientById(request.patientId());
 		LocalDate issuedAt = LocalDate.now();
+		boolean chronic = Boolean.TRUE.equals(request.chronic());
 
-		if (request.expiresAt() != null && request.expiresAt().isBefore(issuedAt)) {
+		if (chronic && request.expiresAt() != null) {
+			throw new ResponseStatusException(BAD_REQUEST, "Una receta crónica no puede tener fecha de caducidad");
+		}
+		if (!chronic && request.expiresAt() == null) {
+			throw new ResponseStatusException(BAD_REQUEST, "Debes indicar una fecha de caducidad o marcar la receta como crónica");
+		}
+		if (!chronic && request.expiresAt().isBefore(issuedAt)) {
 			throw new ResponseStatusException(BAD_REQUEST, "La fecha de caducidad no puede ser anterior a hoy");
 		}
 
@@ -125,25 +127,10 @@ public class ClinicalRecordPortalService {
 		prescription.setDosage(request.dosage().trim());
 		prescription.setInstructions(request.instructions().trim());
 		prescription.setIssuedAt(issuedAt);
-		prescription.setExpiresAt(request.expiresAt());
-		prescription.setActive(request.expiresAt() == null || !request.expiresAt().isBefore(issuedAt));
+		prescription.setExpiresAt(chronic ? null : request.expiresAt());
+		prescription.setActive(true);
 
 		return mapper.toPrescriptionDto(prescriptionRepository.save(prescription));
-	}
-
-	@Transactional
-	public PrescriptionDto updatePrescriptionActive(String username, Long prescriptionId, UpdatePrescriptionStatusRequest request) {
-		CurrentUserContext currentUser = accessPolicy.currentUser(username);
-		Prescription prescription = prescriptionRepository.findById(prescriptionId)
-				.orElseThrow(() -> new ResourceNotFoundException("Receta no encontrada: " + prescriptionId));
-		accessPolicy.requireCanModifyProfessionalRecord(
-				currentUser,
-				prescription.getProfessional().getId(),
-				"Solo un profesional puede modificar recetas"
-		);
-
-		prescription.setActive(request.active());
-		return mapper.toPrescriptionDto(prescription);
 	}
 
 	@Transactional
@@ -257,8 +244,8 @@ public class ClinicalRecordPortalService {
 
 	private <E, D> List<D> mapRecords(List<E> records, Function<E, D> mapperFunction) {
 		return records.stream()
-				.map(mapperFunction)
-				.toList();
+	.map(mapperFunction)
+	.toList();
 	}
 
 }
