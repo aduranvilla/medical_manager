@@ -1,9 +1,7 @@
 package com.medical.medical_manager;
 
 import org.junit.jupiter.api.Test;
-
 import java.util.Map;
-
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
@@ -17,8 +15,8 @@ class MessagesApiE2ETest extends E2ETestSupport {
 
 		Integer messageId = authenticated(fixture.patientUser().getUsername())
 				.body(Map.of(
-						"professionalId", fixture.professional().getId(),
-						"content", patientMessage
+					"professionalId", fixture.professional().getId(),
+					"content", patientMessage
 				))
 		.when()
 				.post("/api/v1/messages")
@@ -50,8 +48,8 @@ class MessagesApiE2ETest extends E2ETestSupport {
 		String professionalMessage = "Respuesta profesional " + fixture.suffix();
 		authenticated(fixture.professionalUser().getUsername())
 				.body(Map.of(
-						"patientId", fixture.patient().getId(),
-						"content", professionalMessage
+					"patientId", fixture.patient().getId(),
+					"content", professionalMessage
 				))
 		.when()
 				.post("/api/v1/messages")
@@ -89,8 +87,8 @@ class MessagesApiE2ETest extends E2ETestSupport {
 
 		authenticated(fixture.adminUser().getUsername())
 				.body(Map.of(
-						"patientId", fixture.patient().getId(),
-						"content", "No permitido"
+					"patientId", fixture.patient().getId(),
+					"content", "No permitido"
 				))
 		.when()
 				.post("/api/v1/messages")

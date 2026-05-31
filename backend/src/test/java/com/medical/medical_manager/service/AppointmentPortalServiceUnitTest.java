@@ -1,5 +1,8 @@
 package com.medical.medical_manager.service;
 
+import com.medical.medical_manager.service.shared.PortalMapper;
+import com.medical.medical_manager.service.shared.PortalCommonService;
+import com.medical.medical_manager.service.portal.AppointmentPortalService;
 import com.medical.medical_manager.dto.AppointmentDto;
 import com.medical.medical_manager.dto.CreateAppointmentRequest;
 import com.medical.medical_manager.model.Appointment;
@@ -16,10 +19,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.time.LocalDateTime;
 import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -46,8 +47,8 @@ class AppointmentPortalServiceUnitTest {
 		UserAccount patientUser = ServiceTestFixtures.user(1L, "patient", "Paciente", Role.PATIENT);
 		Patient patient = ServiceTestFixtures.patient(10L, patientUser);
 		Professional professional = ServiceTestFixtures.professional(
-				20L,
-				ServiceTestFixtures.user(2L, "doctor", "Doctor", Role.PROFESSIONAL)
+			20L,
+			ServiceTestFixtures.user(2L, "doctor", "Doctor", Role.PROFESSIONAL)
 		);
 		LocalDateTime scheduledAt = LocalDateTime.now().plusDays(5).withHour(9).withMinute(0).withSecond(0).withNano(0);
 		AppointmentDto expectedDto = new AppointmentDto(99L, "Paciente", "Doctor", scheduledAt, "SCHEDULED", "Revision", null);
@@ -56,14 +57,14 @@ class AppointmentPortalServiceUnitTest {
 		when(commonService.findPatient("patient")).thenReturn(patient);
 		when(commonService.findProfessionalById(20L)).thenReturn(professional);
 		when(appointmentRepository.findByProfessionalIdAndStatusAndScheduledAtBetweenOrderByScheduledAtAsc(
-				any(), any(), any(), any()
+			any(), any(), any(), any()
 		)).thenReturn(List.of());
 		when(appointmentRepository.save(any(Appointment.class))).thenAnswer(invocation -> invocation.getArgument(0));
 		when(mapper.toAppointmentDto(any(Appointment.class))).thenReturn(expectedDto);
 
 		AppointmentDto result = appointmentPortalService.requestAppointment(
-				"patient",
-				new CreateAppointmentRequest(20L, scheduledAt, " Revision ", "   ")
+			"patient",
+			new CreateAppointmentRequest(20L, scheduledAt, " Revision ", "   ")
 		);
 
 		assertThat(result).isEqualTo(expectedDto);
@@ -82,8 +83,8 @@ class AppointmentPortalServiceUnitTest {
 		UserAccount patientUser = ServiceTestFixtures.user(1L, "patient", "Paciente", Role.PATIENT);
 		Patient patient = ServiceTestFixtures.patient(10L, patientUser);
 		Professional professional = ServiceTestFixtures.professional(
-				20L,
-				ServiceTestFixtures.user(2L, "doctor", "Doctor", Role.PROFESSIONAL)
+			20L,
+			ServiceTestFixtures.user(2L, "doctor", "Doctor", Role.PROFESSIONAL)
 		);
 		LocalDateTime scheduledAt = LocalDateTime.now().plusDays(5).withHour(9).withMinute(0).withSecond(0).withNano(0);
 		Appointment existing = new Appointment();
@@ -93,12 +94,12 @@ class AppointmentPortalServiceUnitTest {
 		when(commonService.findPatient("patient")).thenReturn(patient);
 		when(commonService.findProfessionalById(20L)).thenReturn(professional);
 		when(appointmentRepository.findByProfessionalIdAndStatusAndScheduledAtBetweenOrderByScheduledAtAsc(
-				any(), any(), any(), any()
+			any(), any(), any(), any()
 		)).thenReturn(List.of(existing));
 
 		assertThatThrownBy(() -> appointmentPortalService.requestAppointment(
-				"patient",
-				new CreateAppointmentRequest(20L, scheduledAt, "Revision", null)
+			"patient",
+			new CreateAppointmentRequest(20L, scheduledAt, "Revision", null)
 		))
 				.isInstanceOf(ResponseStatusException.class)
 				.hasMessageContaining("El profesional ya tiene una cita activa");

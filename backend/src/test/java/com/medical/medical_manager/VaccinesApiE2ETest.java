@@ -1,10 +1,8 @@
 package com.medical.medical_manager;
 
 import org.junit.jupiter.api.Test;
-
 import java.time.LocalDate;
 import java.util.Map;
-
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
@@ -18,11 +16,11 @@ class VaccinesApiE2ETest extends E2ETestSupport {
 
 		Integer vaccineId = authenticated(fixture.professionalUser().getUsername())
 				.body(Map.of(
-						"patientId", fixture.patient().getId(),
-						"name", vaccineName,
-						"dose", "Dosis unica",
-						"administeredAt", LocalDate.now().toString(),
-						"notes", "Administrada correctamente"
+					"patientId", fixture.patient().getId(),
+					"name", vaccineName,
+					"dose", "Dosis unica",
+					"administeredAt", LocalDate.now().toString(),
+					"notes", "Administrada correctamente"
 				))
 		.when()
 				.post("/api/v1/vaccines")

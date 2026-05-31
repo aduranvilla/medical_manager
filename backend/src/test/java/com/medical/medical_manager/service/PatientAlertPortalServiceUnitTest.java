@@ -1,5 +1,7 @@
 package com.medical.medical_manager.service;
 
+import com.medical.medical_manager.service.shared.PortalCommonService;
+import com.medical.medical_manager.service.portal.PatientAlertPortalService;
 import com.medical.medical_manager.dto.PatientAlertDto;
 import com.medical.medical_manager.model.Appointment;
 import com.medical.medical_manager.model.AppointmentStatus;
@@ -18,11 +20,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -57,8 +57,8 @@ class PatientAlertPortalServiceUnitTest {
 		UserAccount patientUser = ServiceTestFixtures.user(1L, "patient", "Paciente", Role.PATIENT);
 		Patient patient = ServiceTestFixtures.patient(10L, patientUser);
 		Professional professional = ServiceTestFixtures.professional(
-				20L,
-				ServiceTestFixtures.user(2L, "doctor", "Doctor", Role.PROFESSIONAL)
+			20L,
+			ServiceTestFixtures.user(2L, "doctor", "Doctor", Role.PROFESSIONAL)
 		);
 		Prescription prescription = new Prescription();
 		prescription.setPatient(patient);
@@ -75,22 +75,22 @@ class PatientAlertPortalServiceUnitTest {
 		when(commonService.findUser("patient")).thenReturn(patientUser);
 		when(commonService.findPatient("patient")).thenReturn(patient);
 		when(prescriptionRepository.findByPatientIdAndActiveTrueAndExpiresAtBetweenOrderByIssuedAtAsc(
-				eq(10L), any(LocalDate.class), any(LocalDate.class)
+			eq(10L), any(LocalDate.class), any(LocalDate.class)
 		)).thenReturn(List.of(prescription));
 		when(appointmentRepository.findByPatientIdAndStatusAndScheduledAtGreaterThanEqualOrderByScheduledAtAsc(
-				eq(10L), eq(AppointmentStatus.SCHEDULED), any(LocalDateTime.class)
+			eq(10L), eq(AppointmentStatus.SCHEDULED), any(LocalDateTime.class)
 		)).thenReturn(List.of(appointment));
 		when(appointmentRepository.findByPatientIdAndStatusAndScheduledAtGreaterThanEqualOrderByScheduledAtAsc(
-				eq(10L), eq(AppointmentStatus.CANCELED), any(LocalDateTime.class)
+			eq(10L), eq(AppointmentStatus.CANCELED), any(LocalDateTime.class)
 		)).thenReturn(List.of());
 		when(vaccineRepository.findByPatientIdAndAdministeredAtBetweenOrderByAdministeredAtDesc(
-				eq(10L), any(LocalDate.class), any(LocalDate.class)
+			eq(10L), any(LocalDate.class), any(LocalDate.class)
 		)).thenReturn(List.of());
 		when(medicalTestRepository.findByPatientIdAndPerformedAtBetweenOrderByPerformedAtDesc(
-				eq(10L), any(LocalDateTime.class), any(LocalDateTime.class)
+			eq(10L), any(LocalDateTime.class), any(LocalDateTime.class)
 		)).thenReturn(List.of());
 		when(medicalReportRepository.findByPatientIdAndCreatedAtBetweenOrderByCreatedAtDesc(
-				eq(10L), any(LocalDateTime.class), any(LocalDateTime.class)
+			eq(10L), any(LocalDateTime.class), any(LocalDateTime.class)
 		)).thenReturn(List.of());
 
 		List<PatientAlertDto> alerts = patientAlertPortalService.getPatientAlerts("patient");

@@ -2,10 +2,8 @@ package com.medical.medical_manager;
 
 import com.medical.medical_manager.model.Role;
 import org.junit.jupiter.api.Test;
-
 import java.time.LocalDate;
 import java.util.Map;
-
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
@@ -26,15 +24,15 @@ class IdentityAndAdminApiE2ETest extends E2ETestSupport {
 
 		authenticated(fixture.patientUser().getUsername())
 				.body(Map.of(
-						"fullName", "Paciente actualizado " + fixture.suffix(),
-						"email", "patient.updated." + fixture.suffix() + "@medical.local",
-						"documentNumber", "PAT-UP-" + fixture.suffix(),
-						"dateOfBirth", LocalDate.of(1992, 2, 20).toString(),
-						"insuranceNumber", "SEG-UP-" + fixture.suffix(),
-						"bloodType", "O+",
-						"allergies", "Penicilina",
-						"specialty", "",
-						"licenseNumber", ""
+					"fullName", "Paciente actualizado " + fixture.suffix(),
+					"email", "patient.updated." + fixture.suffix() + "@medical.local",
+					"documentNumber", "PAT-UP-" + fixture.suffix(),
+					"dateOfBirth", LocalDate.of(1992, 2, 20).toString(),
+					"insuranceNumber", "SEG-UP-" + fixture.suffix(),
+					"bloodType", "O+",
+					"allergies", "Penicilina",
+					"specialty", "",
+					"licenseNumber", ""
 				))
 		.when()
 				.put("/api/v1/profiles/me")
@@ -77,15 +75,15 @@ class IdentityAndAdminApiE2ETest extends E2ETestSupport {
 		Integer createdUserId = authenticated(fixture.adminUser().getUsername())
 				.cookie("JSESSIONID", adminSession)
 				.body(Map.of(
-						"username", createdUsername,
-						"password", DEFAULT_PASSWORD,
-						"fullName", "Paciente creado " + fixture.suffix(),
-						"email", "created.patient." + fixture.suffix() + "@medical.local",
-						"documentNumber", "CRT-PAT-" + fixture.suffix(),
-						"role", "PATIENT",
-						"specialty", "",
-						"licenseNumber", "",
-						"enabled", true
+					"username", createdUsername,
+					"password", DEFAULT_PASSWORD,
+					"fullName", "Paciente creado " + fixture.suffix(),
+					"email", "created.patient." + fixture.suffix() + "@medical.local",
+					"documentNumber", "CRT-PAT-" + fixture.suffix(),
+					"role", "PATIENT",
+					"specialty", "",
+					"licenseNumber", "",
+					"enabled", true
 				))
 		.when()
 				.post("/api/v1/users")
@@ -106,11 +104,11 @@ class IdentityAndAdminApiE2ETest extends E2ETestSupport {
 
 		authenticated(fixture.adminUser().getUsername())
 				.body(Map.of(
-						"username", createdUsername,
-						"fullName", "Paciente editado " + fixture.suffix(),
-						"email", "edited.patient." + fixture.suffix() + "@medical.local",
-						"documentNumber", "EDT-PAT-" + fixture.suffix(),
-						"enabled", false
+					"username", createdUsername,
+					"fullName", "Paciente editado " + fixture.suffix(),
+					"email", "edited.patient." + fixture.suffix() + "@medical.local",
+					"documentNumber", "EDT-PAT-" + fixture.suffix(),
+					"enabled", false
 				))
 		.when()
 				.put("/api/v1/users/{userId}", createdUserId.longValue())
@@ -182,13 +180,13 @@ class IdentityAndAdminApiE2ETest extends E2ETestSupport {
 
 		authenticated(fixture.professionalUser().getUsername())
 				.body(Map.of(
-						"username", "blocked." + fixture.suffix(),
-						"password", DEFAULT_PASSWORD,
-						"fullName", "Bloqueado",
-						"email", "blocked." + fixture.suffix() + "@medical.local",
-						"documentNumber", "BLK-" + fixture.patient().getId(),
-						"role", Role.PATIENT.name(),
-						"enabled", true
+					"username", "blocked." + fixture.suffix(),
+					"password", DEFAULT_PASSWORD,
+					"fullName", "Bloqueado",
+					"email", "blocked." + fixture.suffix() + "@medical.local",
+					"documentNumber", "BLK-" + fixture.patient().getId(),
+					"role", Role.PATIENT.name(),
+					"enabled", true
 				))
 		.when()
 				.post("/api/v1/users")

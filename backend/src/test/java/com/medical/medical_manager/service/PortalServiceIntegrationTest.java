@@ -1,5 +1,6 @@
 package com.medical.medical_manager.service;
 
+import com.medical.medical_manager.service.portal.PortalService;
 import com.medical.medical_manager.dto.AppointmentDto;
 import com.medical.medical_manager.dto.CreateAdminUserRequest;
 import com.medical.medical_manager.dto.CreateAppointmentRequest;
@@ -31,7 +32,6 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.time.LocalDate;
@@ -39,7 +39,6 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
@@ -121,15 +120,15 @@ class PortalServiceIntegrationTest {
 		String reason = "Revision servicio " + fixture.suffix();
 
 		List<String> slots = portalService.getAvailableAppointmentSlots(
-				fixture.patientUser().getUsername(),
-				fixture.professional().getId(),
-				appointmentDate
+			fixture.patientUser().getUsername(),
+			fixture.professional().getId(),
+			appointmentDate
 		);
 		assertThat(slots).contains("09:00");
 
 		AppointmentDto appointment = portalService.requestAppointment(
-				fixture.patientUser().getUsername(),
-				new CreateAppointmentRequest(fixture.professional().getId(), scheduledAt, reason, "Notas de integracion")
+			fixture.patientUser().getUsername(),
+			new CreateAppointmentRequest(fixture.professional().getId(), scheduledAt, reason, "Notas de integracion")
 		);
 
 		assertThat(appointment.reason()).isEqualTo(reason);
@@ -151,20 +150,20 @@ class PortalServiceIntegrationTest {
 		String vaccineName = "Vacuna servicio " + fixture.suffix();
 
 		PrescriptionDto prescription = portalService.createPrescription(
-				fixture.professionalUser().getUsername(),
-				new CreatePrescriptionRequest(fixture.patient().getId(), medication, "600 mg", "Cada 8 horas", LocalDate.now().plusDays(5))
+			fixture.professionalUser().getUsername(),
+			new CreatePrescriptionRequest(fixture.patient().getId(), medication, "600 mg", "Cada 8 horas", LocalDate.now().plusDays(5), false)
 		);
 		MedicalReportDto report = portalService.createMedicalReport(
-				fixture.professionalUser().getUsername(),
-				new CreateMedicalReportRequest(fixture.patient().getId(), "Resumen", diagnosis, "Tratamiento")
+			fixture.professionalUser().getUsername(),
+			new CreateMedicalReportRequest(fixture.patient().getId(), "Resumen", diagnosis, "Tratamiento")
 		);
 		MedicalTestDto medicalTest = portalService.createMedicalTest(
-				fixture.professionalUser().getUsername(),
-				new CreateMedicalTestRequest(fixture.patient().getId(), testName, "Normal", LocalDateTime.now().minusHours(1), "Sin notas")
+			fixture.professionalUser().getUsername(),
+			new CreateMedicalTestRequest(fixture.patient().getId(), testName, "Normal", LocalDateTime.now().minusHours(1), "Sin notas")
 		);
 		VaccineDto vaccine = portalService.createVaccine(
-				fixture.professionalUser().getUsername(),
-				new CreateVaccineRequest(fixture.patient().getId(), vaccineName, "Primera dosis", LocalDate.now(), "Sin incidencias")
+			fixture.professionalUser().getUsername(),
+			new CreateVaccineRequest(fixture.patient().getId(), vaccineName, "Primera dosis", LocalDate.now(), "Sin incidencias")
 		);
 
 		assertThat(prescription.medication()).isEqualTo(medication);
@@ -189,15 +188,15 @@ class PortalServiceIntegrationTest {
 		String professionalMessage = "Respuesta de integracion " + fixture.suffix();
 
 		MessageDto created = portalService.createMessage(
-				fixture.patientUser().getUsername(),
-				new CreateMessageRequest(null, fixture.professional().getId(), patientMessage)
+			fixture.patientUser().getUsername(),
+			new CreateMessageRequest(null, fixture.professional().getId(), patientMessage)
 		);
 		assertThat(created.content()).isEqualTo(patientMessage);
 		assertThat(created.sentByCurrentUser()).isTrue();
 
 		portalService.createMessage(
-				fixture.professionalUser().getUsername(),
-				new CreateMessageRequest(fixture.patient().getId(), null, professionalMessage)
+			fixture.professionalUser().getUsername(),
+			new CreateMessageRequest(fixture.patient().getId(), null, professionalMessage)
 		);
 
 		assertThat(portalService.getMessageThreads(fixture.patientUser().getUsername()))
@@ -214,17 +213,17 @@ class PortalServiceIntegrationTest {
 		String username = "created." + fixture.suffix();
 
 		portalService.createAdminUser(
-				fixture.adminUser().getUsername(),
-				new CreateAdminUserRequest(
-						username,
-						"secret123",
-						"Paciente creado " + fixture.suffix(),
-						username + "@medical.local",
-						"CRT-" + fixture.id(),
-						Role.PATIENT,
-						null,
-						null,
-						true
+			fixture.adminUser().getUsername(),
+			new CreateAdminUserRequest(
+					username,
+					"secret123",
+					"Paciente creado " + fixture.suffix(),
+					username + "@medical.local",
+					"CRT-" + fixture.id(),
+					Role.PATIENT,
+					null,
+					null,
+					true
 				)
 		);
 
@@ -267,13 +266,13 @@ class PortalServiceIntegrationTest {
 	}
 
 	private record Fixture(
-			String id,
-			String suffix,
-			UserAccount adminUser,
-			UserAccount professionalUser,
-			Professional professional,
-			UserAccount patientUser,
-			Patient patient
+		String id,
+		String suffix,
+		UserAccount adminUser,
+		UserAccount professionalUser,
+		Professional professional,
+		UserAccount patientUser,
+		Patient patient
 	) {
 	}
 }

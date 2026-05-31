@@ -1,0 +1,338 @@
+/* Page-specific layouts */
+.professional-filter-card,
+.medical-tests-filter-card {
+	grid-column: 1 / -1;
+}
+
+.form label:last-of-type,
+.form .empty,
+.form-feedback,
+.form .button {
+	grid-column: 1 / -1;
+}
+
+.admin-user-create-form label:last-of-type {
+	grid-column: auto;
+}
+
+.form-actions {
+	grid-column: 1 / -1;
+	display: flex;
+	gap: 10px;
+}
+
+.form-actions .button {
+	flex: 1;
+}
+
+.compact-form {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+}
+
+.compact-form label,
+.compact-form .form-feedback,
+.compact-form .button {
+	width: 100%;
+}
+
+.compact-form .button {
+	margin-top: auto;
+}
+
+.appointment-page-grid,
+.professional-page-grid,
+.medical-tests-grid {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	align-items: start;
+}
+
+.appointment-page-grid {
+	grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+}
+
+.appointment-calendar-card {
+	padding: 14px;
+}
+
+.appointment-calendar-card .calendar-heading {
+	margin-bottom: 10px;
+}
+
+.appointment-calendar-card .calendar-heading h2 {
+	font-size: 0.98rem;
+}
+
+.appointment-calendar-card .calendar-weekdays,
+.appointment-calendar-card .calendar-grid {
+	gap: 4px;
+}
+
+.appointment-calendar-card .calendar-day {
+	border-radius: 7px;
+	font-size: 0.76rem;
+}
+
+.appointment-calendar-card .calendar-nav-button {
+	width: 28px;
+	height: 28px;
+}
+
+.appointment-calendar-card .calendar-appointments {
+	margin-top: 10px;
+	padding-top: 10px;
+}
+
+.profile-page-grid {
+	grid-template-columns: 1fr;
+	align-items: start;
+}
+
+.profile-details {
+	display: grid;
+	gap: 10px;
+}
+
+.patient-overview-grid {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	align-items: start;
+}
+
+.patient-search-form {
+	margin-bottom: 12px;
+}
+
+.patient-search-results .line {
+	align-items: center;
+}
+
+.patient-search-results .button {
+	grid-column: auto;
+}
+
+.patient-detail-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.patient-detail-actions {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}
+
+.patient-clinical-card {
+	height: 100%;
+}
+
+.messages-page-grid {
+	grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.7fr);
+	align-items: start;
+}
+
+.admin-users-grid {
+	grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+	align-items: start;
+}
+
+.admin-user-create-card {
+	grid-column: 1 / -1;
+}
+
+.admin-user-create-form {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.admin-user-create-form label:last-of-type {
+	grid-column: auto;
+}
+
+.admin-users-grid.admin-user-selected {
+	grid-auto-rows: auto;
+}
+
+.admin-users-grid.admin-user-selected .admin-users-list-card,
+.admin-users-grid.admin-user-selected .admin-user-edit-card {
+	grid-row: 2;
+	height: 100%;
+	min-height: 420px;
+}
+
+.admin-user-list li.selected {
+	border-color: var(--primary);
+	background: var(--primary-soft);
+}
+
+.admin-enabled-field {
+	align-items: center;
+	grid-template-columns: auto 1fr;
+}
+
+.admin-enabled-field span {
+	grid-column: 1 / -1;
+}
+
+.admin-enabled-field input {
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	accent-color: var(--primary);
+}
+
+.messages-sidebar-card,
+.messages-chat-card {
+	height: 620px;
+}
+
+/* Messages */
+.messages-chat-card {
+	display: flex;
+	flex-direction: column;
+}
+
+.message-start-form {
+	margin-bottom: 16px;
+}
+
+.message-thread-section {
+	display: grid;
+	gap: 10px;
+}
+
+.message-thread-section h3 {
+	margin: 0;
+	font-size: 0.95rem;
+}
+
+.message-thread-list {
+	display: grid;
+	gap: 10px;
+}
+
+.message-thread-button {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 5px 8px;
+	width: 100%;
+	padding: 10px 12px;
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	background: #fbfdff;
+	color: var(--text);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.message-thread-button:hover,
+.message-thread-button.selected {
+	border-color: var(--primary);
+	background: var(--primary-soft);
+}
+
+.message-thread-title,
+.message-thread-preview,
+.message-thread-meta {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.message-thread-title {
+	font-weight: 700;
+}
+
+.message-thread-preview,
+.message-thread-meta {
+	grid-column: 1 / -1;
+	color: var(--muted);
+	font-size: 0.82rem;
+}
+
+.message-list {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-height: 0;
+	margin-bottom: 14px;
+	padding: 12px;
+	overflow-y: auto;
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	background: #fbfdff;
+}
+
+.message-loading {
+	margin-bottom: 14px;
+	padding: 12px;
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	color: var(--muted);
+	background: #fbfdff;
+}
+
+.message-bubble {
+	width: min(82%, 560px);
+	padding: 10px 12px;
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	background: var(--surface);
+}
+
+.message-bubble.own {
+	align-self: flex-end;
+	border-color: var(--primary);
+	background: var(--primary-soft);
+}
+
+.message-bubble-heading {
+	display: flex;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 6px;
+	font-size: 0.8rem;
+}
+
+.message-bubble-heading span {
+	color: var(--muted);
+	white-space: nowrap;
+}
+
+.message-bubble p {
+	margin: 0;
+	font-size: 0.92rem;
+	line-height: 1.4;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.message-compose-form {
+	grid-template-columns: 1fr;
+}
+
+/* Profile details */
+.profile-detail {
+	display: grid;
+	gap: 4px;
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	padding: 10px 12px;
+	background: #fbfdff;
+}
+
+.profile-detail span {
+	color: var(--muted);
+	font-size: 0.82rem;
+}
+
+.profile-detail strong {
+	color: var(--text);
+	font-size: 0.95rem;
+	font-weight: 700;
+}

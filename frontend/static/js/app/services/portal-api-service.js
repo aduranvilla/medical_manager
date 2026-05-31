@@ -44,8 +44,7 @@ async function request(path, options = {}) {
 	}
 
 	const body = await response.text();
-	const parsedBody = body ? JSON.parse(body) : null;
-	return parsedBody?.content && Array.isArray(parsedBody.content) ? parsedBody.content : parsedBody;
+	return body ? JSON.parse(body) : null;
 }
 
 function withQuery(path, filters = {}) {
@@ -81,6 +80,10 @@ function get(path, filters = {}) {
 	return request(withQuery(path, filters), { method: "GET" });
 }
 
+function getPage(path, filters = {}) {
+	return get(path, filters);
+}
+
 export function getMe() {
 	return get(apiPath("/users/me"));
 }
@@ -89,52 +92,52 @@ export function getProfile() {
 	return get(apiPath("/profiles/me"));
 }
 
-export function getAlerts() {
-	return get(apiPath("/alerts"));
+export function getAlertsPage(filters = {}) {
+	return getPage(apiPath("/alerts"), filters);
 }
 
-export function getAppointments(filters = {}) {
-	return get(apiPath("/appointments"), filters);
+export function getAppointmentsPage(filters = {}) {
+	return getPage(apiPath("/appointments"), filters);
 }
 
-export function getAppointmentAvailableSlots(filters = {}) {
-	return get(apiPath("/appointment-slots"), filters);
+export function getAppointmentAvailableSlotsPage(filters = {}) {
+	return getPage(apiPath("/appointment-slots"), filters);
 }
 
-export function getPrescriptions(filters = {}) {
-	return get(apiPath("/prescriptions"), filters);
+export function getPrescriptionsPage(filters = {}) {
+	return getPage(apiPath("/prescriptions"), filters);
 }
 
-export function getReports(filters = {}) {
-	return get(apiPath("/medical-reports"), filters);
+export function getReportsPage(filters = {}) {
+	return getPage(apiPath("/medical-reports"), filters);
 }
 
-export function getMedicalTests(filters = {}) {
-	return get(apiPath("/medical-tests"), filters);
+export function getMedicalTestsPage(filters = {}) {
+	return getPage(apiPath("/medical-tests"), filters);
 }
 
-export function getVaccines(filters = {}) {
-	return get(apiPath("/vaccines"), filters);
+export function getVaccinesPage(filters = {}) {
+	return getPage(apiPath("/vaccines"), filters);
 }
 
-export function getMessageThreads() {
-	return get(apiPath("/message-threads"));
+export function getMessageThreadsPage(filters = {}) {
+	return getPage(apiPath("/message-threads"), filters);
 }
 
-export function getMessages(filters = {}) {
-	return get(apiPath("/messages"), filters);
+export function getMessagesPage(filters = {}) {
+	return getPage(apiPath("/messages"), filters);
 }
 
-export function getProfessionals() {
-	return get(apiPath("/professionals"));
+export function getProfessionalsPage(filters = {}) {
+	return getPage(apiPath("/professionals"), filters);
 }
 
-export function getPatients() {
-	return get(apiPath("/patients"));
+export function getPatientsPage(filters = {}) {
+	return getPage(apiPath("/patients"), filters);
 }
 
-export function getAdminUsers() {
-	return get(apiPath("/users"));
+export function getAdminUsersPage(filters = {}) {
+	return getPage(apiPath("/users"), filters);
 }
 
 export function createAdminUser(payload) {
@@ -155,10 +158,6 @@ export function cancelAppointment(appointmentId) {
 
 export function createPrescription(payload) {
 	return post(apiPath("/prescriptions"), payload);
-}
-
-export function updatePrescriptionStatus(prescriptionId, active) {
-	return put(apiPath(`/prescriptions/${prescriptionId}/states`), { active });
 }
 
 export function createMedicalReport(payload) {

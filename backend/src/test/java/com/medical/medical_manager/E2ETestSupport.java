@@ -27,13 +27,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
-
 import static io.restassured.RestAssured.given;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -228,20 +226,20 @@ abstract class E2ETestSupport {
 
 	protected Map<String, Object> patientPayload(Long professionalId, LocalDateTime scheduledAt, String reason) {
 		return Map.of(
-				"professionalId", professionalId,
-				"scheduledAt", scheduledAt.toString(),
-				"reason", reason,
-				"notes", "Notas E2E"
+			"professionalId", professionalId,
+			"scheduledAt", scheduledAt.toString(),
+			"reason", reason,
+			"notes", "Notas E2E"
 		);
 	}
 
 	protected record Fixture(
-			String suffix,
-			UserAccount adminUser,
-			UserAccount professionalUser,
-			Professional professional,
-			UserAccount patientUser,
-			Patient patient
+		String suffix,
+		UserAccount adminUser,
+		UserAccount professionalUser,
+		Professional professional,
+		UserAccount patientUser,
+		Patient patient
 	) {
 	}
 }

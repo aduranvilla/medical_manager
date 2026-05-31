@@ -15,9 +15,7 @@ import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
-
 import java.time.Duration;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
 class PortalUiE2ETest extends E2ETestSupport {
@@ -73,7 +71,7 @@ class PortalUiE2ETest extends E2ETestSupport {
 		waitForText(appointmentReason);
 
 		openPortalPage("/pacientes");
-		waitForText(fixture.patientUser().getFullName());
+		waitForTextLoadingMoreResults(fixture.patientUser().getFullName());
 		waitForText(fixture.patient().getInsuranceNumber());
 
 		openPortalPage("/citas");
@@ -168,26 +166,26 @@ class PortalUiE2ETest extends E2ETestSupport {
 
 	private Fixture createAdminUiFixture(String suffix) {
 		UserAccount adminUser = createUser(
-				"admin." + suffix,
-				"AAA Admin " + suffix,
-				"admin." + suffix + "@medical.local",
-				"ADM-" + suffix,
-				com.medical.medical_manager.model.Role.ADMIN
+			"admin." + suffix,
+			"AAA Admin " + suffix,
+			"admin." + suffix + "@medical.local",
+			"ADM-" + suffix,
+			com.medical.medical_manager.model.Role.ADMIN
 		);
 		UserAccount professionalUser = createUser(
-				"doctor." + suffix,
-				"AAA Doctor " + suffix,
-				"doctor." + suffix + "@medical.local",
-				"DOC-" + suffix,
-				com.medical.medical_manager.model.Role.PROFESSIONAL
+			"doctor." + suffix,
+			"AAA Doctor " + suffix,
+			"doctor." + suffix + "@medical.local",
+			"DOC-" + suffix,
+			com.medical.medical_manager.model.Role.PROFESSIONAL
 		);
 		Professional professional = createProfessional(professionalUser, "Medicina interna", "COL-" + suffix);
 		UserAccount patientUser = createUser(
-				"patient." + suffix,
-				"AAA Paciente " + suffix,
-				"patient." + suffix + "@medical.local",
-				"PAT-" + suffix,
-				com.medical.medical_manager.model.Role.PATIENT
+			"patient." + suffix,
+			"AAA Paciente " + suffix,
+			"patient." + suffix + "@medical.local",
+			"PAT-" + suffix,
+			com.medical.medical_manager.model.Role.PATIENT
 		);
 		Patient patient = createPatient(patientUser, "SEG-" + suffix);
 		return new Fixture(suffix, adminUser, professionalUser, professional, patientUser, patient);

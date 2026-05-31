@@ -14,14 +14,14 @@ public class InitialDataConfig {
 
 	@Bean
 	public CommandLineRunner createInitialAdmin(
-			UserAccountRepository userAccountRepository,
-			PasswordEncoder passwordEncoder,
-			@Value("${medical-manager.initial-admin.enabled:true}") boolean enabled,
-			@Value("${medical-manager.initial-admin.username:admin}") String username,
-			@Value("${medical-manager.initial-admin.password:admin}") String password,
-			@Value("${medical-manager.initial-admin.full-name:Administrador}") String fullName,
-			@Value("${medical-manager.initial-admin.email:admin@medical-manager.local}") String email,
-			@Value("${medical-manager.initial-admin.document-number:ADMIN001}") String documentNumber) {
+		UserAccountRepository userAccountRepository,
+		PasswordEncoder passwordEncoder,
+		@Value("${medical-manager.initial-admin.enabled:true}") boolean enabled,
+		@Value("${medical-manager.initial-admin.username:admin}") String username,
+		@Value("${medical-manager.initial-admin.password:admin}") String password,
+		@Value("${medical-manager.initial-admin.full-name:Administrador}") String fullName,
+		@Value("${medical-manager.initial-admin.email:admin@medical-manager.local}") String email,
+		@Value("${medical-manager.initial-admin.document-number:ADMIN001}") String documentNumber) {
 
 		return args -> {
 			if (!enabled || userAccountRepository.findByUsername(username).isPresent()) {

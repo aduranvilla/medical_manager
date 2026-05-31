@@ -28,9 +28,9 @@ public class MedicalManagerWebController {
 
 	@GetMapping("/login")
 	public String login(
-			@RequestParam(value = "error", required = false) String error,
-			@RequestParam(value = "logout", required = false) String logout,
-			Model model
+		@RequestParam(value = "error", required = false) String error,
+		@RequestParam(value = "logout", required = false) String logout,
+		Model model
 	) {
 		model.addAttribute("loginError", error != null);
 		model.addAttribute("logoutSuccess", logout != null);

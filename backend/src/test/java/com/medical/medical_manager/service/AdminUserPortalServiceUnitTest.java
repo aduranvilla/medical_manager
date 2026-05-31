@@ -1,5 +1,8 @@
 package com.medical.medical_manager.service;
 
+import com.medical.medical_manager.service.shared.PortalMapper;
+import com.medical.medical_manager.service.shared.PortalCommonService;
+import com.medical.medical_manager.service.portal.AdminUserPortalService;
 import com.medical.medical_manager.dto.AdminUserDto;
 import com.medical.medical_manager.dto.CreateAdminUserRequest;
 import com.medical.medical_manager.model.Professional;
@@ -21,7 +24,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -84,17 +86,17 @@ class AdminUserPortalServiceUnitTest {
 		when(mapper.toAdminUserDto(any(UserAccount.class))).thenReturn(expectedDto);
 
 		AdminUserDto result = adminUserPortalService.createAdminUser(
-				"admin",
-				new CreateAdminUserRequest(
-						" doctor.new ",
-						"secret123",
-						" Doctora Nueva ",
-						" doctor.new@medical.local ",
-						" DOC-NEW ",
-						Role.PROFESSIONAL,
-						" Cardiologia ",
-						" COL-123 ",
-						true
+			"admin",
+			new CreateAdminUserRequest(
+					" doctor.new ",
+					"secret123",
+					" Doctora Nueva ",
+					" doctor.new@medical.local ",
+					" DOC-NEW ",
+					Role.PROFESSIONAL,
+					" Cardiologia ",
+					" COL-123 ",
+					true
 				)
 		);
 

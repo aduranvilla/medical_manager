@@ -1,5 +1,8 @@
 package com.medical.medical_manager.service;
 
+import com.medical.medical_manager.service.shared.PortalMapper;
+import com.medical.medical_manager.service.shared.PortalCommonService;
+import com.medical.medical_manager.service.portal.PatientPdfPortalService;
 import com.medical.medical_manager.dto.PatientDetailsDto;
 import com.medical.medical_manager.model.Patient;
 import com.medical.medical_manager.model.Professional;
@@ -15,10 +18,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
 import java.time.LocalDate;
 import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
@@ -68,16 +69,16 @@ class PatientPdfPortalServiceUnitTest {
 		when(medicalReportRepository.findByProfessionalIdAndPatientIdOrderByCreatedAtDesc(20L, 10L)).thenReturn(List.of());
 		when(vaccineRepository.findByProfessionalIdAndPatientIdOrderByAdministeredAtDesc(20L, 10L)).thenReturn(List.of());
 		when(mapper.toPatientDetailsDto(patient)).thenReturn(new PatientDetailsDto(
-				10L,
-				"patient",
-				"Paciente",
-				"patient@medical.local",
-				"DOC 12/34",
-				LocalDate.of(1990, 1, 1),
-				"SEG-10",
-				"A+",
-				"Sin alergias",
-				true
+			10L,
+			"patient",
+			"Paciente",
+			"patient@medical.local",
+			"DOC 12/34",
+			LocalDate.of(1990, 1, 1),
+			"SEG-10",
+			"A+",
+			"Sin alergias",
+			true
 		));
 
 		byte[] pdf = patientPdfPortalService.getPatientPdf("doctor", 10L);

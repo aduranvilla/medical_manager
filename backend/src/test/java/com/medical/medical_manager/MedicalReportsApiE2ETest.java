@@ -1,9 +1,7 @@
 package com.medical.medical_manager;
 
 import org.junit.jupiter.api.Test;
-
 import java.util.Map;
-
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
@@ -17,10 +15,10 @@ class MedicalReportsApiE2ETest extends E2ETestSupport {
 
 		Integer reportId = authenticated(fixture.professionalUser().getUsername())
 				.body(Map.of(
-						"patientId", fixture.patient().getId(),
-						"summary", "Resumen del informe " + fixture.suffix(),
-						"diagnosis", diagnosis,
-						"treatmentPlan", "Tratamiento de prueba"
+					"patientId", fixture.patient().getId(),
+					"summary", "Resumen del informe " + fixture.suffix(),
+					"diagnosis", diagnosis,
+					"treatmentPlan", "Tratamiento de prueba"
 				))
 		.when()
 				.post("/api/v1/medical-reports")

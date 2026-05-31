@@ -3,7 +3,6 @@ package com.medical.medical_manager.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-
 import java.time.LocalDate;
 
 public record CreatePrescriptionRequest(
@@ -18,6 +17,8 @@ public record CreatePrescriptionRequest(
 		@NotBlank(message = "Las instrucciones son obligatorias")
 		@Size(max = 1000, message = "Las instrucciones no pueden superar los 1000 caracteres")
 		String instructions,
-		LocalDate expiresAt
+		LocalDate expiresAt,
+		@NotNull(message = "Debes indicar si la receta es crónica")
+		Boolean chronic
 ) {
 }
