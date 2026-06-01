@@ -71,6 +71,17 @@ export function usePortalRoot() {
 		window.history.pushState({}, "", path);
 	};
 
+	const openPatientHistory = async (patientId) => {
+		setPage(PAGES.patients, ROUTES.patients);
+		state.hidePatientSearchCard = true;
+		await loaders.loadPatientOverview(patientId);
+	};
+
+	const openAppointmentsForDate = (date) => {
+		setPage(PAGES.appointments, ROUTES.appointments);
+		state.appointmentFilters.date = date;
+	};
+
 	const closeConfirmDialog = (confirmed) => {
 		const resolver = state.confirmDialog.resolver;
 		state.confirmDialog.open = false;
@@ -110,6 +121,8 @@ export function usePortalRoot() {
 		formatDate,
 		formatTime,
 		setPage,
+		openPatientHistory,
+		openAppointmentsForDate,
 		closeConfirmDialog,
 		requestConfirm,
 		...session,

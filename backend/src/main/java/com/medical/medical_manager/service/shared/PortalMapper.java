@@ -37,6 +37,7 @@ public class PortalMapper {
 	public AppointmentDto toAppointmentDto(Appointment appointment) {
 		return new AppointmentDto(
 			appointment.getId(),
+			appointment.getPatient().getId(),
 			appointment.getPatient().getUserAccount().getFullName(),
 			appointment.getProfessional().getUserAccount().getFullName(),
 			appointment.getScheduledAt(),

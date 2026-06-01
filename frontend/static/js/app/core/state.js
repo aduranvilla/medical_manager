@@ -43,6 +43,7 @@ export const createInitialState = (currentPage) => ({
 	loadingMessages: false,
 	visibleListCounts: {},
 	patientSearchQuery: "",
+	hidePatientSearchCard: false,
 	selectedPatientDetails: null,
 	selectedMessageThread: null,
 	patientOverviewAppointments: [],
@@ -99,6 +100,9 @@ export const createInitialState = (currentPage) => ({
 		scheduledAt: "",
 		reason: "",
 		notes: ""
+	},
+	appointmentFilters: {
+		date: ""
 	},
 	prescriptionForm: {
 		medication: "",

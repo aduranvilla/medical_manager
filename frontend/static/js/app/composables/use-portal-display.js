@@ -45,6 +45,24 @@ export function usePortalDisplay(state, { isPatient }) {
 	const orderedPatientOverviewReports = () => sortByDateDesc(state.patientOverviewReports, "createdAt");
 	const orderedPatientOverviewVaccines = () => sortByDateDesc(state.patientOverviewVaccines, "administeredAt");
 	const dashboardAlerts = () => state.alerts.slice(0, 5);
+	const appointmentStatusPriority = (appointment) => {
+		if (appointment.status !== "SCHEDULED") {
+			return 2;
+		}
+		return new Date(appointment.scheduledAt) >= new Date() ? 0 : 1;
+	};
+
+	const orderAppointmentsWithPendingFirst = (appointments) => [...appointments].sort((left, right) => {
+		const leftPriority = appointmentStatusPriority(left);
+		const rightPriority = appointmentStatusPriority(right);
+		if (leftPriority !== rightPriority) {
+			return leftPriority - rightPriority;
+		}
+
+		const leftDate = new Date(left.scheduledAt);
+		const rightDate = new Date(right.scheduledAt);
+		return leftPriority === 0 ? leftDate - rightDate : rightDate - leftDate;
+	});
 
 	const upcomingProfessionalAppointments = () => {
 		const now = new Date();
@@ -54,21 +72,14 @@ export function usePortalDisplay(state, { isPatient }) {
 			.slice(0, UPCOMING_APPOINTMENT_LIMIT);
 	};
 
-	const orderedPatientAppointments = () => {
-		const now = new Date();
-		return [...state.appointments].sort((left, right) => {
-			const leftDate = new Date(left.scheduledAt);
-			const rightDate = new Date(right.scheduledAt);
-			const leftFuture = leftDate >= now;
-			const rightFuture = rightDate >= now;
-			if (leftFuture && rightFuture) {
-				return leftDate - rightDate;
-			}
-			if (!leftFuture && !rightFuture) {
-				return rightDate - leftDate;
-			}
-			return leftFuture ? -1 : 1;
-		});
+	const orderedPatientAppointments = () => orderAppointmentsWithPendingFirst(state.appointments);
+	const orderedPatientOverviewAppointments = () => orderAppointmentsWithPendingFirst(state.patientOverviewAppointments);
+	const orderedProfessionalAppointments = () => orderAppointmentsWithPendingFirst(state.appointments);
+	const filteredProfessionalAppointments = () => {
+		const appointments = orderedProfessionalAppointments();
+		return state.appointmentFilters.date
+			? appointments.filter((appointment) => dateKey(appointment.scheduledAt) === state.appointmentFilters.date)
+			: appointments;
 	};
 
 	const calendarMonthLabel = () => buildCalendarMonthLabel(state.calendarYear, state.calendarMonth);
@@ -101,6 +112,7 @@ export function usePortalDisplay(state, { isPatient }) {
 			.filter((appointment) => appointment.status === "SCHEDULED" && dateKey(appointment.scheduledAt) === state.selectedCalendarDate)
 			.sort((left, right) => new Date(left.scheduledAt) - new Date(right.scheduledAt));
 	};
+	const selectedCalendarAppointmentCount = () => selectedCalendarAppointments().length;
 
 	const selectedCalendarDateLabel = () => {
 		if (!state.selectedCalendarDate) {
@@ -175,11 +187,15 @@ export function usePortalDisplay(state, { isPatient }) {
 		dashboardAlerts,
 		upcomingProfessionalAppointments,
 		orderedPatientAppointments,
+		orderedPatientOverviewAppointments,
+		orderedProfessionalAppointments,
+		filteredProfessionalAppointments,
 		calendarMonthLabel,
 		professionalCalendarDays,
 		changeCalendarMonth,
 		selectCalendarDay,
 		selectedCalendarAppointments,
+		selectedCalendarAppointmentCount,
 		selectedCalendarDateLabel,
 		selectedPatientName,
 		selectedProfessionalName,

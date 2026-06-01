@@ -71,6 +71,12 @@ class PatientAlertPortalServiceUnitTest {
 		appointment.setStatus(AppointmentStatus.SCHEDULED);
 		appointment.setReason("Revision");
 		appointment.setScheduledAt(LocalDateTime.now().plusDays(2));
+		Appointment canceledAppointment = new Appointment();
+		canceledAppointment.setPatient(patient);
+		canceledAppointment.setProfessional(professional);
+		canceledAppointment.setStatus(AppointmentStatus.CANCELED);
+		canceledAppointment.setReason("Cancelada");
+		canceledAppointment.setScheduledAt(LocalDateTime.now().plusDays(4));
 
 		when(commonService.findUser("patient")).thenReturn(patientUser);
 		when(commonService.findPatient("patient")).thenReturn(patient);
@@ -82,7 +88,7 @@ class PatientAlertPortalServiceUnitTest {
 		)).thenReturn(List.of(appointment));
 		when(appointmentRepository.findByPatientIdAndStatusAndScheduledAtGreaterThanEqualOrderByScheduledAtAsc(
 			eq(10L), eq(AppointmentStatus.CANCELED), any(LocalDateTime.class)
-		)).thenReturn(List.of());
+		)).thenReturn(List.of(canceledAppointment));
 		when(vaccineRepository.findByPatientIdAndAdministeredAtBetweenOrderByAdministeredAtDesc(
 			eq(10L), any(LocalDate.class), any(LocalDate.class)
 		)).thenReturn(List.of());
@@ -97,10 +103,10 @@ class PatientAlertPortalServiceUnitTest {
 
 		assertThat(alerts)
 				.extracting(PatientAlertDto::type)
-				.contains("RECETA", "CITA");
+				.containsExactly("CITA", "RECETA", "CANCELADA");
 		assertThat(alerts)
 				.extracting(PatientAlertDto::description)
-				.contains("Ibuprofeno", "Revision");
+				.containsExactly("Revision", "Ibuprofeno", "Cancelada");
 	}
 
 	@Test

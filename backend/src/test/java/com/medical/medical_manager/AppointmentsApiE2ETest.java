@@ -37,6 +37,13 @@ class AppointmentsApiE2ETest extends E2ETestSupport {
 				.path("id");
 
 		authenticated(fixture.patientUser().getUsername())
+				.body(patientPayload(fixture.professional().getId(), date.atTime(9, 15), "Segunda cita " + fixture.suffix()))
+		.when()
+				.post("/api/v1/appointments")
+		.then()
+				.statusCode(400);
+
+		authenticated(fixture.patientUser().getUsername())
 		.when()
 				.get("/api/v1/appointments/{appointmentId}", appointmentId.longValue())
 		.then()
@@ -57,6 +64,13 @@ class AppointmentsApiE2ETest extends E2ETestSupport {
 		.then()
 				.statusCode(200)
 				.body("status", is("CANCELED"));
+
+		authenticated(fixture.patientUser().getUsername())
+				.body(patientPayload(fixture.professional().getId(), date.atTime(9, 15), "Cita tras cancelar " + fixture.suffix()))
+		.when()
+				.post("/api/v1/appointments")
+		.then()
+				.statusCode(201);
 	}
 
 	@Test

@@ -46,7 +46,7 @@ export default {
 				<article class="card patient-clinical-card" v-if="isPatient()">
 					<h2>Citas</h2>
 					<ul class="list" v-if="state.appointments.length">
-						<li v-for="item in visibleItems('patientStatusAppointments', state.appointments)" :key="item.id">
+						<li v-for="item in visibleItems('patientStatusAppointments', orderedPatientAppointments())" :key="item.id">
 							<div class="line">
 								<strong>{{ item.reason }}</strong>
 								<span class="status" :class="normalizeStatus(item.status)">{{ formatAppointmentStatus(item.status) }}</span>
@@ -56,7 +56,7 @@ export default {
 							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 						</li>
 					</ul>
-					<MoreResultsButton list-key="patientStatusAppointments" :records="state.appointments" />
+					<MoreResultsButton list-key="patientStatusAppointments" :records="orderedPatientAppointments()" />
 					<p class="empty" v-if="!state.appointments.length">No hay citas registradas.</p>
 				</article>
 

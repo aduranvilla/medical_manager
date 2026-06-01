@@ -55,6 +55,7 @@ export const resetPageSelections = (state, { isProfessional }) => {
 	state.appointmentForm.professionalId = "";
 	state.appointmentForm.date = "";
 	state.appointmentForm.time = "";
+	state.appointmentFilters.date = "";
 	state.appointmentAvailableSlots = [];
 	state.prescriptionFilters.patientId = "";
 	state.medicalReportFilters.patientId = "";
@@ -66,6 +67,7 @@ export const resetPageSelections = (state, { isProfessional }) => {
 	state.messageForm.content = "";
 	state.selectedAdminUser = null;
 	state.patientSearchQuery = "";
+	state.hidePatientSearchCard = false;
 	state.selectedPatientDetails = null;
 	state.selectedMessageThread = null;
 	state.selectedCalendarDate = "";
