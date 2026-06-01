@@ -98,6 +98,11 @@ export function usePortalLoaders(state, {
 	};
 
 	const loadAlerts = async () => {
+		if (!isPatient()) {
+			state.alerts = [];
+			return;
+		}
+
 		state.alerts = pageContent(await getAlertsPage());
 	};
 

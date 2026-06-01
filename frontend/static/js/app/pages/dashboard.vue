@@ -68,6 +68,7 @@ export default {
 						</div>
 						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.messages, ROUTES.messages)" unstyled>
 							Mensajes
+							<span class="button-count" v-if="unreadMessageThreadCount()">{{ unreadMessageThreadCount() }}</span>
 						</p-button>
 					</article>
 
@@ -131,6 +132,7 @@ export default {
 						</div>
 						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.messages, ROUTES.messages)" unstyled>
 							Mensajes
+							<span class="button-count" v-if="unreadMessageThreadCount()">{{ unreadMessageThreadCount() }}</span>
 						</p-button>
 					</article>
 				</div>
@@ -170,35 +172,6 @@ export default {
 					</article>
 				</div>
 
-				<article class="card card-wide patient-alerts-card" v-if="isProfessional()">
-					<div class="card-heading">
-						<h2>Mis avisos</h2>
-						<div class="patient-detail-actions">
-							<p-button class="button secondary-button small-button" type="button" @click="setPage(PAGES.alerts, ROUTES.alerts)" unstyled>
-								Ver todos
-							</p-button>
-							<div class="info-tooltip">
-								<p-button class="info-button" type="button" aria-label="Información sobre Mis avisos" unstyled>i</p-button>
-								<div class="tooltip-content" role="tooltip">
-									En esta tarjeta se mostrarán pacientes con cita de hoy, futuras citas canceladas, recetas que caducan en los próximos 10 días, e informes, pruebas y vacunas de los últimos 7 días.
-								</div>
-							</div>
-						</div>
-					</div>
-					<ul class="list" v-if="dashboardAlerts().length">
-						<li v-for="item in dashboardAlerts()" :key="item.type + item.date + item.title">
-							<div class="line">
-								<strong>{{ item.title }}</strong>
-								<span class="status" :class="item.severity.toLowerCase()">{{ item.type }}</span>
-							</div>
-							<div class="meta">{{ formatDate(item.date) }} <span v-if="item.type !== 'RECETA' && formatTime(item.date)">| Hora: {{ formatTime(item.date) }}</span></div>
-							<div class="meta">{{ item.description }}</div>
-							<div class="meta" v-if="item.patientName">Paciente: {{ item.patientName }}</div>
-						</li>
-					</ul>
-					<p class="empty" v-else>No hay avisos importantes.</p>
-				</article>
-
 				<div class="patient-side-column" v-if="isPatient()">
 					<AppointmentCalendar
 						card-class="patient-calendar-card"
@@ -208,7 +181,12 @@ export default {
 					/>
 
 					<article class="card patient-upcoming-card">
-						<h2>Próximas citas</h2>
+						<div class="card-heading">
+							<h2>Próximas citas</h2>
+							<p-button class="button secondary-button small-button" type="button" @click="setPage(PAGES.appointments, ROUTES.appointments)" unstyled>
+								Ver todas
+							</p-button>
+						</div>
 						<ul class="list" v-if="upcomingProfessionalAppointments().length">
 							<li v-for="item in upcomingProfessionalAppointments()" :key="item.id">
 								<div class="line">
@@ -234,7 +212,7 @@ export default {
 							<div class="info-tooltip">
 								<p-button class="info-button" type="button" aria-label="Información sobre Mis avisos" unstyled>i</p-button>
 								<div class="tooltip-content" role="tooltip">
-									En esta tarjeta se mostrarán recetas que caducan en los próximos 10 días, citas programadas, futuras citas canceladas y vacunas, pruebas e informes de los últimos 10 días.
+									En esta tarjeta se mostrarán mensajes no leídos, recetas que caducan en los próximos 10 días, citas programadas, futuras citas canceladas y vacunas, pruebas e informes de los últimos 10 días.
 								</div>
 							</div>
 						</div>
@@ -243,7 +221,7 @@ export default {
 						<li v-for="item in dashboardAlerts()" :key="item.type + item.date + item.title">
 							<div class="line">
 								<strong>{{ item.title }}</strong>
-								<span class="status" :class="item.severity.toLowerCase()">{{ item.type }}</span>
+								<span class="status" :class="[item.severity.toLowerCase(), { 'message-status': item.type === 'MENSAJE' }]">{{ item.type }}</span>
 							</div>
 							<div class="meta">{{ formatDate(item.date) }} <span v-if="item.type !== 'RECETA' && formatTime(item.date)">| Hora: {{ formatTime(item.date) }}</span></div>
 							<div class="meta">{{ item.description }}</div>
