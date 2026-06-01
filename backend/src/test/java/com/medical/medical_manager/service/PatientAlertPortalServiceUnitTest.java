@@ -5,6 +5,7 @@ import com.medical.medical_manager.service.portal.PatientAlertPortalService;
 import com.medical.medical_manager.dto.PatientAlertDto;
 import com.medical.medical_manager.model.Appointment;
 import com.medical.medical_manager.model.AppointmentStatus;
+import com.medical.medical_manager.model.Message;
 import com.medical.medical_manager.model.Patient;
 import com.medical.medical_manager.model.Prescription;
 import com.medical.medical_manager.model.Professional;
@@ -13,6 +14,7 @@ import com.medical.medical_manager.model.UserAccount;
 import com.medical.medical_manager.repository.AppointmentRepository;
 import com.medical.medical_manager.repository.MedicalReportRepository;
 import com.medical.medical_manager.repository.MedicalTestRepository;
+import com.medical.medical_manager.repository.MessageRepository;
 import com.medical.medical_manager.repository.PrescriptionRepository;
 import com.medical.medical_manager.repository.VaccineRepository;
 import org.junit.jupiter.api.Test;
@@ -42,6 +44,9 @@ class PatientAlertPortalServiceUnitTest {
 
 	@Mock
 	private MedicalTestRepository medicalTestRepository;
+
+	@Mock
+	private MessageRepository messageRepository;
 
 	@Mock
 	private VaccineRepository vaccineRepository;
@@ -98,6 +103,7 @@ class PatientAlertPortalServiceUnitTest {
 		when(medicalReportRepository.findByPatientIdAndCreatedAtBetweenOrderByCreatedAtDesc(
 			eq(10L), any(LocalDateTime.class), any(LocalDateTime.class)
 		)).thenReturn(List.of());
+		when(messageRepository.findByRecipientUserIdAndReadAtIsNullOrderBySentAtDesc(1L)).thenReturn(List.of());
 
 		List<PatientAlertDto> alerts = patientAlertPortalService.getPatientAlerts("patient");
 
@@ -110,10 +116,78 @@ class PatientAlertPortalServiceUnitTest {
 	}
 
 	@Test
+	void shouldBuildOneMessageAlertPerUnreadConversation() {
+		UserAccount patientUser = ServiceTestFixtures.user(1L, "patient", "Paciente", Role.PATIENT);
+		UserAccount professionalUser = ServiceTestFixtures.user(2L, "doctor", "Maria Saez", Role.PROFESSIONAL);
+		Patient patient = ServiceTestFixtures.patient(10L, patientUser);
+		Professional professional = ServiceTestFixtures.professional(20L, professionalUser);
+		Message latestUnreadMessage = message(patient, professional, professionalUser, patientUser, LocalDateTime.now(), null);
+		Message previousUnreadMessage = message(patient, professional, professionalUser, patientUser, LocalDateTime.now().minusMinutes(5), null);
+
+		when(commonService.findUser("patient")).thenReturn(patientUser);
+		when(commonService.findPatient("patient")).thenReturn(patient);
+		when(prescriptionRepository.findByPatientIdAndActiveTrueAndExpiresAtBetweenOrderByIssuedAtAsc(
+			eq(10L), any(LocalDate.class), any(LocalDate.class)
+		)).thenReturn(List.of());
+		when(appointmentRepository.findByPatientIdAndStatusAndScheduledAtGreaterThanEqualOrderByScheduledAtAsc(
+			eq(10L), eq(AppointmentStatus.SCHEDULED), any(LocalDateTime.class)
+		)).thenReturn(List.of());
+		when(appointmentRepository.findByPatientIdAndStatusAndScheduledAtGreaterThanEqualOrderByScheduledAtAsc(
+			eq(10L), eq(AppointmentStatus.CANCELED), any(LocalDateTime.class)
+		)).thenReturn(List.of());
+		when(vaccineRepository.findByPatientIdAndAdministeredAtBetweenOrderByAdministeredAtDesc(
+			eq(10L), any(LocalDate.class), any(LocalDate.class)
+		)).thenReturn(List.of());
+		when(medicalTestRepository.findByPatientIdAndPerformedAtBetweenOrderByPerformedAtDesc(
+			eq(10L), any(LocalDateTime.class), any(LocalDateTime.class)
+		)).thenReturn(List.of());
+		when(medicalReportRepository.findByPatientIdAndCreatedAtBetweenOrderByCreatedAtDesc(
+			eq(10L), any(LocalDateTime.class), any(LocalDateTime.class)
+		)).thenReturn(List.of());
+		when(messageRepository.findByRecipientUserIdAndReadAtIsNullOrderBySentAtDesc(1L)).thenReturn(List.of(latestUnreadMessage, previousUnreadMessage));
+
+		List<PatientAlertDto> alerts = patientAlertPortalService.getPatientAlerts("patient");
+
+		assertThat(alerts).hasSize(1);
+		PatientAlertDto messageAlert = alerts.get(0);
+		assertThat(messageAlert.type()).isEqualTo("MENSAJE");
+		assertThat(messageAlert.title()).isEqualTo("Nuevo mensaje de Maria Saez");
+		assertThat(messageAlert.description()).isEqualTo("2 mensajes sin leer");
+		assertThat(messageAlert.professionalName()).isEqualTo("Maria Saez");
+	}
+
+	@Test
 	void shouldReturnNoAlertsForAdminUsers() {
 		UserAccount admin = ServiceTestFixtures.user(3L, "admin", "Admin", Role.ADMIN);
 		when(commonService.findUser("admin")).thenReturn(admin);
 
 		assertThat(patientAlertPortalService.getPatientAlerts("admin")).isEmpty();
+	}
+
+	@Test
+	void shouldReturnNoAlertsForProfessionalUsers() {
+		UserAccount professional = ServiceTestFixtures.user(2L, "doctor", "Doctor", Role.PROFESSIONAL);
+		when(commonService.findUser("doctor")).thenReturn(professional);
+
+		assertThat(patientAlertPortalService.getPatientAlerts("doctor")).isEmpty();
+	}
+
+	private Message message(
+		Patient patient,
+		Professional professional,
+		UserAccount sender,
+		UserAccount recipient,
+		LocalDateTime sentAt,
+		LocalDateTime readAt
+	) {
+		Message message = new Message();
+		message.setPatient(patient);
+		message.setProfessional(professional);
+		message.setSenderUser(sender);
+		message.setRecipientUser(recipient);
+		message.setContent("Mensaje");
+		message.setSentAt(sentAt);
+		message.setReadAt(readAt);
+		return message;
 	}
 }

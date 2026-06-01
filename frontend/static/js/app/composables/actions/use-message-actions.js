@@ -12,6 +12,7 @@ export function useMessageActions(state, {
 	resetActionMessages,
 	runSubmit,
 	loadMessageThreads,
+	loadAlerts,
 	selectedPatientName,
 	selectedProfessionalName,
 	messageThreadKey
@@ -40,6 +41,9 @@ export function useMessageActions(state, {
 		try {
 			state.messages = pageContent(await getMessagesPage({ patientId, professionalId }));
 			await loadMessageThreads();
+			if (isPatient()) {
+				await loadAlerts();
+			}
 			await scrollMessagesToBottom();
 		} catch (error) {
 			state.messages = [];

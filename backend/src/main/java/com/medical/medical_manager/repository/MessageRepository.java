@@ -6,6 +6,7 @@ import java.util.List;
 
 public interface MessageRepository extends JpaRepository<Message, Long> {
 	List<Message> findByPatientIdOrderBySentAtDesc(Long patientId);
+	List<Message> findByRecipientUserIdAndReadAtIsNullOrderBySentAtDesc(Long recipientUserId);
 	List<Message> findByProfessionalIdOrderBySentAtDesc(Long professionalId);
 	List<Message> findByPatientIdAndProfessionalIdOrderBySentAtAsc(Long patientId, Long professionalId);
 	long countByRecipientUserIdAndReadAtIsNull(Long recipientUserId);

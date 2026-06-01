@@ -143,6 +143,7 @@ export function usePortalDisplay(state, { isPatient }) {
 		: "";
 	const messageContactOptions = () => isPatient() ? state.professionals : state.patients;
 	const formatMessageContact = (contact) => isPatient() ? formatProfessionalSummary(contact) : formatPatientSummary(contact);
+	const unreadMessageThreadCount = () => state.messageThreads.filter((thread) => Number(thread.unreadCount || 0) > 0).length;
 	const visibleItems = (listKey, records) => records.slice(0, state.visibleListCounts[listKey] || LIST_PAGE_SIZE);
 	const hasMoreItems = (listKey, records) => records.length > (state.visibleListCounts[listKey] || LIST_PAGE_SIZE);
 
@@ -207,6 +208,7 @@ export function usePortalDisplay(state, { isPatient }) {
 		selectedMessageThreadKey,
 		messageContactOptions,
 		formatMessageContact,
+		unreadMessageThreadCount,
 		visibleItems,
 		hasMoreItems,
 		showMoreItems,

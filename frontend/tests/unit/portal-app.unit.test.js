@@ -121,19 +121,6 @@ function patientSummary(overrides = {}) {
 	};
 }
 
-function alert(overrides = {}) {
-	return {
-		type: "RECETA",
-		title: "Receta próxima a caducar",
-		description: "Ibuprofeno",
-		professionalName: null,
-		patientName: "Paciente Demo",
-		date: "2026-06-05T00:00:00",
-		severity: "WARNING",
-		...overrides
-	};
-}
-
 function page(content = []) {
 	return {
 		content,
@@ -330,7 +317,7 @@ describe("portal Vue app unit tests", () => {
 		expect(container.textContent).toContain("No se pudo cargar el portal");
 	});
 
-	test("shouldRefreshAlertsAfterCreatingPrescription", async () => {
+	test("shouldNotLoadAlertsAfterProfessionalCreatesPrescription", async () => {
 		api.getMe.mockResolvedValue({ username: "doctor", fullName: "Doctor Demo", role: "PROFESSIONAL" });
 		api.getProfile.mockResolvedValue(defaultProfile({
 			username: "doctor",
@@ -342,9 +329,6 @@ describe("portal Vue app unit tests", () => {
 			patientName: "Paciente Demo",
 			expiresAt: "2026-06-05"
 		}));
-		api.getAlertsPage
-			.mockResolvedValueOnce(page())
-			.mockResolvedValueOnce(page([alert()]));
 
 		const { container } = mountPortal("/recetas");
 		await waitForContent(container, "Crear receta");
@@ -360,7 +344,7 @@ describe("portal Vue app unit tests", () => {
 		container.querySelectorAll("form")[2].dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
 		await waitForExpectation(() => expect(api.createPrescription).toHaveBeenCalledOnce());
 
-		expect(api.getAlertsPage).toHaveBeenCalledTimes(2);
+		expect(api.getAlertsPage).not.toHaveBeenCalled();
 	});
 
 	test("shouldConfirmAppointmentCancellationWithAppDialog", async () => {
