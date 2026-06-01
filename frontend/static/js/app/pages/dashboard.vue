@@ -144,7 +144,12 @@ export default {
 					/>
 
 					<article class="card professional-upcoming-card">
-						<h2>Próximas citas</h2>
+						<div class="card-heading">
+							<h2>Próximas citas</h2>
+							<p-button class="button secondary-button small-button" type="button" @click="setPage(PAGES.appointments, ROUTES.appointments)" unstyled>
+								Ver todas
+							</p-button>
+						</div>
 						<ul class="list" v-if="upcomingProfessionalAppointments().length">
 							<li v-for="item in upcomingProfessionalAppointments()" :key="item.id">
 								<div class="line">
@@ -154,6 +159,11 @@ export default {
 								<div class="meta">Fecha: {{ formatDate(item.scheduledAt) }} | Hora: {{ formatTime(item.scheduledAt) }}</div>
 								<div class="meta">Paciente: {{ item.patientName }}</div>
 								<div class="meta" v-if="item.notes">{{ item.notes }}</div>
+								<div class="list-actions">
+									<p-button class="button secondary-button small-button" type="button" @click="openPatientHistory(item.patientId)" unstyled>
+										Ver paciente
+									</p-button>
+								</div>
 							</li>
 						</ul>
 						<p class="empty" v-else>No hay próximas citas programadas.</p>

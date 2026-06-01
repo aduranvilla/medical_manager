@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 
 public record AppointmentDto(
 	Long id,
+	Long patientId,
 	String patientName,
 	String professionalName,
 	LocalDateTime scheduledAt,

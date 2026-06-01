@@ -75,7 +75,7 @@ public class PatientAlertPortalService {
 		addPatientPrescriptionAlerts(alerts, patientId, today);
 		addPatientAppointmentAlerts(alerts, patientId, today, now);
 		addPatientClinicalAlerts(alerts, patientId, today, now);
-		sortPatientAlerts(alerts);
+		sortAlerts(alerts);
 		return alerts;
 	}
 
@@ -89,7 +89,7 @@ public class PatientAlertPortalService {
 		addProfessionalAppointmentAlerts(alerts, professionalId, today);
 		addProfessionalPrescriptionAlerts(alerts, professionalId, today);
 		addProfessionalClinicalAlerts(alerts, professionalId, today, now);
-		sortProfessionalAlerts(alerts);
+		sortAlerts(alerts);
 		return alerts;
 	}
 
@@ -136,16 +136,16 @@ public class PatientAlertPortalService {
 				patientId,
 				AppointmentStatus.CANCELED,
 				today.atStartOfDay()
-			);
+		);
 		for (Appointment appointment : canceledAppointments) {
 			alerts.add(new PatientAlertDto(
-					"CANCELADA",
-					"Cita cancelada",
-					appointment.getReason(),
-					appointment.getProfessional().getUserAccount().getFullName(),
-					null,
-					appointment.getScheduledAt(),
-					"DANGER"
+				"CANCELADA",
+				"Cita cancelada",
+				appointment.getReason(),
+				appointment.getProfessional().getUserAccount().getFullName(),
+				null,
+				appointment.getScheduledAt(),
+				"DANGER"
 			));
 		}
 	}
@@ -158,115 +158,115 @@ public class PatientAlertPortalService {
 
 	private void addPatientVaccineAlerts(List<PatientAlertDto> alerts, Long patientId, LocalDate today) {
 		List<Vaccine> vaccines = vaccineRepository.findByPatientIdAndAdministeredAtBetweenOrderByAdministeredAtDesc(
-				patientId,
-				today.minusDays(RECENT_ALERT_DAYS),
-				today
+			patientId,
+			today.minusDays(RECENT_ALERT_DAYS),
+			today
 		);
 		for (Vaccine vaccine : vaccines) {
 			alerts.add(new PatientAlertDto(
-					"VACUNA",
-					"Vacuna suministrada",
-					vaccine.getName(),
-					vaccine.getProfessional().getUserAccount().getFullName(),
-					null,
-					vaccine.getAdministeredAt().atStartOfDay(),
-					"INFO"
+				"VACUNA",
+				"Vacuna suministrada",
+				vaccine.getName(),
+				vaccine.getProfessional().getUserAccount().getFullName(),
+				null,
+				vaccine.getAdministeredAt().atStartOfDay(),
+				"INFO"
 			));
 		}
 	}
 
 	private void addPatientMedicalTestAlerts(List<PatientAlertDto> alerts, Long patientId, LocalDateTime now) {
 		List<MedicalTest> medicalTests = medicalTestRepository.findByPatientIdAndPerformedAtBetweenOrderByPerformedAtDesc(
-				patientId,
-				now.minusDays(RECENT_ALERT_DAYS),
-				now
+			patientId,
+			now.minusDays(RECENT_ALERT_DAYS),
+			now
 		);
 		for (MedicalTest medicalTest : medicalTests) {
 			alerts.add(new PatientAlertDto(
-					"PRUEBA",
-					"Nueva prueba registrada",
-					medicalTest.getTestName(),
-					medicalTest.getProfessional().getUserAccount().getFullName(),
-					null,
-					medicalTest.getPerformedAt(),
-					"INFO"
+				"PRUEBA",
+				"Nueva prueba registrada",
+				medicalTest.getTestName(),
+				medicalTest.getProfessional().getUserAccount().getFullName(),
+				null,
+				medicalTest.getPerformedAt(),
+				"INFO"
 			));
 		}
 	}
 
 	private void addPatientMedicalReportAlerts(List<PatientAlertDto> alerts, Long patientId, LocalDateTime now) {
 		List<MedicalReport> reports = medicalReportRepository.findByPatientIdAndCreatedAtBetweenOrderByCreatedAtDesc(
-				patientId,
-				now.minusDays(RECENT_ALERT_DAYS),
-				now
+			patientId,
+			now.minusDays(RECENT_ALERT_DAYS),
+			now
 		);
 		for (MedicalReport report : reports) {
 			alerts.add(new PatientAlertDto(
-					"INFORME",
-					"Nuevo informe creado",
-					report.getDiagnosis(),
-					report.getProfessional().getUserAccount().getFullName(),
-					null,
-					report.getCreatedAt(),
-					"INFO"
+				"INFORME",
+				"Nuevo informe creado",
+				report.getDiagnosis(),
+				report.getProfessional().getUserAccount().getFullName(),
+				null,
+				report.getCreatedAt(),
+				"INFO"
 			));
 		}
 	}
 
 	private void addProfessionalAppointmentAlerts(List<PatientAlertDto> alerts, Long professionalId, LocalDate today) {
 		List<Appointment> todayAppointments =
-				appointmentRepository.findByProfessionalIdAndStatusAndScheduledAtGreaterThanEqualAndScheduledAtLessThanOrderByScheduledAtAsc(
-						professionalId,
-						AppointmentStatus.SCHEDULED,
-						today.atStartOfDay(),
-						today.plusDays(1).atStartOfDay()
-				);
+			appointmentRepository.findByProfessionalIdAndStatusAndScheduledAtGreaterThanEqualAndScheduledAtLessThanOrderByScheduledAtAsc(
+				professionalId,
+				AppointmentStatus.SCHEDULED,
+				today.atStartOfDay(),
+				today.plusDays(1).atStartOfDay()
+			);
 		for (Appointment appointment : todayAppointments) {
 			alerts.add(new PatientAlertDto(
-					"CITA",
-					"Paciente de hoy",
-					appointment.getReason(),
-					null,
-					appointment.getPatient().getUserAccount().getFullName(),
-					appointment.getScheduledAt(),
-					"INFO"
+				"CITA",
+				"Paciente de hoy",
+				appointment.getReason(),
+				null,
+				appointment.getPatient().getUserAccount().getFullName(),
+				appointment.getScheduledAt(),
+				"INFO"
 			));
 		}
 
 		List<Appointment> canceledAppointments =
-				appointmentRepository.findByProfessionalIdAndStatusAndScheduledAtGreaterThanEqualOrderByScheduledAtAsc(
-						professionalId,
-						AppointmentStatus.CANCELED,
-						today.atStartOfDay()
-				);
+			appointmentRepository.findByProfessionalIdAndStatusAndScheduledAtGreaterThanEqualOrderByScheduledAtAsc(
+				professionalId,
+				AppointmentStatus.CANCELED,
+				today.atStartOfDay()
+			);
 		for (Appointment appointment : canceledAppointments) {
 			alerts.add(new PatientAlertDto(
-					"CANCELADA",
-					"Cita cancelada",
-					appointment.getReason(),
-					null,
-					appointment.getPatient().getUserAccount().getFullName(),
-					appointment.getScheduledAt(),
-					"DANGER"
+				"CANCELADA",
+				"Cita cancelada",
+				appointment.getReason(),
+				null,
+				appointment.getPatient().getUserAccount().getFullName(),
+				appointment.getScheduledAt(),
+				"DANGER"
 			));
 		}
 	}
 
 	private void addProfessionalPrescriptionAlerts(List<PatientAlertDto> alerts, Long professionalId, LocalDate today) {
 		List<Prescription> prescriptions = prescriptionRepository.findByProfessionalIdAndActiveTrueAndExpiresAtBetweenOrderByIssuedAtAsc(
-				professionalId,
-				today,
-				today.plusDays(PRESCRIPTION_EXPIRING_DAYS)
+			professionalId,
+			today,
+			today.plusDays(PRESCRIPTION_EXPIRING_DAYS)
 		);
 		for (Prescription prescription : prescriptions) {
 			alerts.add(new PatientAlertDto(
-					"RECETA",
-					"Receta próxima a caducar",
-					prescription.getMedication(),
-					null,
-					prescription.getPatient().getUserAccount().getFullName(),
-					prescription.getExpiresAt().atStartOfDay(),
-					"WARNING"
+				"RECETA",
+				"Receta próxima a caducar",
+				prescription.getMedication(),
+				null,
+				prescription.getPatient().getUserAccount().getFullName(),
+				prescription.getExpiresAt().atStartOfDay(),
+				"WARNING"
 			));
 		}
 	}
@@ -279,83 +279,89 @@ public class PatientAlertPortalService {
 
 	private void addProfessionalMedicalReportAlerts(List<PatientAlertDto> alerts, Long professionalId, LocalDateTime now) {
 		List<MedicalReport> reports = medicalReportRepository.findByProfessionalIdAndCreatedAtBetweenOrderByCreatedAtDesc(
-				professionalId,
-				now.minusDays(PROFESSIONAL_RECENT_ALERT_DAYS),
-				now
+			professionalId,
+			now.minusDays(PROFESSIONAL_RECENT_ALERT_DAYS),
+			now
 		);
 		for (MedicalReport report : reports) {
 			alerts.add(new PatientAlertDto(
-					"INFORME",
-					"Nuevo informe creado",
-					report.getDiagnosis(),
-					null,
-					report.getPatient().getUserAccount().getFullName(),
-					report.getCreatedAt(),
-					"INFO"
+				"INFORME",
+				"Nuevo informe creado",
+				report.getDiagnosis(),
+				null,
+				report.getPatient().getUserAccount().getFullName(),
+				report.getCreatedAt(),
+				"INFO"
 			));
 		}
 	}
 
 	private void addProfessionalMedicalTestAlerts(List<PatientAlertDto> alerts, Long professionalId, LocalDateTime now) {
 		List<MedicalTest> medicalTests = medicalTestRepository.findByProfessionalIdAndPerformedAtBetweenOrderByPerformedAtDesc(
-				professionalId,
-				now.minusDays(PROFESSIONAL_RECENT_ALERT_DAYS),
-				now
+			professionalId,
+			now.minusDays(PROFESSIONAL_RECENT_ALERT_DAYS),
+			now
 		);
 		for (MedicalTest medicalTest : medicalTests) {
 			alerts.add(new PatientAlertDto(
-					"PRUEBA",
-					"Nueva prueba registrada",
-					medicalTest.getTestName(),
-					null,
-					medicalTest.getPatient().getUserAccount().getFullName(),
-					medicalTest.getPerformedAt(),
-					"INFO"
+				"PRUEBA",
+				"Nueva prueba registrada",
+				medicalTest.getTestName(),
+				null,
+				medicalTest.getPatient().getUserAccount().getFullName(),
+				medicalTest.getPerformedAt(),
+				"INFO"
 			));
 		}
 	}
 
 	private void addProfessionalVaccineAlerts(List<PatientAlertDto> alerts, Long professionalId, LocalDate today) {
 		List<Vaccine> vaccines = vaccineRepository.findByProfessionalIdAndAdministeredAtBetweenOrderByAdministeredAtDesc(
-				professionalId,
-				today.minusDays(PROFESSIONAL_RECENT_ALERT_DAYS),
-				today
+			professionalId,
+			today.minusDays(PROFESSIONAL_RECENT_ALERT_DAYS),
+			today
 		);
 		for (Vaccine vaccine : vaccines) {
 			alerts.add(new PatientAlertDto(
-					"VACUNA",
-					"Vacuna suministrada",
-					vaccine.getName(),
-					null,
-					vaccine.getPatient().getUserAccount().getFullName(),
-					vaccine.getAdministeredAt().atStartOfDay(),
-					"INFO"
+				"VACUNA",
+				"Vacuna suministrada",
+				vaccine.getName(),
+				null,
+				vaccine.getPatient().getUserAccount().getFullName(),
+				vaccine.getAdministeredAt().atStartOfDay(),
+				"INFO"
 			));
 		}
 	}
 
-	private void sortPatientAlerts(List<PatientAlertDto> alerts) {
-		alerts.sort((left, right) -> right.date().compareTo(left.date()));
-	}
-
-	private void sortProfessionalAlerts(List<PatientAlertDto> alerts) {
+	private void sortAlerts(List<PatientAlertDto> alerts) {
 		alerts.sort((left, right) -> {
-			boolean leftTodayAppointment = isTodayAppointmentAlert(left);
-			boolean rightTodayAppointment = isTodayAppointmentAlert(right);
-			if (leftTodayAppointment && !rightTodayAppointment) {
-				return -1;
+			int leftTypePriority = alertTypePriority(left.type());
+			int rightTypePriority = alertTypePriority(right.type());
+			if (leftTypePriority != rightTypePriority) {
+				return leftTypePriority - rightTypePriority;
 			}
-			if (!leftTodayAppointment && rightTodayAppointment) {
-				return 1;
-			}
-			if (leftTodayAppointment) {
+
+			if (isUpcomingAlertType(left.type())) {
 				return left.date().compareTo(right.date());
 			}
 			return right.date().compareTo(left.date());
 		});
 	}
 
-	private boolean isTodayAppointmentAlert(PatientAlertDto alert) {
-		return "Paciente de hoy".equals(alert.title());
+	private int alertTypePriority(String type) {
+		return switch (type) {
+			case "CITA" -> 0;
+			case "RECETA" -> 1;
+			case "CANCELADA" -> 2;
+			case "PRUEBA" -> 3;
+			case "INFORME" -> 4;
+			case "VACUNA" -> 5;
+			default -> 6;
+		};
+	}
+
+	private boolean isUpcomingAlertType(String type) {
+		return "CANCELADA".equals(type) || "CITA".equals(type) || "RECETA".equals(type);
 	}
 }

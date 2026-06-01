@@ -101,7 +101,10 @@ export function getAppointmentsPage(filters = {}) {
 }
 
 export function getAppointmentAvailableSlotsPage(filters = {}) {
-	return getPage(apiPath("/appointment-slots"), filters);
+	return getPage(apiPath("/appointment-slots"), {
+		size: 100,
+		...filters
+	});
 }
 
 export function getPrescriptionsPage(filters = {}) {

@@ -47,6 +47,20 @@ describe("portal API service unit tests", () => {
 		expect(fetchMock).toHaveBeenCalledWith("http://localhost:8080/api/v1/appointments?patientId=10", expect.any(Object));
 	});
 
+	test("shouldRequestAllAppointmentSlotsForTheSelectedDay", async () => {
+		const service = await loadService();
+		const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({
+			content: ["08:00", "19:45"]
+		}));
+
+		await service.getAppointmentAvailableSlotsPage({
+			professionalId: 20,
+			date: "2026-06-01"
+		});
+
+		expect(fetchMock).toHaveBeenCalledWith("/api/v1/appointment-slots?size=100&professionalId=20&date=2026-06-01", expect.any(Object));
+	});
+
 	test("shouldThrowApiErrorMessageWhenResponseIsNotOk", async () => {
 		const service = await loadService();
 		vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({

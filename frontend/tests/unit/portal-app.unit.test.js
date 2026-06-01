@@ -56,6 +56,7 @@ const fakePrimeVue = {
 
 function defaultProfile(overrides = {}) {
 	return {
+		id: 10,
 		username: "patient",
 		fullName: "Paciente Demo",
 		email: "patient@medical.local",
@@ -74,6 +75,8 @@ function defaultProfile(overrides = {}) {
 function appointment(overrides = {}) {
 	return {
 		id: 11,
+		patientId: 10,
+		patientName: "Paciente Demo",
 		reason: "Revision cardiologia",
 		status: "SCHEDULED",
 		scheduledAt: "2026-06-10T09:00:00",
@@ -245,7 +248,37 @@ describe("portal Vue app unit tests", () => {
 	});
 
 	test("shouldShowPatientClinicalHistoryUsingMockedApiServices", async () => {
-		api.getAppointmentsPage.mockResolvedValue(page([appointment()]));
+		api.getAppointmentsPage.mockResolvedValue(page([
+			appointment({
+				id: 12,
+				reason: "Cita cancelada",
+				status: "CANCELED",
+				scheduledAt: "2026-06-09T09:00:00"
+			}),
+			appointment({
+				id: 13,
+				reason: "Cita finalizada",
+				status: "COMPLETED",
+				scheduledAt: "2026-06-08T09:00:00"
+			}),
+			appointment({
+				id: 15,
+				reason: "Cita programada pasada",
+				status: "SCHEDULED",
+				scheduledAt: "2026-05-30T09:00:00"
+			}),
+			appointment({
+				reason: "Revision cardiologia",
+				status: "SCHEDULED",
+				scheduledAt: "2026-06-10T09:00:00"
+			}),
+			appointment({
+				id: 14,
+				reason: "Cita proxima",
+				status: "SCHEDULED",
+				scheduledAt: "2026-06-09T08:00:00"
+			})
+		]));
 		api.getPrescriptionsPage.mockResolvedValue(page([prescription()]));
 		api.getReportsPage.mockResolvedValue(page([medicalReport()]));
 
@@ -253,8 +286,14 @@ describe("portal Vue app unit tests", () => {
 		await waitForContent(container, "Revision cardiologia");
 
 		expect(container.textContent).toContain("Revision cardiologia");
+		expect(container.textContent).toContain("Cita proxima");
+		expect(container.textContent).toContain("Cita programada pasada");
 		expect(container.textContent).toContain("Ibuprofeno");
 		expect(container.textContent).toContain("Diagnostico demo");
+		expect(container.textContent.indexOf("Cita proxima")).toBeLessThan(container.textContent.indexOf("Revision cardiologia"));
+		expect(container.textContent.indexOf("Revision cardiologia")).toBeLessThan(container.textContent.indexOf("Cita programada pasada"));
+		expect(container.textContent.indexOf("Cita programada pasada")).toBeLessThan(container.textContent.indexOf("Cita cancelada"));
+		expect(container.textContent.indexOf("Cita cancelada")).toBeLessThan(container.textContent.indexOf("Cita finalizada"));
 		expect(api.getAppointmentsPage).toHaveBeenCalledOnce();
 		expect(api.getPrescriptionsPage).toHaveBeenCalledOnce();
 		expect(api.getReportsPage).toHaveBeenCalledOnce();
@@ -318,5 +357,80 @@ describe("portal Vue app unit tests", () => {
 
 		document.body.querySelector(".danger-confirm-button").click();
 		await waitForExpectation(() => expect(api.cancelAppointment).toHaveBeenCalledWith(11));
+	});
+
+	test("shouldShowPatientCalendarAppointmentsAsAppointmentCards", async () => {
+		api.getAppointmentsPage.mockResolvedValue(page([appointment({
+			reason: "Cita del calendario",
+			scheduledAt: "2026-05-31T09:00:00"
+		})]));
+
+		const { container } = mountPortal("/portal");
+		await waitForContent(container, "Próximas citas");
+
+		Array.from(container.querySelectorAll(".calendar-day"))
+			.find((button) => button.textContent.includes("31"))
+			.click();
+		await waitForContent(container, "31-05-2026");
+
+		expect(container.textContent).toContain("Cita del calendario");
+		expect(container.textContent).toContain("Hora: 09:00");
+		expect(container.textContent).toContain("Profesional: Doctora Ruiz");
+		expect(container.textContent).not.toContain("1 cita programada");
+	});
+
+	test("shouldLetProfessionalOpenAllAppointmentsAndPatientHistory", async () => {
+		api.getMe.mockResolvedValue({ username: "doctor", fullName: "Doctor Demo", role: "PROFESSIONAL" });
+		api.getProfile.mockResolvedValue(defaultProfile({
+			username: "doctor",
+			fullName: "Doctor Demo",
+			role: "PROFESSIONAL"
+		}));
+		api.getAppointmentsPage.mockResolvedValue(page([
+			appointment({
+				reason: "Cita filtrada",
+				scheduledAt: "2026-05-31T09:00:00"
+			}),
+			appointment({
+				id: 12,
+				reason: "Cita otro dia",
+				scheduledAt: "2026-06-10T09:00:00"
+			})
+		]));
+		api.getPatientsPage.mockResolvedValue(page([patientSummary()]));
+		api.getPatientDetails.mockResolvedValue(defaultProfile({
+			id: 10,
+			username: "patient",
+			fullName: "Paciente Demo",
+			role: "PATIENT"
+		}));
+
+		const { container } = mountPortal("/portal");
+		await waitForContent(container, "Próximas citas");
+
+		Array.from(container.querySelectorAll(".calendar-day"))
+			.find((button) => button.textContent.includes("31"))
+			.click();
+		await waitForContent(container, "1 cita programada");
+		Array.from(container.querySelectorAll("button"))
+			.find((button) => button.textContent.includes("Ver citas"))
+			.click();
+		await waitForContent(container, "Todas las citas");
+
+		expect(container.querySelector("input[type='date']").value).toBe("2026-05-31");
+		expect(container.textContent).toContain("Cita filtrada");
+		expect(container.textContent).not.toContain("Cita otro dia");
+
+		container.querySelector("input[type='date']").value = "";
+		container.querySelector("input[type='date']").dispatchEvent(new Event("input", { bubbles: true }));
+		await waitForContent(container, "Cita otro dia");
+
+		Array.from(container.querySelectorAll("button"))
+			.find((button) => button.textContent.includes("Ver paciente"))
+			.click();
+		await waitForContent(container, "DNI/NIE");
+
+		expect(container.textContent).not.toContain("Buscar paciente");
+		expect(api.getPatientDetails).toHaveBeenCalledWith(10);
 	});
 });

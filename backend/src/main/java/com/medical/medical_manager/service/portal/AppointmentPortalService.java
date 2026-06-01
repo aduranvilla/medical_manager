@@ -29,6 +29,7 @@ public class AppointmentPortalService {
 	private static final int APPOINTMENT_DURATION_MINUTES = 15;
 	private static final LocalTime FIRST_APPOINTMENT_TIME = LocalTime.of(8, 0);
 	private static final LocalTime LAST_APPOINTMENT_TIME = LocalTime.of(20, 0);
+	private static final String PATIENT_DAILY_APPOINTMENT_LIMIT_MESSAGE = "No puedes tener más de una cita activa el mismo día";
 
 	private final AppointmentRepository appointmentRepository;
 	private final PortalCommonService commonService;
@@ -84,7 +85,10 @@ public class AppointmentPortalService {
 	public List<String> getAvailableAppointmentSlots(String username, Long professionalId, LocalDate date) {
 		UserAccount user = commonService.findUser(username);
 		commonService.requireRole(user, Role.PATIENT, "Solo un paciente puede consultar disponibilidad de citas");
+		Patient patient = commonService.findPatient(username);
 		commonService.findProfessionalById(professionalId);
+
+		validatePatientHasNoPendingAppointmentForDay(patient.getId(), date.atStartOfDay());
 
 		List<Appointment> activeAppointments = findActiveAppointmentsForDay(professionalId, date);
 		LocalDateTime now = LocalDateTime.now();
@@ -108,6 +112,7 @@ public class AppointmentPortalService {
 
 		Patient patient = commonService.findPatient(username);
 		Professional professional = commonService.findProfessionalById(request.professionalId());
+		validatePatientHasNoPendingAppointmentForDay(patient.getId(), request.scheduledAt());
 		validateAppointmentSlotAvailable(professional.getId(), request.scheduledAt());
 
 		Appointment appointment = new Appointment();
@@ -151,6 +156,23 @@ public class AppointmentPortalService {
 		if (!isAppointmentSlotAvailable(findActiveAppointmentsForDay(professionalId, slotStart.toLocalDate()), slotStart, slotEnd)) {
 			throw new ResponseStatusException(BAD_REQUEST, "El profesional ya tiene una cita activa en esa franja horaria");
 		}
+	}
+
+	private void validatePatientHasNoPendingAppointmentForDay(Long patientId, LocalDateTime scheduledAt) {
+		if (hasPendingPatientAppointmentForDay(patientId, scheduledAt.toLocalDate(), LocalDateTime.now())) {
+			throw new ResponseStatusException(BAD_REQUEST, PATIENT_DAILY_APPOINTMENT_LIMIT_MESSAGE);
+		}
+	}
+
+	private boolean hasPendingPatientAppointmentForDay(Long patientId, LocalDate date, LocalDateTime now) {
+		LocalDateTime dayStart = date.atStartOfDay();
+		LocalDateTime start = dayStart.isBefore(now) ? now : dayStart;
+		return !appointmentRepository.findByPatientIdAndStatusAndScheduledAtGreaterThanEqualAndScheduledAtLessThanOrderByScheduledAtAsc(
+			patientId,
+			AppointmentStatus.SCHEDULED,
+			start,
+			date.plusDays(1).atStartOfDay()
+		).isEmpty();
 	}
 
 	private List<Appointment> findActiveAppointmentsForDay(Long professionalId, LocalDate date) {
