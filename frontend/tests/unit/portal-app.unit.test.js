@@ -209,6 +209,28 @@ function setControlValue(control, value) {
 	control.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
+function padDatePart(value) {
+	return String(value).padStart(2, "0");
+}
+
+function currentCalendarDate(day = 10) {
+	const date = new Date();
+	const year = date.getFullYear();
+	const month = date.getMonth() + 1;
+	return {
+		day,
+		inputValue: `${year}-${padDatePart(month)}-${padDatePart(day)}`,
+		label: `${padDatePart(day)}-${padDatePart(month)}-${year}`,
+		scheduledAt: `${year}-${padDatePart(month)}-${padDatePart(day)}T09:00:00`
+	};
+}
+
+function clickCalendarDay(container, day) {
+	const dayButton = Array.from(container.querySelectorAll(".calendar-day"))
+		.find((button) => button.querySelector("span")?.textContent === String(day) && !button.classList.contains("outside-month"));
+	dayButton.click();
+}
+
 describe("portal Vue app unit tests", () => {
 	beforeEach(() => {
 		document.body.innerHTML = "";
@@ -360,18 +382,17 @@ describe("portal Vue app unit tests", () => {
 	});
 
 	test("shouldShowPatientCalendarAppointmentsAsAppointmentCards", async () => {
+		const calendarDate = currentCalendarDate();
 		api.getAppointmentsPage.mockResolvedValue(page([appointment({
 			reason: "Cita del calendario",
-			scheduledAt: "2026-05-31T09:00:00"
+			scheduledAt: calendarDate.scheduledAt
 		})]));
 
 		const { container } = mountPortal("/portal");
 		await waitForContent(container, "Próximas citas");
 
-		Array.from(container.querySelectorAll(".calendar-day"))
-			.find((button) => button.textContent.includes("31"))
-			.click();
-		await waitForContent(container, "31-05-2026");
+		clickCalendarDay(container, calendarDate.day);
+		await waitForContent(container, calendarDate.label);
 
 		expect(container.textContent).toContain("Cita del calendario");
 		expect(container.textContent).toContain("Hora: 09:00");
@@ -380,6 +401,8 @@ describe("portal Vue app unit tests", () => {
 	});
 
 	test("shouldLetProfessionalOpenAllAppointmentsAndPatientHistory", async () => {
+		const calendarDate = currentCalendarDate();
+		const otherCalendarDate = currentCalendarDate(11);
 		api.getMe.mockResolvedValue({ username: "doctor", fullName: "Doctor Demo", role: "PROFESSIONAL" });
 		api.getProfile.mockResolvedValue(defaultProfile({
 			username: "doctor",
@@ -389,12 +412,12 @@ describe("portal Vue app unit tests", () => {
 		api.getAppointmentsPage.mockResolvedValue(page([
 			appointment({
 				reason: "Cita filtrada",
-				scheduledAt: "2026-05-31T09:00:00"
+				scheduledAt: calendarDate.scheduledAt
 			}),
 			appointment({
 				id: 12,
 				reason: "Cita otro dia",
-				scheduledAt: "2026-06-10T09:00:00"
+				scheduledAt: otherCalendarDate.scheduledAt
 			})
 		]));
 		api.getPatientsPage.mockResolvedValue(page([patientSummary()]));
@@ -408,16 +431,14 @@ describe("portal Vue app unit tests", () => {
 		const { container } = mountPortal("/portal");
 		await waitForContent(container, "Próximas citas");
 
-		Array.from(container.querySelectorAll(".calendar-day"))
-			.find((button) => button.textContent.includes("31"))
-			.click();
+		clickCalendarDay(container, calendarDate.day);
 		await waitForContent(container, "1 cita programada");
 		Array.from(container.querySelectorAll("button"))
 			.find((button) => button.textContent.includes("Ver citas"))
 			.click();
 		await waitForContent(container, "Todas las citas");
 
-		expect(container.querySelector("input[type='date']").value).toBe("2026-05-31");
+		expect(container.querySelector("input[type='date']").value).toBe(calendarDate.inputValue);
 		expect(container.textContent).toContain("Cita filtrada");
 		expect(container.textContent).not.toContain("Cita otro dia");
 
