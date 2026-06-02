@@ -12,7 +12,7 @@ export default {
 <PageBackButton v-if="!state.loading && !state.error && state.currentPage === PAGES.patients" @back="setPage(PAGES.dashboard, ROUTES.dashboard)" />
 
 			<section class="grid patient-overview-grid" v-if="!state.loading && !state.error && state.currentPage === PAGES.patients">
-				<article class="card card-wide" v-if="isProfessional()">
+				<article class="card card-wide" v-if="isProfessional() && !state.hidePatientSearchCard">
 					<h2>Buscar paciente</h2>
 					<form class="form patient-search-form" @submit.prevent>
 						<label>
@@ -136,7 +136,7 @@ export default {
 				<article class="card card-wide" v-if="state.selectedPatientDetails">
 					<h2>Citas</h2>
 					<ul class="list" v-if="state.patientOverviewAppointments.length">
-						<li v-for="item in visibleItems('patientOverviewAppointments', state.patientOverviewAppointments)" :key="item.id">
+						<li v-for="item in visibleItems('patientOverviewAppointments', orderedPatientOverviewAppointments())" :key="item.id">
 							<div class="line">
 								<strong>{{ item.reason }}</strong>
 								<span class="status" :class="normalizeStatus(item.status)">{{ formatAppointmentStatus(item.status) }}</span>
@@ -145,7 +145,7 @@ export default {
 							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 						</li>
 					</ul>
-					<MoreResultsButton list-key="patientOverviewAppointments" :records="state.patientOverviewAppointments" />
+					<MoreResultsButton list-key="patientOverviewAppointments" :records="orderedPatientOverviewAppointments()" />
 					<p class="empty" v-if="!state.patientOverviewAppointments.length">No hay citas registradas.</p>
 				</article>
 

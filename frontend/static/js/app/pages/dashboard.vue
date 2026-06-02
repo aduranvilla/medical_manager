@@ -68,6 +68,7 @@ export default {
 						</div>
 						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.messages, ROUTES.messages)" unstyled>
 							Mensajes
+							<span class="button-count" v-if="unreadMessageThreadCount()">{{ unreadMessageThreadCount() }}</span>
 						</p-button>
 					</article>
 
@@ -131,6 +132,7 @@ export default {
 						</div>
 						<p-button class="button secondary-button" type="button" @click="setPage(PAGES.messages, ROUTES.messages)" unstyled>
 							Mensajes
+							<span class="button-count" v-if="unreadMessageThreadCount()">{{ unreadMessageThreadCount() }}</span>
 						</p-button>
 					</article>
 				</div>
@@ -144,7 +146,12 @@ export default {
 					/>
 
 					<article class="card professional-upcoming-card">
-						<h2>Próximas citas</h2>
+						<div class="card-heading">
+							<h2>Próximas citas</h2>
+							<p-button class="button secondary-button small-button" type="button" @click="setPage(PAGES.appointments, ROUTES.appointments)" unstyled>
+								Ver todas
+							</p-button>
+						</div>
 						<ul class="list" v-if="upcomingProfessionalAppointments().length">
 							<li v-for="item in upcomingProfessionalAppointments()" :key="item.id">
 								<div class="line">
@@ -154,39 +161,62 @@ export default {
 								<div class="meta">Fecha: {{ formatDate(item.scheduledAt) }} | Hora: {{ formatTime(item.scheduledAt) }}</div>
 								<div class="meta">Paciente: {{ item.patientName }}</div>
 								<div class="meta" v-if="item.notes">{{ item.notes }}</div>
+								<div class="list-actions">
+									<p-button class="button secondary-button small-button" type="button" @click="openPatientHistory(item.patientId)" unstyled>
+										Ver paciente
+									</p-button>
+								</div>
 							</li>
 						</ul>
 						<p class="empty" v-else>No hay próximas citas programadas.</p>
 					</article>
 				</div>
 
-				<article class="card card-wide patient-alerts-card" v-if="isProfessional()">
+				<article class="card professional-quick-notes-card" v-if="isProfessional()">
 					<div class="card-heading">
-						<h2>Mis avisos</h2>
-						<div class="patient-detail-actions">
-							<p-button class="button secondary-button small-button" type="button" @click="setPage(PAGES.alerts, ROUTES.alerts)" unstyled>
-								Ver todos
-							</p-button>
-							<div class="info-tooltip">
-								<p-button class="info-button" type="button" aria-label="Información sobre Mis avisos" unstyled>i</p-button>
-								<div class="tooltip-content" role="tooltip">
-									En esta tarjeta se mostrarán pacientes con cita de hoy, futuras citas canceladas, recetas que caducan en los próximos 10 días, e informes, pruebas y vacunas de los últimos 7 días.
-								</div>
+						<h2>Notas rápidas</h2>
+					</div>
+					<div class="quick-notes-layout">
+						<form class="form quick-notes-form" @submit.prevent="submitQuickNote">
+							<label>
+								<span>Nueva nota</span>
+								<textarea v-model="state.quickNoteForm.content" rows="5" :maxlength="QUICK_NOTE_CHARACTER_LIMIT" placeholder="Ej. Revisar resultados de analítica"></textarea>
+							</label>
+							<div class="quick-note-submit-area">
+								<div class="quick-note-character-count">{{ quickNoteCharacterCount() }}/{{ QUICK_NOTE_CHARACTER_LIMIT }}</div>
+								<p-button class="button" type="submit" :disabled="!state.quickNoteForm.content.trim()" unstyled>
+									Guardar nota
+								</p-button>
+							</div>
+						</form>
+						<div class="quick-notes-panel">
+							<ul class="list quick-notes-list" v-if="visibleQuickNotes().length">
+								<li v-for="note in visibleQuickNotes()" :key="note.id" :class="{ 'quick-note-done': note.done }">
+									<div class="line">
+										<strong class="quick-note-date">{{ formatShortDateTime(note.createdAt) }}</strong>
+										<div class="quick-note-actions">
+											<p-button class="button secondary-button small-button quick-note-done-button" type="button" @click="toggleQuickNoteDone(note.id)" unstyled>
+												{{ note.done ? 'Reabrir' : 'Marcar hecha' }}
+											</p-button>
+											<p-button class="button secondary-button danger-button small-button" type="button" @click="removeQuickNote(note.id)" unstyled>
+												Borrar
+											</p-button>
+										</div>
+									</div>
+									<div class="meta quick-note-content">{{ note.content }}</div>
+								</li>
+							</ul>
+							<p class="empty" v-else>No hay notas rápidas.</p>
+							<div class="quick-notes-pagination" v-if="hasNewerQuickNotes() || hasOlderQuickNotes()">
+								<p-button class="button secondary-button small-button" type="button" @click="showNewerQuickNotes" :disabled="!hasNewerQuickNotes()" unstyled>
+									Mostrar recientes
+								</p-button>
+								<p-button class="button secondary-button small-button" type="button" @click="showOlderQuickNotes" :disabled="!hasOlderQuickNotes()" unstyled>
+									Mostrar anteriores
+								</p-button>
 							</div>
 						</div>
 					</div>
-					<ul class="list" v-if="dashboardAlerts().length">
-						<li v-for="item in dashboardAlerts()" :key="item.type + item.date + item.title">
-							<div class="line">
-								<strong>{{ item.title }}</strong>
-								<span class="status" :class="item.severity.toLowerCase()">{{ item.type }}</span>
-							</div>
-							<div class="meta">{{ formatDate(item.date) }} <span v-if="item.type !== 'RECETA' && formatTime(item.date)">| Hora: {{ formatTime(item.date) }}</span></div>
-							<div class="meta">{{ item.description }}</div>
-							<div class="meta" v-if="item.patientName">Paciente: {{ item.patientName }}</div>
-						</li>
-					</ul>
-					<p class="empty" v-else>No hay avisos importantes.</p>
 				</article>
 
 				<div class="patient-side-column" v-if="isPatient()">
@@ -198,7 +228,12 @@ export default {
 					/>
 
 					<article class="card patient-upcoming-card">
-						<h2>Próximas citas</h2>
+						<div class="card-heading">
+							<h2>Próximas citas</h2>
+							<p-button class="button secondary-button small-button" type="button" @click="setPage(PAGES.appointments, ROUTES.appointments)" unstyled>
+								Ver todas
+							</p-button>
+						</div>
 						<ul class="list" v-if="upcomingProfessionalAppointments().length">
 							<li v-for="item in upcomingProfessionalAppointments()" :key="item.id">
 								<div class="line">
@@ -224,7 +259,7 @@ export default {
 							<div class="info-tooltip">
 								<p-button class="info-button" type="button" aria-label="Información sobre Mis avisos" unstyled>i</p-button>
 								<div class="tooltip-content" role="tooltip">
-									En esta tarjeta se mostrarán recetas que caducan en los próximos 10 días, citas programadas, futuras citas canceladas y vacunas, pruebas e informes de los últimos 10 días.
+									En esta tarjeta se mostrarán mensajes no leídos, recetas que caducan en los próximos 10 días, citas programadas, futuras citas canceladas y vacunas, pruebas e informes de los últimos 10 días.
 								</div>
 							</div>
 						</div>
@@ -233,7 +268,7 @@ export default {
 						<li v-for="item in dashboardAlerts()" :key="item.type + item.date + item.title">
 							<div class="line">
 								<strong>{{ item.title }}</strong>
-								<span class="status" :class="item.severity.toLowerCase()">{{ item.type }}</span>
+								<span class="status" :class="[item.severity.toLowerCase(), { 'message-status': item.type === 'MENSAJE' }]">{{ item.type }}</span>
 							</div>
 							<div class="meta">{{ formatDate(item.date) }} <span v-if="item.type !== 'RECETA' && formatTime(item.date)">| Hora: {{ formatTime(item.date) }}</span></div>
 							<div class="meta">{{ item.description }}</div>

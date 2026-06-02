@@ -15,11 +15,6 @@ public interface MedicalTestRepository extends JpaRepository<MedicalTest, Long> 
 		LocalDateTime start,
 		LocalDateTime end
 	);
-	List<MedicalTest> findByProfessionalIdAndPerformedAtBetweenOrderByPerformedAtDesc(
-		Long professionalId,
-		LocalDateTime start,
-		LocalDateTime end
-	);
 	void deleteByPatientId(Long patientId);
 	void deleteByProfessionalId(Long professionalId);
 }

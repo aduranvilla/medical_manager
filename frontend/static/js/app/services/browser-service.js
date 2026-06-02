@@ -1,7 +1,3 @@
-export function confirmAction(message) {
-	return window.confirm(message);
-}
-
 export function redirectTo(url) {
 	window.location.href = url;
 }

@@ -19,6 +19,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -51,11 +52,14 @@ class AppointmentPortalServiceUnitTest {
 			ServiceTestFixtures.user(2L, "doctor", "Doctor", Role.PROFESSIONAL)
 		);
 		LocalDateTime scheduledAt = LocalDateTime.now().plusDays(5).withHour(9).withMinute(0).withSecond(0).withNano(0);
-		AppointmentDto expectedDto = new AppointmentDto(99L, "Paciente", "Doctor", scheduledAt, "SCHEDULED", "Revision", null);
+		AppointmentDto expectedDto = new AppointmentDto(99L, 10L, "Paciente", "Doctor", scheduledAt, "SCHEDULED", "Revision", null);
 
 		when(commonService.findUser("patient")).thenReturn(patientUser);
 		when(commonService.findPatient("patient")).thenReturn(patient);
 		when(commonService.findProfessionalById(20L)).thenReturn(professional);
+		when(appointmentRepository.findByPatientIdAndStatusAndScheduledAtGreaterThanEqualAndScheduledAtLessThanOrderByScheduledAtAsc(
+			any(), any(), any(), any()
+		)).thenReturn(List.of());
 		when(appointmentRepository.findByProfessionalIdAndStatusAndScheduledAtBetweenOrderByScheduledAtAsc(
 			any(), any(), any(), any()
 		)).thenReturn(List.of());
@@ -93,6 +97,9 @@ class AppointmentPortalServiceUnitTest {
 		when(commonService.findUser("patient")).thenReturn(patientUser);
 		when(commonService.findPatient("patient")).thenReturn(patient);
 		when(commonService.findProfessionalById(20L)).thenReturn(professional);
+		when(appointmentRepository.findByPatientIdAndStatusAndScheduledAtGreaterThanEqualAndScheduledAtLessThanOrderByScheduledAtAsc(
+			any(), any(), any(), any()
+		)).thenReturn(List.of());
 		when(appointmentRepository.findByProfessionalIdAndStatusAndScheduledAtBetweenOrderByScheduledAtAsc(
 			any(), any(), any(), any()
 		)).thenReturn(List.of(existing));
@@ -103,5 +110,56 @@ class AppointmentPortalServiceUnitTest {
 		))
 				.isInstanceOf(ResponseStatusException.class)
 				.hasMessageContaining("El profesional ya tiene una cita activa");
+	}
+
+	@Test
+	void shouldRejectAppointmentWhenPatientAlreadyHasPendingAppointmentThatDay() {
+		UserAccount patientUser = ServiceTestFixtures.user(1L, "patient", "Paciente", Role.PATIENT);
+		Patient patient = ServiceTestFixtures.patient(10L, patientUser);
+		Professional professional = ServiceTestFixtures.professional(
+			20L,
+			ServiceTestFixtures.user(2L, "doctor", "Doctor", Role.PROFESSIONAL)
+		);
+		LocalDateTime scheduledAt = LocalDateTime.now().plusDays(5).withHour(10).withMinute(0).withSecond(0).withNano(0);
+		Appointment existing = new Appointment();
+		existing.setScheduledAt(scheduledAt.withHour(9));
+
+		when(commonService.findUser("patient")).thenReturn(patientUser);
+		when(commonService.findPatient("patient")).thenReturn(patient);
+		when(commonService.findProfessionalById(20L)).thenReturn(professional);
+		when(appointmentRepository.findByPatientIdAndStatusAndScheduledAtGreaterThanEqualAndScheduledAtLessThanOrderByScheduledAtAsc(
+			any(), any(), any(), any()
+		)).thenReturn(List.of(existing));
+
+		assertThatThrownBy(() -> appointmentPortalService.requestAppointment(
+			"patient",
+			new CreateAppointmentRequest(20L, scheduledAt, "Revision", null)
+		))
+				.isInstanceOf(ResponseStatusException.class)
+				.hasMessageContaining("No puedes tener más de una cita activa el mismo día");
+	}
+
+	@Test
+	void shouldRejectAvailableSlotsWhenPatientAlreadyHasPendingAppointmentThatDay() {
+		UserAccount patientUser = ServiceTestFixtures.user(1L, "patient", "Paciente", Role.PATIENT);
+		Patient patient = ServiceTestFixtures.patient(10L, patientUser);
+		Professional professional = ServiceTestFixtures.professional(
+			20L,
+			ServiceTestFixtures.user(2L, "doctor", "Doctor", Role.PROFESSIONAL)
+		);
+		LocalDate date = LocalDate.now().plusDays(5);
+		Appointment existing = new Appointment();
+		existing.setScheduledAt(date.atTime(9, 0));
+
+		when(commonService.findUser("patient")).thenReturn(patientUser);
+		when(commonService.findPatient("patient")).thenReturn(patient);
+		when(commonService.findProfessionalById(20L)).thenReturn(professional);
+		when(appointmentRepository.findByPatientIdAndStatusAndScheduledAtGreaterThanEqualAndScheduledAtLessThanOrderByScheduledAtAsc(
+			any(), any(), any(), any()
+		)).thenReturn(List.of(existing));
+
+		assertThatThrownBy(() -> appointmentPortalService.getAvailableAppointmentSlots("patient", 20L, date))
+				.isInstanceOf(ResponseStatusException.class)
+				.hasMessageContaining("No puedes tener más de una cita activa el mismo día");
 	}
 }

@@ -96,11 +96,6 @@ class PortalUiE2ETest extends E2ETestSupport {
 
 		openPortalPage("/mensajeria");
 		waitForText(messageContent);
-
-		openPortalPage("/avisos");
-		waitForText(medication);
-		waitForText(testName);
-		waitForText(vaccineName);
 	}
 
 	@Test

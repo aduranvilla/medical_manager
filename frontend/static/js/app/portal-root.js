@@ -1,5 +1,5 @@
 import { onMounted, provide, reactive } from "vue";
-import { PAGES, ROUTES } from "./core/constants.js";
+import { PAGES, QUICK_NOTE_CHARACTER_LIMIT, ROUTES } from "./core/constants.js";
 import {
 	formatAppointmentStatus,
 	formatDate,
@@ -8,6 +8,7 @@ import {
 	formatPatientSummary,
 	formatProfessionalSummary,
 	formatRole,
+	formatShortDateTime,
 	formatTime,
 	normalizeStatus
 } from "./utils/formatters.js";
@@ -29,13 +30,33 @@ export function usePortalRoot() {
 		fillProfileForm: forms.fillProfileForm
 	});
 	const display = usePortalDisplay(state, session);
+
+	const requestConfirm = ({
+		title = "Confirmar acción",
+		message,
+		confirmLabel = "Confirmar",
+		cancelLabel = "Cancelar",
+		variant = "default"
+	}) => new Promise((resolve) => {
+		state.confirmDialog = {
+			open: true,
+			title,
+			message,
+			confirmLabel,
+			cancelLabel,
+			variant,
+			resolver: resolve
+		};
+	});
+
 	const actions = usePortalActions(state, {
 		...session,
 		...forms,
 		...loaders,
 		selectedPatientName: display.selectedPatientName,
 		selectedProfessionalName: display.selectedProfessionalName,
-		messageThreadKey: display.messageThreadKey
+		messageThreadKey: display.messageThreadKey,
+		requestConfirm
 	});
 
 	const resetPageSelections = () => {
@@ -51,6 +72,26 @@ export function usePortalRoot() {
 		window.history.pushState({}, "", path);
 	};
 
+	const openPatientHistory = async (patientId) => {
+		setPage(PAGES.patients, ROUTES.patients);
+		state.hidePatientSearchCard = true;
+		await loaders.loadPatientOverview(patientId);
+	};
+
+	const openAppointmentsForDate = (date) => {
+		setPage(PAGES.appointments, ROUTES.appointments);
+		state.appointmentFilters.date = date;
+	};
+
+	const closeConfirmDialog = (confirmed) => {
+		const resolver = state.confirmDialog.resolver;
+		state.confirmDialog.open = false;
+		state.confirmDialog.resolver = null;
+		if (resolver) {
+			resolver(confirmed);
+		}
+	};
+
 	onMounted(async () => {
 		window.addEventListener("popstate", () => {
 			session.resetActionMessages();
@@ -60,6 +101,7 @@ export function usePortalRoot() {
 
 		try {
 			await loaders.loadPortalData();
+			actions.loadQuickNotes();
 		} catch (error) {
 			state.error = error.message;
 		} finally {
@@ -69,6 +111,7 @@ export function usePortalRoot() {
 
 	const portalContext = {
 		PAGES,
+		QUICK_NOTE_CHARACTER_LIMIT,
 		ROUTES,
 		state,
 		normalizeStatus,
@@ -79,8 +122,13 @@ export function usePortalRoot() {
 		formatPatientSummary,
 		formatProfessionalSummary,
 		formatDate,
+		formatShortDateTime,
 		formatTime,
 		setPage,
+		openPatientHistory,
+		openAppointmentsForDate,
+		closeConfirmDialog,
+		requestConfirm,
 		...session,
 		...forms,
 		...loaders,

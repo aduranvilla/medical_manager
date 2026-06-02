@@ -1,4 +1,5 @@
 /* Page-specific layouts */
+.appointment-filter-card,
 .professional-filter-card,
 .medical-tests-filter-card {
 	grid-column: 1 / -1;
@@ -50,6 +51,12 @@
 
 .appointment-page-grid {
 	grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+}
+
+.appointment-filter-actions {
+	grid-column: 1 / -1;
+	display: flex;
+	justify-content: center;
 }
 
 .appointment-calendar-card {

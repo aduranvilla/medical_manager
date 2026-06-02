@@ -18,22 +18,17 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 		AppointmentStatus status,
 		LocalDateTime start
 	);
+	List<Appointment> findByPatientIdAndStatusAndScheduledAtGreaterThanEqualAndScheduledAtLessThanOrderByScheduledAtAsc(
+		Long patientId,
+		AppointmentStatus status,
+		LocalDateTime start,
+		LocalDateTime end
+	);
 	List<Appointment> findByProfessionalIdAndStatusAndScheduledAtBetweenOrderByScheduledAtAsc(
 		Long professionalId,
 		AppointmentStatus status,
 		LocalDateTime start,
 		LocalDateTime end
-	);
-	List<Appointment> findByProfessionalIdAndStatusAndScheduledAtGreaterThanEqualAndScheduledAtLessThanOrderByScheduledAtAsc(
-		Long professionalId,
-		AppointmentStatus status,
-		LocalDateTime start,
-		LocalDateTime end
-	);
-	List<Appointment> findByProfessionalIdAndStatusAndScheduledAtGreaterThanEqualOrderByScheduledAtAsc(
-		Long professionalId,
-		AppointmentStatus status,
-		LocalDateTime start
 	);
 	List<Appointment> findByStatusAndScheduledAtBetweenOrderByScheduledAtAsc(
 		AppointmentStatus status,

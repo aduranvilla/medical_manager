@@ -97,6 +97,15 @@ export function usePortalLoaders(state, {
 		}
 	};
 
+	const loadAlerts = async () => {
+		if (!isPatient()) {
+			state.alerts = [];
+			return;
+		}
+
+		state.alerts = pageContent(await getAlertsPage());
+	};
+
 	const loadAppointmentAvailableSlots = async () => {
 		state.appointmentSlotError = null;
 		state.appointmentForm.time = "";
@@ -175,7 +184,7 @@ export function usePortalLoaders(state, {
 			state.patients = pageContent(await getPatientsPage());
 		}
 
-		state.alerts = pageContent(await getAlertsPage());
+		await loadAlerts();
 		await loadMessageThreads();
 
 		fillProfileForm(await getProfile());
@@ -189,6 +198,7 @@ export function usePortalLoaders(state, {
 		loadMedicalReportResults,
 		loadVaccineResults,
 		loadMessageThreads,
+		loadAlerts,
 		loadAppointmentAvailableSlots,
 		loadPatientOverview,
 		loadPortalData

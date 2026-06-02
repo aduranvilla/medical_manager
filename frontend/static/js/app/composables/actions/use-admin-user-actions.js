@@ -3,14 +3,14 @@ import {
 	deleteAdminUser,
 	updateAdminUser
 } from "../../services/portal-api-service.js";
-import { confirmAction } from "../../services/browser-service.js";
 
 export function useAdminUserActions(state, {
 	runSubmit,
 	fillAdminUserForm,
 	resetAdminUserForm,
 	resetAdminUserCreateForm,
-	loadAdminUsers
+	loadAdminUsers,
+	requestConfirm
 }) {
 	const submitAdminUser = async () => {
 		await runSubmit("adminUser", async () => {
@@ -29,7 +29,13 @@ export function useAdminUserActions(state, {
 	};
 
 	const removeAdminUser = async (user) => {
-		if (!confirmAction(`¿Está seguro que quiere eliminar a ${user.fullName}?`)) {
+		const confirmed = await requestConfirm({
+			title: "Eliminar usuario",
+			message: `¿Está seguro que quiere eliminar a ${user.fullName}?`,
+			confirmLabel: "Eliminar",
+			variant: "danger"
+		});
+		if (!confirmed) {
 			return;
 		}
 

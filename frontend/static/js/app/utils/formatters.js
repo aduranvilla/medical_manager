@@ -36,6 +36,37 @@ export const formatTime = (value) => {
 	return hours && minutes ? `${hours}:${minutes}` : "";
 };
 
+export const formatShortDateTime = (value) => {
+	if (!value) {
+		return "";
+	}
+
+	const date = new Date(value);
+	if (Number.isNaN(date.getTime())) {
+		return value;
+	}
+
+	const today = new Date();
+	const yesterday = new Date();
+	yesterday.setDate(today.getDate() - 1);
+	const sameDay = (left, right) =>
+		left.getFullYear() === right.getFullYear()
+		&& left.getMonth() === right.getMonth()
+		&& left.getDate() === right.getDate();
+	const time = date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+
+	if (sameDay(date, today)) {
+		return `Hoy, ${time}`;
+	}
+	if (sameDay(date, yesterday)) {
+		return `Ayer, ${time}`;
+	}
+
+	const day = date.toLocaleDateString("es-ES", { day: "numeric", month: "short" });
+	const year = date.getFullYear() === today.getFullYear() ? "" : ` ${date.getFullYear()}`;
+	return `${day}${year}, ${time}`;
+};
+
 export const dateKey = (value) => String(value || "").split("T")[0];
 
 export const toDateKey = (date) => {

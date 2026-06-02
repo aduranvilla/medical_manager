@@ -43,3 +43,5 @@ export const ROLE_TEXT = {
 export const UPCOMING_APPOINTMENT_LIMIT = 3;
 export const CALENDAR_WEEK_LENGTH = 7;
 export const LIST_PAGE_SIZE = 10;
+export const QUICK_NOTE_PAGE_SIZE = 3;
+export const QUICK_NOTE_CHARACTER_LIMIT = 280;

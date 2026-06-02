@@ -6,6 +6,15 @@ export const createInitialState = (currentPage) => ({
 	actionSuccess: null,
 	actionTarget: null,
 	submitting: false,
+	confirmDialog: {
+		open: false,
+		title: "",
+		message: "",
+		confirmLabel: "Confirmar",
+		cancelLabel: "Cancelar",
+		variant: "default",
+		resolver: null
+	},
 	adminUsers: [],
 	adminUserError: null,
 	selectedAdminUser: null,
@@ -32,8 +41,11 @@ export const createInitialState = (currentPage) => ({
 	messageThreadError: null,
 	messageError: null,
 	loadingMessages: false,
+	quickNotes: [],
+	quickNotePage: 0,
 	visibleListCounts: {},
 	patientSearchQuery: "",
+	hidePatientSearchCard: false,
 	selectedPatientDetails: null,
 	selectedMessageThread: null,
 	patientOverviewAppointments: [],
@@ -91,6 +103,9 @@ export const createInitialState = (currentPage) => ({
 		reason: "",
 		notes: ""
 	},
+	appointmentFilters: {
+		date: ""
+	},
 	prescriptionForm: {
 		medication: "",
 		dosage: "",
@@ -131,6 +146,9 @@ export const createInitialState = (currentPage) => ({
 	messageForm: {
 		patientId: "",
 		professionalId: "",
+		content: ""
+	},
+	quickNoteForm: {
 		content: ""
 	}
 });

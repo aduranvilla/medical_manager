@@ -20,14 +20,24 @@
 				<strong v-if="day.appointmentCount">{{ day.appointmentCount }}</strong>
 			</p-button>
 		</div>
-		<div class="calendar-appointments" v-if="selectedCalendarAppointments().length">
+		<div class="calendar-appointments" v-if="isProfessional() && selectedCalendarAppointmentCount()">
+			<h3>{{ selectedCalendarDateLabel() }}</h3>
+			<div class="line">
+				<strong>{{ selectedCalendarAppointmentCount() }} {{ selectedCalendarAppointmentCount() === 1 ? 'cita programada' : 'citas programadas' }}</strong>
+				<p-button class="button secondary-button small-button" type="button" @click="openAppointmentsForDate(state.selectedCalendarDate)" unstyled>
+					Ver citas
+				</p-button>
+			</div>
+		</div>
+		<div class="calendar-appointments" v-if="isPatient() && selectedCalendarAppointments().length">
 			<h3>{{ selectedCalendarDateLabel() }}</h3>
 			<ul class="list">
 				<li v-for="item in visibleItems(listKey, selectedCalendarAppointments())" :key="item.id">
 					<div class="line">
-						<strong>{{ formatTime(item.scheduledAt) }} - {{ item.reason }}</strong>
+						<strong>{{ item.reason }}</strong>
 						<span class="status" :class="normalizeStatus(item.status)">{{ formatAppointmentStatus(item.status) }}</span>
 					</div>
+					<div class="meta">Hora: {{ formatTime(item.scheduledAt) }}</div>
 					<div class="meta">{{ personLabel }}: {{ item[personNameField] }}</div>
 					<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 				</li>
@@ -39,7 +49,6 @@
 
 <script setup>
 import { usePortal } from "../composables/use-portal.js";
-import MoreResultsButton from "./MoreResultsButton.vue";
 
 defineProps({
 	cardClass: {
@@ -62,15 +71,19 @@ defineProps({
 
 const {
 	state,
-	formatAppointmentStatus,
-	formatTime,
-	normalizeStatus,
 	calendarMonthLabel,
 	professionalCalendarDays,
 	changeCalendarMonth,
 	selectCalendarDay,
 	selectedCalendarAppointments,
+	selectedCalendarAppointmentCount,
 	selectedCalendarDateLabel,
-	visibleItems
+	openAppointmentsForDate,
+	visibleItems,
+	formatTime,
+	formatAppointmentStatus,
+	normalizeStatus,
+	isPatient,
+	isProfessional
 } = usePortal();
 </script>
