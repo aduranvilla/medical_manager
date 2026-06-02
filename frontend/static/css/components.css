@@ -137,6 +137,15 @@
 	margin-top: 0;
 }
 
+.quick-notes-empty {
+	min-height: 112px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding-top: 14px;
+	text-align: center;
+}
+
 .quick-note-actions {
 	display: flex;
 	align-items: center;
@@ -422,9 +431,48 @@
 	margin-top: 10px;
 }
 
-.more-results-action {
-	margin-top: 10px;
-	text-align: center;
+.book-pagination {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	margin-top: 12px;
+	flex-wrap: wrap;
+}
+
+.book-pagination-pages {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 3px;
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	background: #eef3f8;
+}
+
+.book-pagination-page {
+	min-width: 32px;
+	height: 30px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--muted);
+	font: inherit;
+	font-size: 0.82rem;
+	font-weight: 800;
+	cursor: pointer;
+}
+
+.book-pagination-page.active {
+	background: var(--surface);
+	color: var(--primary);
+	box-shadow: 0 2px 8px rgba(18, 45, 77, 0.12);
+}
+
+.book-pagination-nav:disabled,
+.book-pagination-page:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
 }
 
 .status {

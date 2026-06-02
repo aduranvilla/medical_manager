@@ -153,7 +153,7 @@ export default {
 							</p-button>
 						</div>
 						<ul class="list" v-if="upcomingProfessionalAppointments().length">
-							<li v-for="item in upcomingProfessionalAppointments()" :key="item.id">
+							<li v-for="item in visibleItems('dashboardProfessionalUpcomingAppointments', upcomingProfessionalAppointments(), UPCOMING_APPOINTMENT_PAGE_SIZE)" :key="item.id">
 								<div class="line">
 									<strong>{{ item.reason }}</strong>
 									<span class="status" :class="normalizeStatus(item.status)">{{ formatAppointmentStatus(item.status) }}</span>
@@ -168,7 +168,8 @@ export default {
 								</div>
 							</li>
 						</ul>
-						<p class="empty" v-else>No hay próximas citas programadas.</p>
+						<MoreResultsButton v-if="upcomingProfessionalAppointments().length" list-key="dashboardProfessionalUpcomingAppointments" :records="upcomingProfessionalAppointments()" :page-size="UPCOMING_APPOINTMENT_PAGE_SIZE" />
+						<p class="empty" v-if="!upcomingProfessionalAppointments().length">No hay próximas citas programadas.</p>
 					</article>
 				</div>
 
@@ -206,7 +207,7 @@ export default {
 									<div class="meta quick-note-content">{{ note.content }}</div>
 								</li>
 							</ul>
-							<p class="empty" v-else>No hay notas rápidas.</p>
+							<p class="empty quick-notes-empty" v-else>No hay notas rápidas.</p>
 							<div class="quick-notes-pagination" v-if="hasNewerQuickNotes() || hasOlderQuickNotes()">
 								<p-button class="button secondary-button small-button" type="button" @click="showNewerQuickNotes" :disabled="!hasNewerQuickNotes()" unstyled>
 									Mostrar recientes
@@ -235,7 +236,7 @@ export default {
 							</p-button>
 						</div>
 						<ul class="list" v-if="upcomingProfessionalAppointments().length">
-							<li v-for="item in upcomingProfessionalAppointments()" :key="item.id">
+							<li v-for="item in visibleItems('dashboardPatientUpcomingAppointments', upcomingProfessionalAppointments(), UPCOMING_APPOINTMENT_PAGE_SIZE)" :key="item.id">
 								<div class="line">
 									<strong>{{ item.reason }}</strong>
 									<span class="status" :class="normalizeStatus(item.status)">{{ formatAppointmentStatus(item.status) }}</span>
@@ -245,7 +246,8 @@ export default {
 								<div class="meta" v-if="item.notes">{{ item.notes }}</div>
 							</li>
 						</ul>
-						<p class="empty" v-else>No hay próximas citas programadas.</p>
+						<MoreResultsButton v-if="upcomingProfessionalAppointments().length" list-key="dashboardPatientUpcomingAppointments" :records="upcomingProfessionalAppointments()" :page-size="UPCOMING_APPOINTMENT_PAGE_SIZE" />
+						<p class="empty" v-if="!upcomingProfessionalAppointments().length">No hay próximas citas programadas.</p>
 					</article>
 				</div>
 

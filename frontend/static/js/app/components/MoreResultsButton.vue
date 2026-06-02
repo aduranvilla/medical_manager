@@ -1,6 +1,37 @@
 <template>
-	<div class="more-results-action" v-if="hasMoreItems(listKey, records)">
-		<p-button class="button secondary-button small-button" :label="label" unstyled type="button" @click="showMoreItems(listKey)"></p-button>
+	<div class="book-pagination" v-if="hasListPagination(records, pageSize)">
+		<p-button
+			class="button secondary-button small-button book-pagination-nav"
+			type="button"
+			:disabled="isFirstListPage(listKey, records, pageSize)"
+			@click="showPreviousListPage(listKey, records, pageSize)"
+			unstyled
+		>
+			Anterior
+		</p-button>
+		<div class="book-pagination-pages" role="tablist" aria-label="Paginación">
+			<p-button
+				v-for="page in listPaginationPages(records, pageSize)"
+				:key="page"
+				class="book-pagination-page"
+				type="button"
+				:class="{ active: currentListPage(listKey, records, pageSize) === page }"
+				:aria-selected="currentListPage(listKey, records, pageSize) === page"
+				@click="setListPage(listKey, page, records, pageSize)"
+				unstyled
+			>
+				{{ page + 1 }}
+			</p-button>
+		</div>
+		<p-button
+			class="button secondary-button small-button book-pagination-nav"
+			type="button"
+			:disabled="isLastListPage(listKey, records, pageSize)"
+			@click="showNextListPage(listKey, records, pageSize)"
+			unstyled
+		>
+			Siguiente
+		</p-button>
 	</div>
 </template>
 
@@ -16,11 +47,20 @@ defineProps({
 		type: Array,
 		required: true
 	},
-	label: {
-		type: String,
-		default: "Más resultados"
+	pageSize: {
+		type: Number,
+		default: 10
 	}
 });
 
-const { hasMoreItems, showMoreItems } = usePortal();
+const {
+	currentListPage,
+	hasListPagination,
+	isFirstListPage,
+	isLastListPage,
+	listPaginationPages,
+	setListPage,
+	showPreviousListPage,
+	showNextListPage
+} = usePortal();
 </script>

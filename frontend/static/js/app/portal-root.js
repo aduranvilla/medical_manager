@@ -1,5 +1,5 @@
 import { onMounted, provide, reactive } from "vue";
-import { PAGES, QUICK_NOTE_CHARACTER_LIMIT, ROUTES } from "./core/constants.js";
+import { PAGES, QUICK_NOTE_CHARACTER_LIMIT, ROUTES, UPCOMING_APPOINTMENT_PAGE_SIZE } from "./core/constants.js";
 import {
 	formatAppointmentStatus,
 	formatDate,
@@ -113,6 +113,7 @@ export function usePortalRoot() {
 		PAGES,
 		QUICK_NOTE_CHARACTER_LIMIT,
 		ROUTES,
+		UPCOMING_APPOINTMENT_PAGE_SIZE,
 		state,
 		normalizeStatus,
 		formatAppointmentStatus,

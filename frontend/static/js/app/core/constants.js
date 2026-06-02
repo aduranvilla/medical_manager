@@ -40,7 +40,8 @@ export const ROLE_TEXT = {
 	ADMIN: "Administrador"
 };
 
-export const UPCOMING_APPOINTMENT_LIMIT = 3;
+export const UPCOMING_APPOINTMENT_LIMIT = 4;
+export const UPCOMING_APPOINTMENT_PAGE_SIZE = 2;
 export const CALENDAR_WEEK_LENGTH = 7;
 export const LIST_PAGE_SIZE = 10;
 export const QUICK_NOTE_PAGE_SIZE = 3;

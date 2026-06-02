@@ -208,7 +208,7 @@ class PortalUiE2ETest extends E2ETestSupport {
 	}
 
 	private boolean clickMoreResultsButton() {
-		for (WebElement button : driver.findElements(By.xpath("//button[normalize-space()='Más resultados']"))) {
+		for (WebElement button : driver.findElements(By.xpath("//button[normalize-space()='Más resultados' or normalize-space()='Siguiente']"))) {
 			if (button.isDisplayed() && button.isEnabled()) {
 				button.click();
 				return true;

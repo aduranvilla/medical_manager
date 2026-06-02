@@ -43,7 +43,7 @@ export const createInitialState = (currentPage) => ({
 	loadingMessages: false,
 	quickNotes: [],
 	quickNotePage: 0,
-	visibleListCounts: {},
+	visibleListPages: {},
 	patientSearchQuery: "",
 	hidePatientSearchCard: false,
 	selectedPatientDetails: null,
