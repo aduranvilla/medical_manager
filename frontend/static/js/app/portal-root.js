@@ -1,5 +1,5 @@
 import { onMounted, provide, reactive } from "vue";
-import { PAGES, ROUTES } from "./core/constants.js";
+import { PAGES, QUICK_NOTE_CHARACTER_LIMIT, ROUTES } from "./core/constants.js";
 import {
 	formatAppointmentStatus,
 	formatDate,
@@ -8,6 +8,7 @@ import {
 	formatPatientSummary,
 	formatProfessionalSummary,
 	formatRole,
+	formatShortDateTime,
 	formatTime,
 	normalizeStatus
 } from "./utils/formatters.js";
@@ -100,6 +101,7 @@ export function usePortalRoot() {
 
 		try {
 			await loaders.loadPortalData();
+			actions.loadQuickNotes();
 		} catch (error) {
 			state.error = error.message;
 		} finally {
@@ -109,6 +111,7 @@ export function usePortalRoot() {
 
 	const portalContext = {
 		PAGES,
+		QUICK_NOTE_CHARACTER_LIMIT,
 		ROUTES,
 		state,
 		normalizeStatus,
@@ -119,6 +122,7 @@ export function usePortalRoot() {
 		formatPatientSummary,
 		formatProfessionalSummary,
 		formatDate,
+		formatShortDateTime,
 		formatTime,
 		setPage,
 		openPatientHistory,

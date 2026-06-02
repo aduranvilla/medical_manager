@@ -221,12 +221,14 @@ function clickCalendarDay(container, day) {
 describe("portal Vue app unit tests", () => {
 	beforeEach(() => {
 		document.body.innerHTML = "";
+		localStorage.clear();
 		vi.clearAllMocks();
 		resetApiMocks();
 	});
 
 	afterEach(() => {
 		document.body.innerHTML = "";
+		localStorage.clear();
 	});
 
 	test("shouldShowAdminUsersUsingMockedApiServices", async () => {
@@ -437,5 +439,47 @@ describe("portal Vue app unit tests", () => {
 
 		expect(container.textContent).not.toContain("Buscar paciente");
 		expect(api.getPatientDetails).toHaveBeenCalledWith(10);
+	});
+
+	test("shouldStoreProfessionalQuickNotesInLocalStorageWithPagedNavigation", async () => {
+		api.getMe.mockResolvedValue({ username: "doctor", fullName: "Doctor Demo", role: "PROFESSIONAL" });
+		api.getProfile.mockResolvedValue(defaultProfile({
+			username: "doctor",
+			fullName: "Doctor Demo",
+			role: "PROFESSIONAL"
+		}));
+
+		const { container } = mountPortal("/portal");
+		await waitForContent(container, "Notas rápidas");
+		expect(container.textContent).toContain("0/280");
+
+		const form = container.querySelector(".quick-notes-form");
+		const textarea = form.querySelector("textarea");
+		expect(textarea.getAttribute("maxlength")).toBe("280");
+		for (const note of ["Nota 1", "Nota 2", "Nota 3", "Nota 4"]) {
+			setControlValue(textarea, note);
+			form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+			await flushPortal();
+		}
+
+		expect(container.textContent).toContain("Nota 4");
+		expect(container.textContent).toContain("Nota 3");
+		expect(container.textContent).toContain("Nota 2");
+		expect(container.textContent).not.toContain("Nota 1");
+		expect(JSON.parse(localStorage.getItem("medical-manager:quick-notes:doctor"))).toHaveLength(4);
+
+		Array.from(container.querySelectorAll("button"))
+			.find((button) => button.textContent.includes("Marcar hecha"))
+			.click();
+		await flushPortal();
+		expect(JSON.parse(localStorage.getItem("medical-manager:quick-notes:doctor"))[0].done).toBe(true);
+
+		Array.from(container.querySelectorAll("button"))
+			.find((button) => button.textContent.includes("Mostrar anteriores"))
+			.click();
+		await flushPortal();
+
+		expect(container.textContent).toContain("Nota 1");
+		expect(container.textContent).not.toContain("Nota 4");
 	});
 });

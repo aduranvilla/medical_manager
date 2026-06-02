@@ -172,6 +172,53 @@ export default {
 					</article>
 				</div>
 
+				<article class="card professional-quick-notes-card" v-if="isProfessional()">
+					<div class="card-heading">
+						<h2>Notas rápidas</h2>
+					</div>
+					<div class="quick-notes-layout">
+						<form class="form quick-notes-form" @submit.prevent="submitQuickNote">
+							<label>
+								<span>Nueva nota</span>
+								<textarea v-model="state.quickNoteForm.content" rows="5" :maxlength="QUICK_NOTE_CHARACTER_LIMIT" placeholder="Ej. Revisar resultados de analítica"></textarea>
+							</label>
+							<div class="quick-note-submit-area">
+								<div class="quick-note-character-count">{{ quickNoteCharacterCount() }}/{{ QUICK_NOTE_CHARACTER_LIMIT }}</div>
+								<p-button class="button" type="submit" :disabled="!state.quickNoteForm.content.trim()" unstyled>
+									Guardar nota
+								</p-button>
+							</div>
+						</form>
+						<div class="quick-notes-panel">
+							<ul class="list quick-notes-list" v-if="visibleQuickNotes().length">
+								<li v-for="note in visibleQuickNotes()" :key="note.id" :class="{ 'quick-note-done': note.done }">
+									<div class="line">
+										<strong class="quick-note-date">{{ formatShortDateTime(note.createdAt) }}</strong>
+										<div class="quick-note-actions">
+											<p-button class="button secondary-button small-button quick-note-done-button" type="button" @click="toggleQuickNoteDone(note.id)" unstyled>
+												{{ note.done ? 'Reabrir' : 'Marcar hecha' }}
+											</p-button>
+											<p-button class="button secondary-button danger-button small-button" type="button" @click="removeQuickNote(note.id)" unstyled>
+												Borrar
+											</p-button>
+										</div>
+									</div>
+									<div class="meta quick-note-content">{{ note.content }}</div>
+								</li>
+							</ul>
+							<p class="empty" v-else>No hay notas rápidas.</p>
+							<div class="quick-notes-pagination" v-if="hasNewerQuickNotes() || hasOlderQuickNotes()">
+								<p-button class="button secondary-button small-button" type="button" @click="showNewerQuickNotes" :disabled="!hasNewerQuickNotes()" unstyled>
+									Mostrar recientes
+								</p-button>
+								<p-button class="button secondary-button small-button" type="button" @click="showOlderQuickNotes" :disabled="!hasOlderQuickNotes()" unstyled>
+									Mostrar anteriores
+								</p-button>
+							</div>
+						</div>
+					</div>
+				</article>
+
 				<div class="patient-side-column" v-if="isPatient()">
 					<AppointmentCalendar
 						card-class="patient-calendar-card"

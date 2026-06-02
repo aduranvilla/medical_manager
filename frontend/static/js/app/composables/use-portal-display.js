@@ -1,4 +1,4 @@
-import { LIST_PAGE_SIZE, UPCOMING_APPOINTMENT_LIMIT } from "../core/constants.js";
+import { LIST_PAGE_SIZE, QUICK_NOTE_PAGE_SIZE, UPCOMING_APPOINTMENT_LIMIT } from "../core/constants.js";
 import {
 	calendarMonthLabel as buildCalendarMonthLabel,
 	professionalCalendarDays as buildProfessionalCalendarDays
@@ -45,6 +45,13 @@ export function usePortalDisplay(state, { isPatient }) {
 	const orderedPatientOverviewReports = () => sortByDateDesc(state.patientOverviewReports, "createdAt");
 	const orderedPatientOverviewVaccines = () => sortByDateDesc(state.patientOverviewVaccines, "administeredAt");
 	const dashboardAlerts = () => state.alerts.slice(0, 5);
+	const visibleQuickNotes = () => {
+		const start = state.quickNotePage * QUICK_NOTE_PAGE_SIZE;
+		return state.quickNotes.slice(start, start + QUICK_NOTE_PAGE_SIZE);
+	};
+	const hasOlderQuickNotes = () => state.quickNotes.length > (state.quickNotePage + 1) * QUICK_NOTE_PAGE_SIZE;
+	const hasNewerQuickNotes = () => state.quickNotePage > 0;
+	const quickNoteCharacterCount = () => state.quickNoteForm.content.length;
 	const appointmentStatusPriority = (appointment) => {
 		if (appointment.status !== "SCHEDULED") {
 			return 2;
@@ -186,6 +193,10 @@ export function usePortalDisplay(state, { isPatient }) {
 		orderedPatientOverviewReports,
 		orderedPatientOverviewVaccines,
 		dashboardAlerts,
+		visibleQuickNotes,
+		hasOlderQuickNotes,
+		hasNewerQuickNotes,
+		quickNoteCharacterCount,
 		upcomingProfessionalAppointments,
 		orderedPatientAppointments,
 		orderedPatientOverviewAppointments,

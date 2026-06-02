@@ -87,6 +87,106 @@
 	align-self: start;
 }
 
+.professional-quick-notes-card {
+	grid-column: 1 / -1;
+	align-self: start;
+}
+
+.quick-notes-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 16px;
+	align-items: start;
+}
+
+.form.quick-notes-form {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	align-items: stretch;
+}
+
+.form.quick-notes-form .button {
+	min-width: 132px;
+	padding: 9px 14px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.quick-note-submit-area {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+}
+
+.quick-note-character-count {
+	width: 132px;
+	color: var(--muted);
+	font-size: 0.78rem;
+	text-align: center;
+}
+
+.quick-notes-panel {
+	padding-top: 25px;
+}
+
+.quick-notes-list {
+	margin-top: 0;
+}
+
+.quick-note-actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.quick-note-date {
+	display: inline-flex;
+	align-items: center;
+	padding: 4px 8px;
+	border-radius: 999px;
+	background: #eef3f8;
+	color: #33506e;
+	font-size: 0.8rem;
+}
+
+.quick-note-done-button {
+	border-color: #2f7a45;
+	color: #2f7a45;
+}
+
+.quick-note-done {
+	border-radius: 10px;
+	background: #f4fbf6;
+}
+
+.quick-note-done .quick-note-content {
+	text-decoration: line-through;
+	opacity: 0.68;
+}
+
+.quick-note-done strong {
+	color: var(--muted);
+}
+
+.quick-note-content {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.quick-notes-pagination {
+	display: flex;
+	justify-content: space-between;
+	gap: 10px;
+	margin-top: 12px;
+	flex-wrap: wrap;
+}
+
 .patient-side-column {
 	grid-column: 2;
 	grid-row: 1;

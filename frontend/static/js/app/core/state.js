@@ -41,6 +41,8 @@ export const createInitialState = (currentPage) => ({
 	messageThreadError: null,
 	messageError: null,
 	loadingMessages: false,
+	quickNotes: [],
+	quickNotePage: 0,
 	visibleListCounts: {},
 	patientSearchQuery: "",
 	hidePatientSearchCard: false,
@@ -144,6 +146,9 @@ export const createInitialState = (currentPage) => ({
 	messageForm: {
 		patientId: "",
 		professionalId: "",
+		content: ""
+	},
+	quickNoteForm: {
 		content: ""
 	}
 });
