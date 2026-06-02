@@ -386,6 +386,53 @@ describe("portal Vue app unit tests", () => {
 		expect(container.textContent).not.toContain("1 cita programada");
 	});
 
+	test("shouldLimitUpcomingAppointmentsCardToTwoItems", async () => {
+		api.getAppointmentsPage.mockResolvedValue(page([
+			appointment({
+				id: 21,
+				reason: "Primera cita",
+				scheduledAt: "2099-06-10T09:00:00"
+			}),
+			appointment({
+				id: 22,
+				reason: "Segunda cita",
+				scheduledAt: "2099-06-11T09:00:00"
+			}),
+			appointment({
+				id: 23,
+				reason: "Tercera cita",
+				scheduledAt: "2099-06-12T09:00:00"
+			})
+		]));
+
+		const { container } = mountPortal("/portal");
+		await waitForContent(container, "Primera cita");
+
+		expect(container.textContent).toContain("Primera cita");
+		expect(container.textContent).toContain("Segunda cita");
+		expect(container.textContent).not.toContain("Tercera cita");
+	});
+
+	test("shouldShowPatientsAlphabetically", async () => {
+		api.getMe.mockResolvedValue({ username: "doctor", fullName: "Doctor Demo", role: "PROFESSIONAL" });
+		api.getProfile.mockResolvedValue(defaultProfile({
+			username: "doctor",
+			fullName: "Doctor Demo",
+			role: "PROFESSIONAL"
+		}));
+		api.getPatientsPage.mockResolvedValue(page([
+			patientSummary({ id: 31, fullName: "Zoe Martin", documentNumber: "PAT-3" }),
+			patientSummary({ id: 32, fullName: "Ana Lopez", documentNumber: "PAT-1" }),
+			patientSummary({ id: 33, fullName: "Luis Garcia", documentNumber: "PAT-2" })
+		]));
+
+		const { container } = mountPortal("/pacientes");
+		await waitForContent(container, "Ana Lopez");
+
+		expect(container.textContent.indexOf("Ana Lopez")).toBeLessThan(container.textContent.indexOf("Luis Garcia"));
+		expect(container.textContent.indexOf("Luis Garcia")).toBeLessThan(container.textContent.indexOf("Zoe Martin"));
+	});
+
 	test("shouldLetProfessionalOpenAllAppointmentsAndPatientHistory", async () => {
 		const calendarDate = currentCalendarDate();
 		const otherCalendarDate = currentCalendarDate(11);

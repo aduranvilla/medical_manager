@@ -51,7 +51,7 @@ export const resetAdminUserCreateForm = (form) => {
 };
 
 export const resetPageSelections = (state, { isProfessional }) => {
-	state.visibleListCounts = {};
+	state.visibleListPages = {};
 	state.appointmentForm.professionalId = "";
 	state.appointmentForm.date = "";
 	state.appointmentForm.time = "";

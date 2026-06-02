@@ -151,11 +151,35 @@ export function usePortalDisplay(state, { isPatient }) {
 	const messageContactOptions = () => isPatient() ? state.professionals : state.patients;
 	const formatMessageContact = (contact) => isPatient() ? formatProfessionalSummary(contact) : formatPatientSummary(contact);
 	const unreadMessageThreadCount = () => state.messageThreads.filter((thread) => Number(thread.unreadCount || 0) > 0).length;
-	const visibleItems = (listKey, records) => records.slice(0, state.visibleListCounts[listKey] || LIST_PAGE_SIZE);
-	const hasMoreItems = (listKey, records) => records.length > (state.visibleListCounts[listKey] || LIST_PAGE_SIZE);
+	const orderedPatients = () => [...state.patients].sort((left, right) =>
+		left.fullName.localeCompare(right.fullName, "es", { sensitivity: "base" })
+	);
+	const totalListPages = (records, pageSize = LIST_PAGE_SIZE) => Math.max(1, Math.ceil(records.length / pageSize));
+	const currentListPage = (listKey, records, pageSize = LIST_PAGE_SIZE) =>
+		Math.min(state.visibleListPages[listKey] || 0, totalListPages(records, pageSize) - 1);
+	const visibleItems = (listKey, records, pageSize = LIST_PAGE_SIZE) => {
+		const page = currentListPage(listKey, records, pageSize);
+		const start = page * pageSize;
+		return records.slice(start, start + pageSize);
+	};
+	const hasListPagination = (records, pageSize = LIST_PAGE_SIZE) => records.length > pageSize;
+	const listPaginationPages = (records, pageSize = LIST_PAGE_SIZE) =>
+		Array.from({ length: totalListPages(records, pageSize) }, (_, index) => index);
+	const isFirstListPage = (listKey, records, pageSize = LIST_PAGE_SIZE) =>
+		currentListPage(listKey, records, pageSize) === 0;
+	const isLastListPage = (listKey, records, pageSize = LIST_PAGE_SIZE) =>
+		currentListPage(listKey, records, pageSize) >= totalListPages(records, pageSize) - 1;
 
-	const showMoreItems = (listKey) => {
-		state.visibleListCounts[listKey] = (state.visibleListCounts[listKey] || LIST_PAGE_SIZE) + LIST_PAGE_SIZE;
+	const setListPage = (listKey, page, records, pageSize = LIST_PAGE_SIZE) => {
+		state.visibleListPages[listKey] = Math.min(Math.max(page, 0), totalListPages(records, pageSize) - 1);
+	};
+
+	const showPreviousListPage = (listKey, records, pageSize = LIST_PAGE_SIZE) => {
+		setListPage(listKey, currentListPage(listKey, records, pageSize) - 1, records, pageSize);
+	};
+
+	const showNextListPage = (listKey, records, pageSize = LIST_PAGE_SIZE) => {
+		setListPage(listKey, currentListPage(listKey, records, pageSize) + 1, records, pageSize);
 	};
 
 	const selectedMessageThreadTitle = () => {
@@ -166,15 +190,16 @@ export function usePortalDisplay(state, { isPatient }) {
 	};
 
 	const filteredPatients = () => {
+		const patients = orderedPatients();
 		const query = state.patientSearchQuery.trim().toLowerCase();
 		return query
-			? state.patients.filter((patient) => {
+			? patients.filter((patient) => {
 				const fullName = patient.fullName.toLowerCase();
 				const documentNumber = (patient.documentNumber || "").toLowerCase();
 				const insuranceNumber = (patient.insuranceNumber || "").toLowerCase();
 				return fullName.includes(query) || documentNumber.includes(query) || insuranceNumber.includes(query);
 			})
-			: state.patients;
+			: patients;
 	};
 
 	return {
@@ -220,9 +245,16 @@ export function usePortalDisplay(state, { isPatient }) {
 		messageContactOptions,
 		formatMessageContact,
 		unreadMessageThreadCount,
+		orderedPatients,
 		visibleItems,
-		hasMoreItems,
-		showMoreItems,
+		currentListPage,
+		hasListPagination,
+		isFirstListPage,
+		isLastListPage,
+		listPaginationPages,
+		setListPage,
+		showPreviousListPage,
+		showNextListPage,
 		selectedMessageThreadTitle,
 		filteredPatients
 	};
