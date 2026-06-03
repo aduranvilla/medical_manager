@@ -14,6 +14,7 @@ public interface MedicalReportRepository extends JpaRepository<MedicalReport, Lo
 		LocalDateTime start,
 		LocalDateTime end
 	);
+	long countByCreatedAtGreaterThanEqual(LocalDateTime start);
 	void deleteByPatientId(Long patientId);
 	void deleteByProfessionalId(Long professionalId);
 }

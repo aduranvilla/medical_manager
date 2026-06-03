@@ -77,10 +77,10 @@ export default {
 								<strong>{{ item.testName }}</strong>
 								<span class="status">PRUEBA</span>
 							</div>
-							<div class="meta" v-if="isProfessional()">{{ formatDate(item.performedAt) }} | Paciente: {{ item.patientName }}</div>
-							<div class="meta" v-if="isPatient()">{{ formatDate(item.performedAt) }} | Profesional: {{ item.professionalName }}</div>
-							<div class="meta">{{ item.result }}</div>
-							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
+							<div class="meta" v-if="isProfessional()">Fecha: {{ formatDate(item.performedAt) }} | Paciente: {{ item.patientName }}</div>
+							<div class="meta" v-if="isPatient()">Fecha: {{ formatDate(item.performedAt) }} | Profesional: {{ item.professionalName }}</div>
+							<div class="meta">Resultado: {{ item.result }}</div>
+							<div class="meta" v-if="item.notes">Notas: {{ item.notes }}</div>
 						</li>
 					</ul>
 					<MoreResultsButton list-key="medicalTests" :records="orderedMedicalTests()" />

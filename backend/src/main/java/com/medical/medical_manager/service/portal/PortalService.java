@@ -1,6 +1,7 @@
 package com.medical.medical_manager.service.portal;
 
 import com.medical.medical_manager.dto.AdminUserDto;
+import com.medical.medical_manager.dto.AdminMetricsDto;
 import com.medical.medical_manager.dto.AppointmentDto;
 import com.medical.medical_manager.dto.AuthenticatedUserDto;
 import com.medical.medical_manager.dto.CreateAdminUserRequest;
@@ -36,6 +37,7 @@ public class PortalService {
 	private final ProfilePortalService profilePortalService;
 	private final DirectoryPortalService directoryPortalService;
 	private final AdminUserPortalService adminUserPortalService;
+	private final AdminMetricsPortalService adminMetricsPortalService;
 	private final AppointmentPortalService appointmentPortalService;
 	private final ClinicalRecordPortalService clinicalRecordPortalService;
 	private final MessagingPortalService messagingPortalService;
@@ -47,6 +49,7 @@ public class PortalService {
 		ProfilePortalService profilePortalService,
 		DirectoryPortalService directoryPortalService,
 		AdminUserPortalService adminUserPortalService,
+		AdminMetricsPortalService adminMetricsPortalService,
 		AppointmentPortalService appointmentPortalService,
 		ClinicalRecordPortalService clinicalRecordPortalService,
 		MessagingPortalService messagingPortalService,
@@ -57,6 +60,7 @@ public class PortalService {
 		this.profilePortalService = profilePortalService;
 		this.directoryPortalService = directoryPortalService;
 		this.adminUserPortalService = adminUserPortalService;
+		this.adminMetricsPortalService = adminMetricsPortalService;
 		this.appointmentPortalService = appointmentPortalService;
 		this.clinicalRecordPortalService = clinicalRecordPortalService;
 		this.messagingPortalService = messagingPortalService;
@@ -85,6 +89,10 @@ public class PortalService {
 
 	public List<AdminUserDto> getAdminUsers(String username) {
 		return adminUserPortalService.getAdminUsers(username);
+	}
+
+	public AdminMetricsDto getAdminMetrics(String username) {
+		return adminMetricsPortalService.getAdminMetrics(username);
 	}
 
 	@Transactional

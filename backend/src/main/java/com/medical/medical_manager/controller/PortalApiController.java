@@ -1,6 +1,7 @@
 package com.medical.medical_manager.controller;
 
 import com.medical.medical_manager.dto.AdminUserDto;
+import com.medical.medical_manager.dto.AdminMetricsDto;
 import com.medical.medical_manager.dto.AppointmentDto;
 import com.medical.medical_manager.dto.AuthenticatedUserDto;
 import com.medical.medical_manager.dto.CreateAdminUserRequest;
@@ -285,6 +286,11 @@ public class PortalApiController {
 		@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
 	) {
 		return pageResponse(portalService.getAdminUsers(username(authentication)), page, size);
+	}
+
+	@GetMapping("/admin/metrics")
+	public AdminMetricsDto adminMetrics(Authentication authentication) {
+		return portalService.getAdminMetrics(username(authentication));
 	}
 
 	@PostMapping("/users")

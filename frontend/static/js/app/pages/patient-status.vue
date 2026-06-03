@@ -86,9 +86,9 @@ export default {
 								<strong>{{ item.diagnosis }}</strong>
 								<span class="status">INFORME</span>
 							</div>
-							<div class="meta">{{ formatDate(item.createdAt) }} | Profesional: {{ item.professionalName }}</div>
-							<div class="meta">{{ item.summary }}</div>
-							<div class="meta" v-if="item.treatmentPlan">{{ item.treatmentPlan }}</div>
+							<div class="meta">Fecha: {{ formatDate(item.createdAt) }} | Profesional: {{ item.professionalName }}</div>
+							<div class="meta">Resumen: {{ item.summary }}</div>
+							<div class="meta" v-if="item.treatmentPlan">Plan de tratamiento: {{ item.treatmentPlan }}</div>
 						</li>
 					</ul>
 					<MoreResultsButton list-key="patientStatusReports" :records="orderedReports()" />
@@ -103,9 +103,9 @@ export default {
 								<strong>{{ item.testName }}</strong>
 								<span class="status">PRUEBA</span>
 							</div>
-							<div class="meta">{{ formatDate(item.performedAt) }} | Profesional: {{ item.professionalName }}</div>
-							<div class="meta">{{ item.result }}</div>
-							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
+							<div class="meta">Fecha: {{ formatDate(item.performedAt) }} | Profesional: {{ item.professionalName }}</div>
+							<div class="meta">Resultado: {{ item.result }}</div>
+							<div class="meta" v-if="item.notes">Notas: {{ item.notes }}</div>
 						</li>
 					</ul>
 					<MoreResultsButton list-key="patientStatusMedicalTests" :records="orderedDashboardMedicalTests()" />

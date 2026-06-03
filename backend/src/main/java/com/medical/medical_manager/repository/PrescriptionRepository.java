@@ -18,6 +18,7 @@ public interface PrescriptionRepository extends JpaRepository<Prescription, Long
 		LocalDate start,
 		LocalDate end
 	);
+	long countByIssuedAtGreaterThanEqual(LocalDate start);
 	void deleteByPatientId(Long patientId);
 	void deleteByProfessionalId(Long professionalId);
 

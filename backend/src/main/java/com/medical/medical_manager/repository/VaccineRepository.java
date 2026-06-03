@@ -14,6 +14,7 @@ public interface VaccineRepository extends JpaRepository<Vaccine, Long> {
 		LocalDate start,
 		LocalDate end
 	);
+	long countByAdministeredAtGreaterThanEqual(LocalDate start);
 	void deleteByPatientId(Long patientId);
 	void deleteByProfessionalId(Long professionalId);
 }

@@ -124,6 +124,17 @@
 	gap: 10px;
 }
 
+.patient-metrics-card,
+.patient-chart-card {
+	grid-column: 1 / -1;
+}
+
+.patient-metric-strip {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+}
+
 .patient-detail-actions {
 	display: flex;
 	align-items: center;
@@ -146,6 +157,55 @@
 	align-items: start;
 }
 
+.admin-metrics-card,
+.admin-metrics-error {
+	grid-column: 1 / -1;
+}
+
+.admin-metric-strip {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.admin-metric-tile {
+	min-height: 112px;
+	padding: 14px;
+	border: 1px solid #dbe7f3;
+	border-radius: 8px;
+	background: linear-gradient(180deg, #fbfdff 0%, #f3f8fc 100%);
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.admin-metric-tile span {
+	color: var(--muted);
+	font-size: 0.8rem;
+	font-weight: 700;
+	text-transform: uppercase;
+}
+
+.admin-metric-tile strong {
+	color: #15324f;
+	font-size: 2rem;
+	line-height: 1;
+}
+
+.admin-metric-tile small {
+	color: #51667d;
+	font-size: 0.82rem;
+}
+
+.admin-chart-card {
+	min-height: 330px;
+}
+
+.admin-chart-frame {
+	height: 250px;
+}
+
 .admin-user-create-card {
 	grid-column: 1 / -1;
 }
@@ -164,7 +224,6 @@
 
 .admin-users-grid.admin-user-selected .admin-users-list-card,
 .admin-users-grid.admin-user-selected .admin-user-edit-card {
-	grid-row: 2;
 	height: 100%;
 	min-height: 420px;
 }

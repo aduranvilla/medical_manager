@@ -15,6 +15,7 @@ public interface MedicalTestRepository extends JpaRepository<MedicalTest, Long> 
 		LocalDateTime start,
 		LocalDateTime end
 	);
+	long countByPerformedAtGreaterThanEqual(LocalDateTime start);
 	void deleteByPatientId(Long patientId);
 	void deleteByProfessionalId(Long professionalId);
 }

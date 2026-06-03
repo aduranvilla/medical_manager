@@ -143,6 +143,10 @@ export function getAdminUsersPage(filters = {}) {
 	return getPage(apiPath("/users"), filters);
 }
 
+export function getAdminMetrics() {
+	return get(apiPath("/admin/metrics"));
+}
+
 export function createAdminUser(payload) {
 	return post(apiPath("/users"), payload);
 }

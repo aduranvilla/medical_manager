@@ -125,6 +125,23 @@ class IdentityAndAdminApiE2ETest extends E2ETestSupport {
 	}
 
 	@Test
+	void shouldExposeAdminMetricsForAdminUsers() {
+		Fixture fixture = createFixture(nextSuffix("admin-metrics"));
+
+		authenticated(fixture.adminUser().getUsername())
+		.when()
+				.get("/api/v1/admin/metrics")
+		.then()
+				.statusCode(200)
+				.body("totalUsers", notNullValue())
+				.body("activeUsers", notNullValue())
+				.body("usersByRole.label", hasItem("Pacientes"))
+				.body("appointmentsByStatus.label", hasItem("Programadas"))
+				.body("clinicalActivity.label", hasItem("Recetas"))
+				.body("recentActivity.label", hasItem("Mensajes"));
+	}
+
+	@Test
 	void shouldExposeProfessionalsPatientsAndPatientPdfs() {
 		Fixture fixture = createFixture(nextSuffix("directory"));
 
@@ -175,6 +192,12 @@ class IdentityAndAdminApiE2ETest extends E2ETestSupport {
 		authenticated(fixture.patientUser().getUsername())
 		.when()
 				.get("/api/v1/users")
+		.then()
+				.statusCode(403);
+
+		authenticated(fixture.patientUser().getUsername())
+		.when()
+				.get("/api/v1/admin/metrics")
 		.then()
 				.statusCode(403);
 

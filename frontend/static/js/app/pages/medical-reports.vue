@@ -64,9 +64,9 @@ export default {
 								<strong>{{ item.diagnosis }}</strong>
 								<span class="status">CONSULTA</span>
 							</div>
-							<div class="meta">{{ formatDate(item.createdAt) }} | Paciente: {{ item.patientName }}</div>
-							<div class="meta">{{ item.summary }}</div>
-							<div class="meta" v-if="item.treatmentPlan">{{ item.treatmentPlan }}</div>
+							<div class="meta">Fecha: {{ formatDate(item.createdAt) }} | Paciente: {{ item.patientName }}</div>
+							<div class="meta">Resumen: {{ item.summary }}</div>
+							<div class="meta" v-if="item.treatmentPlan">Plan de tratamiento: {{ item.treatmentPlan }}</div>
 						</li>
 					</ul>
 					<MoreResultsButton list-key="medicalReportResults" :records="orderedMedicalReportResults()" />

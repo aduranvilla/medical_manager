@@ -59,4 +59,27 @@
 	.admin-users-grid {
 		grid-template-columns: 1fr;
 	}
+
+	.admin-metric-strip {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.patient-metric-strip {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 560px) {
+	.admin-metric-strip,
+	.patient-metric-strip {
+		grid-template-columns: 1fr;
+	}
+
+	.admin-chart-card {
+		min-height: 300px;
+	}
+
+	.admin-chart-frame {
+		height: 220px;
+	}
 }
