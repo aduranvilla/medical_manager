@@ -35,6 +35,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 		LocalDateTime start,
 		LocalDateTime end
 	);
+	long countByStatus(AppointmentStatus status);
+	long countByScheduledAtGreaterThanEqual(LocalDateTime start);
 	void deleteByPatientId(Long patientId);
 	void deleteByProfessionalId(Long professionalId);
 

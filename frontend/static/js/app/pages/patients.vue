@@ -1,7 +1,11 @@
 <script>
+import AdminMetricsChart from "../components/AdminMetricsChart.vue";
 import { usePortal } from "../composables/use-portal.js";
 
 export default {
+	components: {
+		AdminMetricsChart
+	},
 	setup() {
 		return usePortal();
 	}
@@ -82,6 +86,49 @@ export default {
 					</div>
 				</article>
 
+				<article class="card card-wide patient-metrics-card" v-if="state.patientOverviewMetrics">
+					<h2>Resumen del paciente</h2>
+					<div class="patient-metric-strip">
+						<div class="admin-metric-tile">
+							<span>Citas</span>
+							<strong>{{ state.patientOverviewMetrics.totalAppointments }}</strong>
+							<small>Total registradas</small>
+						</div>
+						<div class="admin-metric-tile">
+							<span>Registros</span>
+							<strong>{{ state.patientOverviewMetrics.totalClinicalRecords }}</strong>
+							<small>Recetas, informes, pruebas y vacunas</small>
+						</div>
+						<div class="admin-metric-tile">
+							<span>Recetas</span>
+							<strong>{{ state.patientOverviewMetrics.totalPrescriptions }}</strong>
+							<small>Tratamientos emitidos</small>
+						</div>
+						<div class="admin-metric-tile">
+							<span>Informes</span>
+							<strong>{{ state.patientOverviewMetrics.totalReports }}</strong>
+							<small>Informes médicos</small>
+						</div>
+						<div class="admin-metric-tile">
+							<span>Pruebas</span>
+							<strong>{{ state.patientOverviewMetrics.totalMedicalTests }}</strong>
+							<small>Resultados registrados</small>
+						</div>
+						<div class="admin-metric-tile">
+							<span>Vacunas</span>
+							<strong>{{ state.patientOverviewMetrics.totalVaccines }}</strong>
+							<small>Dosis administradas</small>
+						</div>
+					</div>
+				</article>
+
+				<AdminMetricsChart
+					v-if="state.patientOverviewMetrics"
+					class="patient-chart-card"
+					title="Actividad clínica del paciente"
+					:items="state.patientOverviewMetrics.clinicalActivity"
+				/>
+
 				<article class="card patient-clinical-card" v-if="state.selectedPatientDetails">
 					<h2>Pruebas médicas</h2>
 					<ul class="list" v-if="state.patientOverviewMedicalTests.length">
@@ -90,9 +137,9 @@ export default {
 								<strong>{{ item.testName }}</strong>
 								<span class="status">PRUEBA</span>
 							</div>
-							<div class="meta">{{ formatDate(item.performedAt) }}</div>
-							<div class="meta">{{ item.result }}</div>
-							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
+							<div class="meta">Fecha: {{ formatDate(item.performedAt) }}</div>
+							<div class="meta">Resultado: {{ item.result }}</div>
+							<div class="meta" v-if="item.notes">Notas: {{ item.notes }}</div>
 						</li>
 					</ul>
 					<MoreResultsButton list-key="patientOverviewMedicalTests" :records="orderedPatientOverviewMedicalTests()" />
@@ -107,9 +154,9 @@ export default {
 								<strong>{{ item.diagnosis }}</strong>
 								<span class="status">CONSULTA</span>
 							</div>
-							<div class="meta">{{ formatDate(item.createdAt) }}</div>
-							<div class="meta">{{ item.summary }}</div>
-							<div class="meta" v-if="item.treatmentPlan">{{ item.treatmentPlan }}</div>
+							<div class="meta">Fecha: {{ formatDate(item.createdAt) }}</div>
+							<div class="meta">Resumen: {{ item.summary }}</div>
+							<div class="meta" v-if="item.treatmentPlan">Plan de tratamiento: {{ item.treatmentPlan }}</div>
 						</li>
 					</ul>
 					<MoreResultsButton list-key="patientOverviewReports" :records="orderedPatientOverviewReports()" />

@@ -1,7 +1,11 @@
 <script>
+import AdminMetricsChart from "../components/AdminMetricsChart.vue";
 import { usePortal } from "../composables/use-portal.js";
 
 export default {
+	components: {
+		AdminMetricsChart
+	},
 	setup() {
 		return usePortal();
 	}
@@ -10,6 +14,62 @@ export default {
 
 <template>
 <section class="grid admin-users-grid" :class="{ 'admin-user-selected': state.selectedAdminUser }" v-if="!state.loading && !state.error && state.currentPage === PAGES.adminUsers">
+				<article class="card admin-metrics-card" v-if="state.adminMetrics">
+					<div class="card-heading">
+						<h2>Resumen administrativo</h2>
+						<p-button class="button secondary-button small-button" type="button" @click="loadAdminPanel" unstyled>
+							Actualizar
+						</p-button>
+					</div>
+					<div class="admin-metric-strip">
+						<div class="admin-metric-tile">
+							<span>Usuarios</span>
+							<strong>{{ state.adminMetrics.totalUsers }}</strong>
+							<small>{{ state.adminMetrics.activeUsers }} activos | {{ state.adminMetrics.inactiveUsers }} inactivos</small>
+						</div>
+						<div class="admin-metric-tile">
+							<span>Citas</span>
+							<strong>{{ state.adminMetrics.totalAppointments }}</strong>
+							<small>{{ state.adminMetrics.scheduledAppointments }} programadas</small>
+						</div>
+						<div class="admin-metric-tile">
+							<span>Mensajes</span>
+							<strong>{{ state.adminMetrics.totalMessages }}</strong>
+							<small>{{ state.adminMetrics.unreadMessages }} sin leer</small>
+						</div>
+						<div class="admin-metric-tile">
+							<span>Registros</span>
+							<strong>{{ state.adminMetrics.totalClinicalRecords }}</strong>
+							<small>Actividad clínica</small>
+						</div>
+					</div>
+				</article>
+
+				<div class="form-feedback error admin-metrics-error" v-if="state.adminMetricsError">{{ state.adminMetricsError }}</div>
+
+				<AdminMetricsChart
+					v-if="state.adminMetrics"
+					title="Usuarios por rol"
+					type="doughnut"
+					:items="state.adminMetrics.usersByRole"
+				/>
+				<AdminMetricsChart
+					v-if="state.adminMetrics"
+					title="Citas por estado"
+					horizontal
+					:items="state.adminMetrics.appointmentsByStatus"
+				/>
+				<AdminMetricsChart
+					v-if="state.adminMetrics"
+					title="Actividad clínica"
+					:items="state.adminMetrics.clinicalActivity"
+				/>
+				<AdminMetricsChart
+					v-if="state.adminMetrics"
+					title="Últimos 30 días"
+					:items="state.adminMetrics.recentActivity"
+				/>
+
 				<article class="card card-wide admin-user-create-card">
 					<h2>Crear usuario</h2>
 					<form class="form admin-user-create-form" @submit.prevent="submitAdminUserCreate">

@@ -2,6 +2,7 @@ import { pageContent } from "./page-content.js";
 import {
 	getAlertsPage,
 	getAdminUsersPage,
+	getAdminMetrics,
 	getAppointmentAvailableSlotsPage,
 	getAppointmentsPage,
 	getMe,
@@ -45,6 +46,23 @@ export function usePortalLoaders(state, {
 			state.adminUsers = [];
 			state.adminUserError = error.message;
 		}
+	};
+
+	const loadAdminMetrics = async () => {
+		state.adminMetricsError = null;
+		try {
+			state.adminMetrics = await getAdminMetrics();
+		} catch (error) {
+			state.adminMetrics = null;
+			state.adminMetricsError = error.message;
+		}
+	};
+
+	const loadAdminPanel = async () => {
+		await Promise.all([
+			loadAdminUsers(),
+			loadAdminMetrics()
+		]);
 	};
 
 	const loadMedicalTests = async () => {
@@ -124,15 +142,40 @@ export function usePortalLoaders(state, {
 		}
 	};
 
+	const pageTotalElements = (page) => Number(page?.totalElements ?? pageContent(page).length);
+
+	const patientOverviewMetrics = ({ appointments, prescriptions, medicalTests, reports, vaccines }) => {
+		const prescriptionCount = pageTotalElements(prescriptions);
+		const reportCount = pageTotalElements(reports);
+		const testCount = pageTotalElements(medicalTests);
+		const vaccineCount = pageTotalElements(vaccines);
+
+		return {
+			totalAppointments: pageTotalElements(appointments),
+			totalPrescriptions: prescriptionCount,
+			totalReports: reportCount,
+			totalMedicalTests: testCount,
+			totalVaccines: vaccineCount,
+			totalClinicalRecords: prescriptionCount + reportCount + testCount + vaccineCount,
+			clinicalActivity: [
+				{ label: "Recetas", value: prescriptionCount },
+				{ label: "Informes", value: reportCount },
+				{ label: "Pruebas", value: testCount },
+				{ label: "Vacunas", value: vaccineCount }
+			]
+		};
+	};
+
 	const loadPatientOverview = async (patientId) => {
 		resetActionMessages();
 		state.patientOverviewError = null;
 		state.loadingPatientOverview = true;
 		try {
 			const filters = { patientId };
-			const [details, appointments, medicalTests, reports, vaccines] = await Promise.all([
+			const [details, appointments, prescriptions, medicalTests, reports, vaccines] = await Promise.all([
 				getPatientDetails(patientId),
 				getAppointmentsPage(filters),
+				getPrescriptionsPage(filters),
 				getMedicalTestsPage(filters),
 				getReportsPage(filters),
 				getVaccinesPage(filters)
@@ -142,12 +185,14 @@ export function usePortalLoaders(state, {
 			state.patientOverviewMedicalTests = pageContent(medicalTests);
 			state.patientOverviewReports = pageContent(reports);
 			state.patientOverviewVaccines = pageContent(vaccines);
+			state.patientOverviewMetrics = patientOverviewMetrics({ appointments, prescriptions, medicalTests, reports, vaccines });
 		} catch (error) {
 			state.selectedPatientDetails = null;
 			state.patientOverviewAppointments = [];
 			state.patientOverviewMedicalTests = [];
 			state.patientOverviewReports = [];
 			state.patientOverviewVaccines = [];
+			state.patientOverviewMetrics = null;
 			state.patientOverviewError = error.message;
 		} finally {
 			state.loadingPatientOverview = false;
@@ -159,7 +204,7 @@ export function usePortalLoaders(state, {
 		state.me = me;
 
 		if (me.role === "ADMIN") {
-			await loadAdminUsers();
+			await loadAdminPanel();
 			fillProfileForm(await getProfile());
 			return;
 		}
@@ -193,6 +238,8 @@ export function usePortalLoaders(state, {
 
 	return {
 		loadAdminUsers,
+		loadAdminMetrics,
+		loadAdminPanel,
 		loadMedicalTests,
 		loadPrescriptionResults,
 		loadMedicalReportResults,
