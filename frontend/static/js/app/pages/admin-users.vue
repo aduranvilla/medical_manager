@@ -127,7 +127,7 @@ export default {
 					<h2>Administración de usuarios</h2>
 					<div class="form-feedback error" v-if="state.adminUserError">{{ state.adminUserError }}</div>
 					<ul class="list admin-user-list" v-else-if="state.adminUsers.length">
-						<li v-for="item in visibleItems('adminUsers', orderedAdminUsers())" :key="item.id" :class="{ selected: state.selectedAdminUser && state.selectedAdminUser.id === item.id }">
+						<li v-for="item in visibleItems('adminUsers', orderedAdminUsers(), 5)" :key="item.id" :class="{ selected: state.selectedAdminUser && state.selectedAdminUser.id === item.id }">
 							<div class="line">
 								<strong>{{ item.fullName }}</strong>
 								<span class="status" :class="{ canceled: !item.enabled }">{{ item.enabled ? 'ACTIVO' : 'INACTIVO' }}</span>
@@ -144,7 +144,7 @@ export default {
 							</div>
 						</li>
 					</ul>
-					<MoreResultsButton list-key="adminUsers" :records="orderedAdminUsers()" />
+					<MoreResultsButton list-key="adminUsers" :records="orderedAdminUsers()" :page-size="5" />
 					<p class="empty" v-if="!orderedAdminUsers().length">No hay usuarios registrados.</p>
 				</article>
 

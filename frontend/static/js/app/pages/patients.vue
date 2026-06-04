@@ -129,72 +129,92 @@ export default {
 					:items="state.patientOverviewMetrics.clinicalActivity"
 				/>
 
-				<article class="card patient-clinical-card" v-if="state.selectedPatientDetails">
-					<h2>Pruebas médicas</h2>
-					<ul class="list" v-if="state.patientOverviewMedicalTests.length">
-						<li v-for="item in visibleItems('patientOverviewMedicalTests', orderedPatientOverviewMedicalTests())" :key="item.id">
-							<div class="line">
-								<strong>{{ item.testName }}</strong>
-								<span class="status">PRUEBA</span>
-							</div>
-							<div class="meta">Fecha: {{ formatDate(item.performedAt) }}</div>
-							<div class="meta">Resultado: {{ item.result }}</div>
-							<div class="meta" v-if="item.notes">Notas: {{ item.notes }}</div>
-						</li>
-					</ul>
-					<MoreResultsButton list-key="patientOverviewMedicalTests" :records="orderedPatientOverviewMedicalTests()" />
-					<p class="empty" v-if="!state.patientOverviewMedicalTests.length">No hay pruebas médicas registradas.</p>
-				</article>
+				<div class="patient-records-grid" v-if="state.selectedPatientDetails">
+					<article class="card patient-clinical-card">
+						<h2>Vacunas</h2>
+						<ul class="list" v-if="state.patientOverviewVaccines.length">
+							<li v-for="item in visibleItems('patientOverviewVaccines', orderedPatientOverviewVaccines(), 5)" :key="item.id">
+								<div class="line">
+									<strong>{{ item.name }}</strong>
+									<span class="status">VACUNA</span>
+								</div>
+								<div class="meta">Fecha: {{ formatDate(item.administeredAt) }}</div>
+								<div class="meta" v-if="item.dose">Dosis: {{ item.dose }}</div>
+								<div class="meta" v-if="item.notes">Notas: {{ item.notes }}</div>
+							</li>
+						</ul>
+						<MoreResultsButton list-key="patientOverviewVaccines" :records="orderedPatientOverviewVaccines()" :page-size="5" />
+						<p class="empty" v-if="!state.patientOverviewVaccines.length">No hay vacunas registradas.</p>
+					</article>
 
-				<article class="card patient-clinical-card" v-if="state.selectedPatientDetails">
-					<h2>Informes médicos</h2>
-					<ul class="list" v-if="state.patientOverviewReports.length">
-						<li v-for="item in visibleItems('patientOverviewReports', orderedPatientOverviewReports())" :key="item.id">
-							<div class="line">
-								<strong>{{ item.diagnosis }}</strong>
-								<span class="status">CONSULTA</span>
-							</div>
-							<div class="meta">Fecha: {{ formatDate(item.createdAt) }}</div>
-							<div class="meta">Resumen: {{ item.summary }}</div>
-							<div class="meta" v-if="item.treatmentPlan">Plan de tratamiento: {{ item.treatmentPlan }}</div>
-						</li>
-					</ul>
-					<MoreResultsButton list-key="patientOverviewReports" :records="orderedPatientOverviewReports()" />
-					<p class="empty" v-if="!state.patientOverviewReports.length">No hay informes médicos registrados.</p>
-				</article>
+					<article class="card patient-clinical-card">
+						<h2>Pruebas médicas</h2>
+						<ul class="list" v-if="state.patientOverviewMedicalTests.length">
+							<li v-for="item in visibleItems('patientOverviewMedicalTests', orderedPatientOverviewMedicalTests(), 5)" :key="item.id">
+								<div class="line">
+									<strong>{{ item.testName }}</strong>
+									<span class="status">PRUEBA</span>
+								</div>
+								<div class="meta">Fecha: {{ formatDate(item.performedAt) }}</div>
+								<div class="meta">Resultado: {{ item.result }}</div>
+								<div class="meta" v-if="item.notes">Notas: {{ item.notes }}</div>
+							</li>
+						</ul>
+						<MoreResultsButton list-key="patientOverviewMedicalTests" :records="orderedPatientOverviewMedicalTests()" :page-size="5" />
+						<p class="empty" v-if="!state.patientOverviewMedicalTests.length">No hay pruebas médicas registradas.</p>
+					</article>
 
-				<article class="card card-wide" v-if="state.selectedPatientDetails">
-					<h2>Vacunas</h2>
-					<ul class="list" v-if="state.patientOverviewVaccines.length">
-						<li v-for="item in visibleItems('patientOverviewVaccines', orderedPatientOverviewVaccines())" :key="item.id">
-							<div class="line">
-								<strong>{{ item.name }}</strong>
-								<span class="status">VACUNA</span>
-							</div>
-							<div class="meta">{{ formatDate(item.administeredAt) }}</div>
-							<div class="meta" v-if="item.dose">Dosis: {{ item.dose }}</div>
-							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
-						</li>
-					</ul>
-					<MoreResultsButton list-key="patientOverviewVaccines" :records="orderedPatientOverviewVaccines()" />
-					<p class="empty" v-if="!state.patientOverviewVaccines.length">No hay vacunas registradas.</p>
-				</article>
+					<article class="card patient-clinical-card">
+						<h2>Informes médicos</h2>
+						<ul class="list" v-if="state.patientOverviewReports.length">
+							<li v-for="item in visibleItems('patientOverviewReports', orderedPatientOverviewReports(), 5)" :key="item.id">
+								<div class="line">
+									<strong>{{ item.diagnosis }}</strong>
+									<span class="status">CONSULTA</span>
+								</div>
+								<div class="meta">Fecha: {{ formatDate(item.createdAt) }}</div>
+								<div class="meta">Resumen: {{ item.summary }}</div>
+								<div class="meta" v-if="item.treatmentPlan">Plan de tratamiento: {{ item.treatmentPlan }}</div>
+							</li>
+						</ul>
+						<MoreResultsButton list-key="patientOverviewReports" :records="orderedPatientOverviewReports()" :page-size="5" />
+						<p class="empty" v-if="!state.patientOverviewReports.length">No hay informes médicos registrados.</p>
+					</article>
 
-				<article class="card card-wide" v-if="state.selectedPatientDetails">
-					<h2>Citas</h2>
-					<ul class="list" v-if="state.patientOverviewAppointments.length">
-						<li v-for="item in visibleItems('patientOverviewAppointments', orderedPatientOverviewAppointments())" :key="item.id">
-							<div class="line">
-								<strong>{{ item.reason }}</strong>
-								<span class="status" :class="normalizeStatus(item.status)">{{ formatAppointmentStatus(item.status) }}</span>
-							</div>
-							<div class="meta">Fecha: {{ formatDate(item.scheduledAt) }} | Hora: {{ formatTime(item.scheduledAt) }}</div>
-							<div class="meta" v-if="item.notes">{{ item.notes }}</div>
-						</li>
-					</ul>
-					<MoreResultsButton list-key="patientOverviewAppointments" :records="orderedPatientOverviewAppointments()" />
-					<p class="empty" v-if="!state.patientOverviewAppointments.length">No hay citas registradas.</p>
-				</article>
+					<article class="card patient-clinical-card patient-records-bottom-card">
+						<h2>Citas</h2>
+						<ul class="list" v-if="state.patientOverviewAppointments.length">
+							<li v-for="item in visibleItems('patientOverviewAppointments', orderedPatientOverviewAppointments(), 5)" :key="item.id">
+								<div class="line">
+									<strong>{{ item.reason }}</strong>
+									<span class="status" :class="normalizeStatus(item.status)">{{ formatAppointmentStatus(item.status) }}</span>
+								</div>
+								<div class="meta">Fecha: {{ formatDate(item.scheduledAt) }} | Hora: {{ formatTime(item.scheduledAt) }}</div>
+								<div class="meta" v-if="item.notes">Notas: {{ item.notes }}</div>
+							</li>
+						</ul>
+						<MoreResultsButton list-key="patientOverviewAppointments" :records="orderedPatientOverviewAppointments()" :page-size="5" />
+						<p class="empty" v-if="!state.patientOverviewAppointments.length">No hay citas registradas.</p>
+					</article>
+
+					<article class="card patient-clinical-card patient-records-bottom-card">
+						<h2>Recetas</h2>
+						<ul class="list" v-if="state.patientOverviewPrescriptions.length">
+							<li v-for="item in visibleItems('patientOverviewPrescriptions', orderedPatientOverviewPrescriptions(), 5)" :key="item.id">
+								<div class="line">
+									<strong>{{ item.medication }}</strong>
+									<span class="status" :class="prescriptionStatusClass(item)">{{ prescriptionStatusLabel(item) }}</span>
+								</div>
+								<div class="meta">Emisión: {{ formatDate(item.issuedAt) }}</div>
+								<div class="meta">Expiración: {{ prescriptionExpirationLabel(item) }}</div>
+								<div class="meta">Dosis: {{ item.dosage }}</div>
+								<div class="meta">Instrucciones: {{ item.instructions }}</div>
+							</li>
+						</ul>
+						<MoreResultsButton list-key="patientOverviewPrescriptions" :records="orderedPatientOverviewPrescriptions()" :page-size="5" />
+						<p class="empty" v-if="!state.patientOverviewPrescriptions.length">No hay recetas registradas.</p>
+					</article>
+				</div>
 
 				<article class="card card-wide" v-if="!isProfessional()">
 					<h2>Pacientes</h2>

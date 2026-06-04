@@ -147,6 +147,22 @@
 	height: 100%;
 }
 
+.patient-records-grid {
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: 16px;
+	align-items: start;
+}
+
+.patient-records-grid .patient-clinical-card {
+	grid-column: span 2;
+}
+
+.patient-records-grid .patient-records-bottom-card {
+	grid-column: span 3;
+}
+
 .messages-page-grid {
 	grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.7fr);
 	align-items: start;

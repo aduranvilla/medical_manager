@@ -182,6 +182,7 @@ export function usePortalLoaders(state, {
 			]);
 			state.selectedPatientDetails = details;
 			state.patientOverviewAppointments = pageContent(appointments);
+			state.patientOverviewPrescriptions = pageContent(prescriptions);
 			state.patientOverviewMedicalTests = pageContent(medicalTests);
 			state.patientOverviewReports = pageContent(reports);
 			state.patientOverviewVaccines = pageContent(vaccines);
@@ -189,6 +190,7 @@ export function usePortalLoaders(state, {
 		} catch (error) {
 			state.selectedPatientDetails = null;
 			state.patientOverviewAppointments = [];
+			state.patientOverviewPrescriptions = [];
 			state.patientOverviewMedicalTests = [];
 			state.patientOverviewReports = [];
 			state.patientOverviewVaccines = [];

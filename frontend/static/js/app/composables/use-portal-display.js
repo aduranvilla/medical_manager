@@ -41,6 +41,7 @@ export function usePortalDisplay(state, { isPatient }) {
 	const orderedMedicalTests = () => sortByDateDesc(state.medicalTests, "performedAt");
 	const orderedDashboardMedicalTests = () => sortByDateDesc(state.dashboardMedicalTests, "performedAt");
 	const orderedVaccineResults = () => sortByDateDesc(state.vaccineResults, "administeredAt");
+	const orderedPatientOverviewPrescriptions = () => sortByDateDesc(state.patientOverviewPrescriptions, "issuedAt");
 	const orderedPatientOverviewMedicalTests = () => sortByDateDesc(state.patientOverviewMedicalTests, "performedAt");
 	const orderedPatientOverviewReports = () => sortByDateDesc(state.patientOverviewReports, "createdAt");
 	const orderedPatientOverviewVaccines = () => sortByDateDesc(state.patientOverviewVaccines, "administeredAt");
@@ -214,6 +215,7 @@ export function usePortalDisplay(state, { isPatient }) {
 		orderedMedicalTests,
 		orderedDashboardMedicalTests,
 		orderedVaccineResults,
+		orderedPatientOverviewPrescriptions,
 		orderedPatientOverviewMedicalTests,
 		orderedPatientOverviewReports,
 		orderedPatientOverviewVaccines,

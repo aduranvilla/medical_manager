@@ -78,6 +78,7 @@ export const resetPageSelections = (state, { isProfessional }) => {
 		state.vaccineResults = [];
 	}
 	state.patientOverviewAppointments = [];
+	state.patientOverviewPrescriptions = [];
 	state.patientOverviewMedicalTests = [];
 	state.patientOverviewReports = [];
 	state.patientOverviewVaccines = [];
