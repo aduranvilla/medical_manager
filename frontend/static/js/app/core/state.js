@@ -51,6 +51,7 @@ export const createInitialState = (currentPage) => ({
 	selectedPatientDetails: null,
 	selectedMessageThread: null,
 	patientOverviewAppointments: [],
+	patientOverviewPrescriptions: [],
 	patientOverviewMedicalTests: [],
 	patientOverviewReports: [],
 	patientOverviewVaccines: [],
