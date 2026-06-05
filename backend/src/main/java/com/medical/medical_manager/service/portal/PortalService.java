@@ -4,6 +4,7 @@ import com.medical.medical_manager.dto.AdminUserDto;
 import com.medical.medical_manager.dto.AdminMetricsDto;
 import com.medical.medical_manager.dto.AppointmentDto;
 import com.medical.medical_manager.dto.AuthenticatedUserDto;
+import com.medical.medical_manager.dto.ClinicalAttachmentDto;
 import com.medical.medical_manager.dto.CreateAdminUserRequest;
 import com.medical.medical_manager.dto.CreateAppointmentRequest;
 import com.medical.medical_manager.dto.CreateMessageRequest;
@@ -25,8 +26,10 @@ import com.medical.medical_manager.dto.UpdatePasswordRequest;
 import com.medical.medical_manager.dto.UpdateProfileRequest;
 import com.medical.medical_manager.dto.UserProfileDto;
 import com.medical.medical_manager.dto.VaccineDto;
+import com.medical.medical_manager.service.document.ClinicalAttachmentDownload;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -187,8 +190,26 @@ public class PortalService {
 	}
 
 	@Transactional
+	public ClinicalAttachmentDto uploadMedicalReportAttachment(String username, Long medicalReportId, MultipartFile file) {
+		return clinicalRecordPortalService.uploadMedicalReportAttachment(username, medicalReportId, file);
+	}
+
+	public ClinicalAttachmentDownload downloadMedicalReportAttachment(String username, Long medicalReportId, Long attachmentId) {
+		return clinicalRecordPortalService.downloadMedicalReportAttachment(username, medicalReportId, attachmentId);
+	}
+
+	@Transactional
 	public MedicalTestDto createMedicalTest(String username, CreateMedicalTestRequest request) {
 		return clinicalRecordPortalService.createMedicalTest(username, request);
+	}
+
+	@Transactional
+	public ClinicalAttachmentDto uploadMedicalTestAttachment(String username, Long medicalTestId, MultipartFile file) {
+		return clinicalRecordPortalService.uploadMedicalTestAttachment(username, medicalTestId, file);
+	}
+
+	public ClinicalAttachmentDownload downloadMedicalTestAttachment(String username, Long medicalTestId, Long attachmentId) {
+		return clinicalRecordPortalService.downloadMedicalTestAttachment(username, medicalTestId, attachmentId);
 	}
 
 	@Transactional

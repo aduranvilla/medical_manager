@@ -158,6 +158,18 @@ export default {
 								<div class="meta">Fecha: {{ formatDate(item.performedAt) }}</div>
 								<div class="meta">Resultado: {{ item.result }}</div>
 								<div class="meta" v-if="item.notes">Notas: {{ item.notes }}</div>
+								<div class="meta" v-if="item.attachments?.length">
+									<p-button
+										v-for="attachment in item.attachments"
+										:key="attachment.id"
+										class="button secondary-button small-button attachment-download-button"
+										type="button"
+										@click="downloadMedicalTestAttachment(item, attachment)"
+										unstyled
+									>
+										Descargar fichero
+									</p-button>
+								</div>
 							</li>
 						</ul>
 						<MoreResultsButton list-key="patientOverviewMedicalTests" :records="orderedPatientOverviewMedicalTests()" :page-size="5" />
@@ -175,6 +187,18 @@ export default {
 								<div class="meta">Fecha: {{ formatDate(item.createdAt) }}</div>
 								<div class="meta">Resumen: {{ item.summary }}</div>
 								<div class="meta" v-if="item.treatmentPlan">Plan de tratamiento: {{ item.treatmentPlan }}</div>
+								<div class="meta" v-if="item.attachments?.length">
+									<p-button
+										v-for="attachment in item.attachments"
+										:key="attachment.id"
+										class="button secondary-button small-button attachment-download-button"
+										type="button"
+										@click="downloadMedicalReportAttachment(item, attachment)"
+										unstyled
+									>
+										Descargar fichero
+									</p-button>
+								</div>
 							</li>
 						</ul>
 						<MoreResultsButton list-key="patientOverviewReports" :records="orderedPatientOverviewReports()" :page-size="5" />

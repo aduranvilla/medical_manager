@@ -6,10 +6,15 @@ import {
 	createPrescription,
 	createVaccine,
 	getPrescriptionsPage,
-	getReportsPage
+	getReportsPage,
+	uploadMedicalReportAttachment,
+	uploadMedicalTestAttachment
 } from "../../services/portal-api-service.js";
 import { redirectTo } from "../../services/browser-service.js";
 import { pageContent } from "../page-content.js";
+
+const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+const PDF_ATTACHMENT_ERROR = "El PDF no puede superar 10 MB";
 
 export function useClinicalRecordActions(state, {
 	resetActionMessages,
@@ -29,6 +34,70 @@ export function useClinicalRecordActions(state, {
 
 	const downloadMyClinicalPdf = () => {
 		redirectTo(`${API_BASE}/patients/me/pdfs`);
+	};
+
+	const downloadMedicalReportAttachment = (report, attachment) => {
+		redirectTo(`${API_BASE}/medical-reports/${report.id}/attachments/${attachment.id}`);
+	};
+
+	const downloadMedicalTestAttachment = (medicalTest, attachment) => {
+		redirectTo(`${API_BASE}/medical-tests/${medicalTest.id}/attachments/${attachment.id}`);
+	};
+
+	const validateAttachmentFile = (file) => {
+		if (!file) {
+			return null;
+		}
+		if (file.size > MAX_ATTACHMENT_BYTES) {
+			return PDF_ATTACHMENT_ERROR;
+		}
+		if (file.type && file.type !== "application/pdf") {
+			return "Solo se permiten archivos PDF";
+		}
+		return null;
+	};
+
+	const setAttachmentError = (actionTargetName, message) => {
+		resetActionMessages();
+		state.actionTarget = actionTargetName;
+		state.actionError = message;
+	};
+
+	const selectAttachment = (event, form, actionTargetName) => {
+		const file = event.target.files[0] || null;
+		const error = validateAttachmentFile(file);
+		if (error) {
+			form.attachmentFile = null;
+			event.target.value = "";
+			setAttachmentError(actionTargetName, error);
+			return;
+		}
+		form.attachmentFile = file;
+		resetActionMessages();
+	};
+
+	const selectMedicalReportAttachment = (event) => {
+		selectAttachment(event, state.medicalReportForm, "medicalReport");
+	};
+
+	const selectMedicalTestAttachment = (event) => {
+		selectAttachment(event, state.medicalTestForm, "medicalTest");
+	};
+
+	const clearAttachment = (form, inputId) => {
+		form.attachmentFile = null;
+		const input = document.getElementById(inputId);
+		if (input) {
+			input.value = "";
+		}
+	};
+
+	const clearMedicalReportAttachment = () => {
+		clearAttachment(state.medicalReportForm, "medical-report-attachment");
+	};
+
+	const clearMedicalTestAttachment = () => {
+		clearAttachment(state.medicalTestForm, "medical-test-attachment");
 	};
 
 	const submitClinicalRecord = async ({ actionTargetName, createRecord, buildRequest, form, fields, reload, successMessage }) => {
@@ -66,7 +135,17 @@ export function useClinicalRecordActions(state, {
 	const submitMedicalReport = async () => {
 		await submitClinicalRecord({
 			actionTargetName: "medicalReport",
-			createRecord: createMedicalReport,
+			createRecord: async (request) => {
+				const attachmentError = validateAttachmentFile(state.medicalReportForm.attachmentFile);
+				if (attachmentError) {
+					throw new Error(attachmentError);
+				}
+				const medicalReport = await createMedicalReport(request);
+				if (state.medicalReportForm.attachmentFile) {
+					await uploadMedicalReportAttachment(medicalReport.id, state.medicalReportForm.attachmentFile);
+				}
+				state.medicalReportForm.attachmentFile = null;
+			},
 			buildRequest: () => ({
 				patientId: Number(state.medicalReportFilters.patientId),
 				summary: state.medicalReportForm.summary,
@@ -87,7 +166,17 @@ export function useClinicalRecordActions(state, {
 	const submitMedicalTest = async () => {
 		await submitClinicalRecord({
 			actionTargetName: "medicalTest",
-			createRecord: createMedicalTest,
+			createRecord: async (request) => {
+				const attachmentError = validateAttachmentFile(state.medicalTestForm.attachmentFile);
+				if (attachmentError) {
+					throw new Error(attachmentError);
+				}
+				const medicalTest = await createMedicalTest(request);
+				if (state.medicalTestForm.attachmentFile) {
+					await uploadMedicalTestAttachment(medicalTest.id, state.medicalTestForm.attachmentFile);
+				}
+				state.medicalTestForm.attachmentFile = null;
+			},
 			buildRequest: () => ({
 				patientId: Number(state.medicalTestFilters.patientId),
 				testName: state.medicalTestForm.testName,
@@ -129,6 +218,12 @@ export function useClinicalRecordActions(state, {
 	return {
 		downloadPatientPdf,
 		downloadMyClinicalPdf,
+		downloadMedicalReportAttachment,
+		downloadMedicalTestAttachment,
+		selectMedicalReportAttachment,
+		selectMedicalTestAttachment,
+		clearMedicalReportAttachment,
+		clearMedicalTestAttachment,
 		submitPrescription,
 		submitMedicalReport,
 		submitMedicalTest,

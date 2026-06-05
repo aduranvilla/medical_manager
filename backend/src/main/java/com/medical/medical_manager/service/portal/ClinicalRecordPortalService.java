@@ -5,6 +5,7 @@ import com.medical.medical_manager.service.clinical.CurrentUserContext;
 import com.medical.medical_manager.service.clinical.ClinicalRecordAccessPolicy;
 import com.medical.medical_manager.service.shared.PortalMapper;
 import com.medical.medical_manager.service.shared.PortalCommonService;
+import com.medical.medical_manager.dto.ClinicalAttachmentDto;
 import com.medical.medical_manager.dto.CreateMedicalReportRequest;
 import com.medical.medical_manager.dto.CreateMedicalTestRequest;
 import com.medical.medical_manager.dto.CreatePrescriptionRequest;
@@ -14,18 +15,24 @@ import com.medical.medical_manager.dto.MedicalTestDto;
 import com.medical.medical_manager.dto.PrescriptionDto;
 import com.medical.medical_manager.dto.VaccineDto;
 import com.medical.medical_manager.exception.ResourceNotFoundException;
+import com.medical.medical_manager.model.ClinicalDocumentAttachment;
 import com.medical.medical_manager.model.MedicalReport;
 import com.medical.medical_manager.model.MedicalTest;
 import com.medical.medical_manager.model.Patient;
 import com.medical.medical_manager.model.Professional;
 import com.medical.medical_manager.model.Prescription;
 import com.medical.medical_manager.model.Vaccine;
+import com.medical.medical_manager.repository.ClinicalDocumentAttachmentRepository;
 import com.medical.medical_manager.repository.MedicalReportRepository;
 import com.medical.medical_manager.repository.MedicalTestRepository;
 import com.medical.medical_manager.repository.PrescriptionRepository;
 import com.medical.medical_manager.repository.VaccineRepository;
+import com.medical.medical_manager.service.document.ClinicalAttachmentDownload;
+import com.medical.medical_manager.service.document.ClinicalAttachmentFileService;
+import com.medical.medical_manager.service.document.ClinicalAttachmentFileService.PreparedClinicalDocument;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -39,27 +46,33 @@ public class ClinicalRecordPortalService {
 	private final PrescriptionRepository prescriptionRepository;
 	private final MedicalReportRepository medicalReportRepository;
 	private final MedicalTestRepository medicalTestRepository;
+	private final ClinicalDocumentAttachmentRepository attachmentRepository;
 	private final VaccineRepository vaccineRepository;
 	private final ClinicalRecordAccessPolicy accessPolicy;
 	private final PortalCommonService commonService;
 	private final PortalMapper mapper;
+	private final ClinicalAttachmentFileService attachmentFileService;
 
 	ClinicalRecordPortalService(
 		PrescriptionRepository prescriptionRepository,
 		MedicalReportRepository medicalReportRepository,
 		MedicalTestRepository medicalTestRepository,
+		ClinicalDocumentAttachmentRepository attachmentRepository,
 		VaccineRepository vaccineRepository,
 		ClinicalRecordAccessPolicy accessPolicy,
 		PortalCommonService commonService,
-		PortalMapper mapper
+		PortalMapper mapper,
+		ClinicalAttachmentFileService attachmentFileService
 	) {
 		this.prescriptionRepository = prescriptionRepository;
 		this.medicalReportRepository = medicalReportRepository;
 		this.medicalTestRepository = medicalTestRepository;
+		this.attachmentRepository = attachmentRepository;
 		this.vaccineRepository = vaccineRepository;
 		this.accessPolicy = accessPolicy;
 		this.commonService = commonService;
 		this.mapper = mapper;
+		this.attachmentFileService = attachmentFileService;
 	}
 
 	public List<PrescriptionDto> getPrescriptions(String username, Long patientId) {
@@ -90,6 +103,58 @@ public class ClinicalRecordPortalService {
 		MedicalTest medicalTest = medicalTestRepository.findById(medicalTestId).orElseThrow(() -> new ResourceNotFoundException("Prueba médica no encontrada: " + medicalTestId));
 		accessPolicy.requireCanReadRecord(accessPolicy.currentUser(username), medicalTest.getPatient().getId(), medicalTest.getProfessional().getId(), "consultar una prueba médica");
 		return mapper.toMedicalTestDto(medicalTest);
+	}
+
+	@Transactional
+	public ClinicalAttachmentDto uploadMedicalReportAttachment(String username, Long medicalReportId, MultipartFile file) {
+		CurrentUserContext currentUser = accessPolicy.currentUser(username);
+		accessPolicy.requireProfessional(currentUser, "Solo un profesional puede adjuntar documentos a informes médicos");
+		MedicalReport report = medicalReportRepository.findById(medicalReportId).orElseThrow(() -> new ResourceNotFoundException("Informe médico no encontrado: " + medicalReportId));
+		accessPolicy.requireCanReadRecord(currentUser, report.getPatient().getId(), report.getProfessional().getId(), "adjuntar documentos a un informe médico");
+		PreparedClinicalDocument document = attachmentFileService.preparePdf(file);
+
+		ClinicalDocumentAttachment attachment = new ClinicalDocumentAttachment();
+		attachment.setMedicalReport(report);
+		attachment.setUploadedBy(currentUser.user());
+		fillAttachment(attachment, document);
+		return toClinicalAttachmentDto(attachmentRepository.save(attachment));
+	}
+
+	@Transactional
+	public ClinicalAttachmentDto uploadMedicalTestAttachment(String username, Long medicalTestId, MultipartFile file) {
+		CurrentUserContext currentUser = accessPolicy.currentUser(username);
+		accessPolicy.requireProfessional(currentUser, "Solo un profesional puede adjuntar documentos a pruebas médicas");
+		MedicalTest medicalTest = medicalTestRepository.findById(medicalTestId).orElseThrow(() -> new ResourceNotFoundException("Prueba médica no encontrada: " + medicalTestId));
+		accessPolicy.requireCanReadRecord(currentUser, medicalTest.getPatient().getId(), medicalTest.getProfessional().getId(), "adjuntar documentos a una prueba médica");
+		PreparedClinicalDocument document = attachmentFileService.preparePdf(file);
+
+		ClinicalDocumentAttachment attachment = new ClinicalDocumentAttachment();
+		attachment.setMedicalTest(medicalTest);
+		attachment.setUploadedBy(currentUser.user());
+		fillAttachment(attachment, document);
+		return toClinicalAttachmentDto(attachmentRepository.save(attachment));
+	}
+
+	public ClinicalAttachmentDownload downloadMedicalReportAttachment(String username, Long medicalReportId, Long attachmentId) {
+		CurrentUserContext currentUser = accessPolicy.currentUser(username);
+		MedicalReport report = medicalReportRepository.findById(medicalReportId).orElseThrow(() -> new ResourceNotFoundException("Informe médico no encontrado: " + medicalReportId));
+		accessPolicy.requireCanReadRecord(currentUser, report.getPatient().getId(), report.getProfessional().getId(), "descargar documentos de un informe médico");
+		ClinicalDocumentAttachment attachment = findAttachment(attachmentId);
+		if (attachment.getMedicalReport() == null || !report.getId().equals(attachment.getMedicalReport().getId())) {
+			throw new ResourceNotFoundException("Documento adjunto no encontrado: " + attachmentId);
+		}
+		return new ClinicalAttachmentDownload(attachment.getOriginalFilename(), attachmentFileService.readContent(attachment));
+	}
+
+	public ClinicalAttachmentDownload downloadMedicalTestAttachment(String username, Long medicalTestId, Long attachmentId) {
+		CurrentUserContext currentUser = accessPolicy.currentUser(username);
+		MedicalTest medicalTest = medicalTestRepository.findById(medicalTestId).orElseThrow(() -> new ResourceNotFoundException("Prueba médica no encontrada: " + medicalTestId));
+		accessPolicy.requireCanReadRecord(currentUser, medicalTest.getPatient().getId(), medicalTest.getProfessional().getId(), "descargar documentos de una prueba médica");
+		ClinicalDocumentAttachment attachment = findAttachment(attachmentId);
+		if (attachment.getMedicalTest() == null || !medicalTest.getId().equals(attachment.getMedicalTest().getId())) {
+			throw new ResourceNotFoundException("Documento adjunto no encontrado: " + attachmentId);
+		}
+		return new ClinicalAttachmentDownload(attachment.getOriginalFilename(), attachmentFileService.readContent(attachment));
 	}
 
 	public List<VaccineDto> getVaccines(String username, Long patientId) {
@@ -244,8 +309,29 @@ public class ClinicalRecordPortalService {
 
 	private <E, D> List<D> mapRecords(List<E> records, Function<E, D> mapperFunction) {
 		return records.stream()
-	.map(mapperFunction)
-	.toList();
+			.map(mapperFunction)
+			.toList();
+	}
+
+	private ClinicalDocumentAttachment findAttachment(Long attachmentId) {
+		return attachmentRepository.findById(attachmentId).orElseThrow(() -> new ResourceNotFoundException("Documento adjunto no encontrado: " + attachmentId));
+	}
+
+	private void fillAttachment(ClinicalDocumentAttachment attachment, PreparedClinicalDocument document) {
+		attachment.setOriginalFilename(document.originalFilename());
+		attachment.setContentType(document.contentType());
+		attachment.setSizeBytes(document.sizeBytes());
+		attachment.setContent(document.content());
+		attachment.setUploadedAt(LocalDateTime.now());
+	}
+
+	private ClinicalAttachmentDto toClinicalAttachmentDto(ClinicalDocumentAttachment attachment) {
+		return new ClinicalAttachmentDto(
+			attachment.getId(),
+			attachment.getOriginalFilename(),
+			attachment.getSizeBytes(),
+			attachment.getUploadedAt()
+		);
 	}
 
 }

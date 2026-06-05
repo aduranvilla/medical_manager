@@ -23,6 +23,8 @@ export function usePortalLoaders(state, {
 	resetActionMessages,
 	fillProfileForm
 }) {
+	const DIRECTORY_PAGE_SIZE = 100;
+
 	const loadFilteredList = async (listStateKey, errorStateKey, filters, listFetcher) => {
 		state[errorStateKey] = null;
 		if (!Object.values(filters).some(Boolean)) {
@@ -222,13 +224,13 @@ export function usePortalLoaders(state, {
 		state.reports = pageContent(reports);
 
 		if (me.role === "PATIENT") {
-			state.professionals = pageContent(await getProfessionalsPage());
+			state.professionals = pageContent(await getProfessionalsPage({ size: DIRECTORY_PAGE_SIZE }));
 			state.dashboardMedicalTests = pageContent(await getMedicalTestsPage());
 			state.vaccineResults = pageContent(await getVaccinesPage());
 		}
 
 		if (me.role === "PROFESSIONAL") {
-			state.patients = pageContent(await getPatientsPage());
+			state.patients = pageContent(await getPatientsPage({ size: DIRECTORY_PAGE_SIZE }));
 		}
 
 		await loadAlerts();

@@ -43,9 +43,30 @@ export default {
 							<span>Resumen</span>
 							<textarea v-model="state.medicalReportForm.summary" rows="3" maxlength="1000" required></textarea>
 						</label>
-						<label>
+						<label class="medical-report-treatment-field">
 							<span>Plan de tratamiento</span>
 							<textarea v-model="state.medicalReportForm.treatmentPlan" rows="3" maxlength="1200"></textarea>
+						</label>
+						<label class="clinical-file-field">
+							<span>Documento PDF</span>
+							<span class="file-picker-button">
+								Adjuntar PDF
+								<input id="medical-report-attachment" type="file" accept="application/pdf" @change="selectMedicalReportAttachment">
+							</span>
+							<div class="file-selection-row">
+								<small class="file-picker-name">
+									{{ state.medicalReportForm.attachmentFile?.name || 'Ningún archivo seleccionado' }}
+								</small>
+								<p-button
+									v-if="state.medicalReportForm.attachmentFile"
+									class="button secondary-button small-button file-clear-button"
+									type="button"
+									@click="clearMedicalReportAttachment"
+									unstyled
+								>
+									Quitar archivo
+								</p-button>
+							</div>
 						</label>
 						<div class="form-feedback" v-if="state.actionTarget === 'medicalReport' && state.actionSuccess">{{ state.actionSuccess }}</div>
 						<div class="form-feedback error" v-if="state.actionTarget === 'medicalReport' && state.actionError">{{ state.actionError }}</div>
@@ -67,6 +88,18 @@ export default {
 							<div class="meta">Fecha: {{ formatDate(item.createdAt) }} | Paciente: {{ item.patientName }}</div>
 							<div class="meta">Resumen: {{ item.summary }}</div>
 							<div class="meta" v-if="item.treatmentPlan">Plan de tratamiento: {{ item.treatmentPlan }}</div>
+							<div class="meta" v-if="item.attachments?.length">
+								<p-button
+									v-for="attachment in item.attachments"
+									:key="attachment.id"
+									class="button secondary-button small-button attachment-download-button"
+									type="button"
+									@click="downloadMedicalReportAttachment(item, attachment)"
+									unstyled
+								>
+									Descargar fichero
+								</p-button>
+							</div>
 						</li>
 					</ul>
 					<MoreResultsButton list-key="medicalReportResults" :records="orderedMedicalReportResults()" />

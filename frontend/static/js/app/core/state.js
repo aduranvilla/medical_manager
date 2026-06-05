@@ -123,7 +123,8 @@ export const createInitialState = (currentPage) => ({
 	medicalReportForm: {
 		summary: "",
 		diagnosis: "",
-		treatmentPlan: ""
+		treatmentPlan: "",
+		attachmentFile: null
 	},
 	medicalReportFilters: {
 		patientId: ""
@@ -132,7 +133,8 @@ export const createInitialState = (currentPage) => ({
 		testName: "",
 		result: "",
 		performedAt: "",
-		notes: ""
+		notes: "",
+		attachmentFile: null
 	},
 	medicalTestFilters: {
 		patientId: "",

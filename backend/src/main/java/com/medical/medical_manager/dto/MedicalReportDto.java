@@ -1,6 +1,7 @@
 package com.medical.medical_manager.dto;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public record MedicalReportDto(
 	Long id,
@@ -9,6 +10,7 @@ public record MedicalReportDto(
 	String summary,
 	String diagnosis,
 	String treatmentPlan,
-	LocalDateTime createdAt
+	LocalDateTime createdAt,
+	List<ClinicalAttachmentDto> attachments
 ) {
 }

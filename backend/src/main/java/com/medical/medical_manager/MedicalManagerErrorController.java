@@ -14,11 +14,10 @@ public class MedicalManagerErrorController implements ErrorController {
 	@RequestMapping("/error")
 	public String error(HttpServletRequest request, Model model) {
 		int statusCode = getStatusCode(request);
-		HttpStatus status = HttpStatus.resolve(statusCode);
 
 		model.addAttribute("statusCode", statusCode);
 		model.addAttribute("errorTitle", getErrorTitle(statusCode));
-		model.addAttribute("errorMessage", getErrorMessage(status));
+		model.addAttribute("errorMessage", getErrorMessage(statusCode));
 		model.addAttribute("showLoginLink", statusCode == HttpStatus.UNAUTHORIZED.value() || statusCode == HttpStatus.FORBIDDEN.value());
 
 		return "error";
@@ -26,8 +25,8 @@ public class MedicalManagerErrorController implements ErrorController {
 
 	private int getStatusCode(HttpServletRequest request) {
 		Object statusCode = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
-		if (statusCode instanceof Integer code) {
-			return code;
+		if (statusCode instanceof Integer) {
+			return (Integer) statusCode;
 		}
 		return HttpStatus.INTERNAL_SERVER_ERROR.value();
 	}
@@ -45,14 +44,14 @@ public class MedicalManagerErrorController implements ErrorController {
 		return "No se pudo completar la solicitud";
 	}
 
-	private String getErrorMessage(HttpStatus status) {
-		if (status == HttpStatus.NOT_FOUND) {
+	private String getErrorMessage(int statusCode) {
+		if (statusCode == HttpStatus.NOT_FOUND.value()) {
 			return "La dirección que has solicitado no existe o ya no está disponible.";
 		}
-		if (status == HttpStatus.FORBIDDEN) {
+		if (statusCode == HttpStatus.FORBIDDEN.value()) {
 			return "No tienes permisos para acceder a esta sección.";
 		}
-		if (status == HttpStatus.UNAUTHORIZED) {
+		if (statusCode == HttpStatus.UNAUTHORIZED.value()) {
 			return "Inicia sesión para continuar usando el portal.";
 		}
 		return "Se ha producido un error inesperado. Inténtalo de nuevo en unos minutos.";

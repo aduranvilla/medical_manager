@@ -4,6 +4,7 @@ import com.medical.medical_manager.dto.AdminUserDto;
 import com.medical.medical_manager.dto.AdminMetricsDto;
 import com.medical.medical_manager.dto.AppointmentDto;
 import com.medical.medical_manager.dto.AuthenticatedUserDto;
+import com.medical.medical_manager.dto.ClinicalAttachmentDto;
 import com.medical.medical_manager.dto.CreateAdminUserRequest;
 import com.medical.medical_manager.dto.CreateAppointmentRequest;
 import com.medical.medical_manager.dto.CreateMessageRequest;
@@ -26,6 +27,7 @@ import com.medical.medical_manager.dto.UpdatePasswordRequest;
 import com.medical.medical_manager.dto.UpdateProfileRequest;
 import com.medical.medical_manager.dto.UserProfileDto;
 import com.medical.medical_manager.dto.VaccineDto;
+import com.medical.medical_manager.service.document.ClinicalAttachmentDownload;
 import com.medical.medical_manager.service.portal.PortalService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
@@ -41,7 +43,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import java.net.URI;
 import java.time.LocalDate;
@@ -324,7 +326,7 @@ public class PortalApiController {
 		@Valid @RequestBody CreateAppointmentRequest request
 	) {
 		AppointmentDto appointment = portalService.requestAppointment(username(authentication), request);
-		return createdResponse("/appointments/{id}", appointment.id(), appointment);
+		return createdResponse("/appointments/" + appointment.id(), appointment);
 	}
 
 	@DeleteMapping("/appointments/{appointmentId}")
@@ -341,7 +343,7 @@ public class PortalApiController {
 		@Valid @RequestBody CreatePrescriptionRequest request
 	) {
 		PrescriptionDto prescription = portalService.createPrescription(username(authentication), request);
-		return createdResponse("/prescriptions/{id}", prescription.id(), prescription);
+		return createdResponse("/prescriptions/" + prescription.id(), prescription);
 	}
 
 	@PostMapping("/medical-reports")
@@ -350,7 +352,27 @@ public class PortalApiController {
 		@Valid @RequestBody CreateMedicalReportRequest request
 	) {
 		MedicalReportDto medicalReport = portalService.createMedicalReport(username(authentication), request);
-		return createdResponse("/medical-reports/{id}", medicalReport.id(), medicalReport);
+		return createdResponse("/medical-reports/" + medicalReport.id(), medicalReport);
+	}
+
+	@PostMapping(path = "/medical-reports/{medicalReportId}/attachments", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<ClinicalAttachmentDto> uploadMedicalReportAttachment(
+		Authentication authentication,
+		@PathVariable Long medicalReportId,
+		@RequestParam("file") MultipartFile file
+	) {
+		ClinicalAttachmentDto attachment = portalService.uploadMedicalReportAttachment(username(authentication), medicalReportId, file);
+		String path = "/medical-reports/" + medicalReportId + "/attachments/" + attachment.id();
+		return createdResponse(path, attachment);
+	}
+
+	@GetMapping("/medical-reports/{medicalReportId}/attachments/{attachmentId}")
+	public ResponseEntity<byte[]> downloadMedicalReportAttachment(
+		Authentication authentication,
+		@PathVariable Long medicalReportId,
+		@PathVariable Long attachmentId
+	) {
+		return clinicalAttachmentResponse(portalService.downloadMedicalReportAttachment(username(authentication), medicalReportId, attachmentId));
 	}
 
 	@PostMapping("/medical-tests")
@@ -359,7 +381,27 @@ public class PortalApiController {
 		@Valid @RequestBody CreateMedicalTestRequest request
 	) {
 		MedicalTestDto medicalTest = portalService.createMedicalTest(username(authentication), request);
-		return createdResponse("/medical-tests/{id}", medicalTest.id(), medicalTest);
+		return createdResponse("/medical-tests/" + medicalTest.id(), medicalTest);
+	}
+
+	@PostMapping(path = "/medical-tests/{medicalTestId}/attachments", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<ClinicalAttachmentDto> uploadMedicalTestAttachment(
+		Authentication authentication,
+		@PathVariable Long medicalTestId,
+		@RequestParam("file") MultipartFile file
+	) {
+		ClinicalAttachmentDto attachment = portalService.uploadMedicalTestAttachment(username(authentication), medicalTestId, file);
+		String path = "/medical-tests/" + medicalTestId + "/attachments/" + attachment.id();
+		return createdResponse(path, attachment);
+	}
+
+	@GetMapping("/medical-tests/{medicalTestId}/attachments/{attachmentId}")
+	public ResponseEntity<byte[]> downloadMedicalTestAttachment(
+		Authentication authentication,
+		@PathVariable Long medicalTestId,
+		@PathVariable Long attachmentId
+	) {
+		return clinicalAttachmentResponse(portalService.downloadMedicalTestAttachment(username(authentication), medicalTestId, attachmentId));
 	}
 
 	@PostMapping("/vaccines")
@@ -368,7 +410,7 @@ public class PortalApiController {
 		@Valid @RequestBody CreateVaccineRequest request
 	) {
 		VaccineDto vaccine = portalService.createVaccine(username(authentication), request);
-		return createdResponse("/vaccines/{id}", vaccine.id(), vaccine);
+		return createdResponse("/vaccines/" + vaccine.id(), vaccine);
 	}
 
 	@PostMapping("/messages")
@@ -377,7 +419,7 @@ public class PortalApiController {
 		@Valid @RequestBody CreateMessageRequest request
 	) {
 		MessageDto message = portalService.createMessage(username(authentication), request);
-		return createdResponse("/messages/{id}", message.id(), message);
+		return createdResponse("/messages/" + message.id(), message);
 	}
 
 	@PutMapping("/message-read-checks")
@@ -393,13 +435,16 @@ public class PortalApiController {
 		return authentication.getName();
 	}
 
-	private <T> ResponseEntity<T> createdResponse(String resourcePath, Long resourceId, T responseBody) {
-		URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
-			.path("/api/v1")
-			.path(resourcePath)
-			.buildAndExpand(resourceId)
-			.toUri();
+	private <T> ResponseEntity<T> createdResponse(String resourcePath, T responseBody) {
+		URI location = URI.create("/api/v1" + resourcePath);
 		return ResponseEntity.created(location).body(responseBody);
+	}
+
+	private ResponseEntity<byte[]> clinicalAttachmentResponse(ClinicalAttachmentDownload download) {
+		return ResponseEntity.ok()
+			.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + download.filename() + "\"")
+			.contentType(MediaType.APPLICATION_PDF)
+			.body(download.content());
 	}
 
 	private <T> PageResponse<T> pageResponse(List<T> allItems, int page, int size) {

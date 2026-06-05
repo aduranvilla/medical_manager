@@ -89,6 +89,18 @@ export default {
 							<div class="meta">Fecha: {{ formatDate(item.createdAt) }} | Profesional: {{ item.professionalName }}</div>
 							<div class="meta">Resumen: {{ item.summary }}</div>
 							<div class="meta" v-if="item.treatmentPlan">Plan de tratamiento: {{ item.treatmentPlan }}</div>
+							<div class="meta" v-if="item.attachments?.length">
+								<p-button
+									v-for="attachment in item.attachments"
+									:key="attachment.id"
+									class="button secondary-button small-button attachment-download-button"
+									type="button"
+									@click="downloadMedicalReportAttachment(item, attachment)"
+									unstyled
+								>
+									Descargar fichero
+								</p-button>
+							</div>
 						</li>
 					</ul>
 					<MoreResultsButton list-key="patientStatusReports" :records="orderedReports()" />
@@ -106,6 +118,18 @@ export default {
 							<div class="meta">Fecha: {{ formatDate(item.performedAt) }} | Profesional: {{ item.professionalName }}</div>
 							<div class="meta">Resultado: {{ item.result }}</div>
 							<div class="meta" v-if="item.notes">Notas: {{ item.notes }}</div>
+							<div class="meta" v-if="item.attachments?.length">
+								<p-button
+									v-for="attachment in item.attachments"
+									:key="attachment.id"
+									class="button secondary-button small-button attachment-download-button"
+									type="button"
+									@click="downloadMedicalTestAttachment(item, attachment)"
+									unstyled
+								>
+									Descargar fichero
+								</p-button>
+							</div>
 						</li>
 					</ul>
 					<MoreResultsButton list-key="patientStatusMedicalTests" :records="orderedDashboardMedicalTests()" />
