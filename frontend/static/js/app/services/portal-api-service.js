@@ -65,6 +65,16 @@ function post(path, payload) {
 	});
 }
 
+function postFile(path, file) {
+	const formData = new FormData();
+	formData.append("file", file);
+	return request(path, {
+		method: "POST",
+		headers: {},
+		body: formData
+	});
+}
+
 function put(path, payload) {
 	return request(path, {
 		method: "PUT",
@@ -171,8 +181,16 @@ export function createMedicalReport(payload) {
 	return post(apiPath("/medical-reports"), payload);
 }
 
+export function uploadMedicalReportAttachment(medicalReportId, file) {
+	return postFile(apiPath(`/medical-reports/${medicalReportId}/attachments`), file);
+}
+
 export function createMedicalTest(payload) {
 	return post(apiPath("/medical-tests"), payload);
+}
+
+export function uploadMedicalTestAttachment(medicalTestId, file) {
+	return postFile(apiPath(`/medical-tests/${medicalTestId}/attachments`), file);
 }
 
 export function createVaccine(payload) {

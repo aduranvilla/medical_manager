@@ -61,6 +61,26 @@ describe("portal API service unit tests", () => {
 		expect(fetchMock).toHaveBeenCalledWith("/api/v1/appointment-slots?size=100&professionalId=20&date=2026-06-01", expect.any(Object));
 	});
 
+	test("shouldUploadMedicalReportAttachmentAsMultipartFormData", async () => {
+		const service = await loadService();
+		const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({
+			id: 7,
+			filename: "informe.pdf"
+		}));
+		const file = new File(["%PDF-1.4"], "informe.pdf", { type: "application/pdf" });
+
+		await service.uploadMedicalReportAttachment(12, file);
+
+		const [, options] = fetchMock.mock.calls[0];
+		expect(fetchMock).toHaveBeenCalledWith("/api/v1/medical-reports/12/attachments", expect.objectContaining({
+			method: "POST",
+			headers: {},
+			credentials: "same-origin"
+		}));
+		expect(options.body).toBeInstanceOf(FormData);
+		expect(options.body.get("file")).toBe(file);
+	});
+
 	test("shouldThrowApiErrorMessageWhenResponseIsNotOk", async () => {
 		const service = await loadService();
 		vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({

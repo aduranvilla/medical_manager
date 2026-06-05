@@ -11,7 +11,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
 public class InitialDataConfig {
-
 	@Bean
 	public CommandLineRunner createInitialAdmin(
 		UserAccountRepository userAccountRepository,
@@ -24,7 +23,11 @@ public class InitialDataConfig {
 		@Value("${medical-manager.initial-admin.document-number:ADMIN001}") String documentNumber) {
 
 		return args -> {
-			if (!enabled || userAccountRepository.findByUsername(username).isPresent()) {
+			if (!enabled) {
+				return;
+			}
+
+			if (userAccountRepository.findByUsername(username).isPresent()) {
 				return;
 			}
 

@@ -2,8 +2,8 @@ package com.medical.medical_manager.repository;
 
 import com.medical.medical_manager.model.Appointment;
 import com.medical.medical_manager.model.AppointmentStatus;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import java.time.LocalDateTime;
@@ -41,12 +41,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 	void deleteByProfessionalId(Long professionalId);
 
 	@Modifying
-	@Query("""
-		update Appointment appointment
-		set appointment.status = :completedStatus
-		where appointment.status = :scheduledStatus
-		and appointment.scheduledAt < :now
-		""")
+	@Query("update Appointment appointment set appointment.status = :completedStatus "
+		+ "where appointment.status = :scheduledStatus and appointment.scheduledAt < :now")
 	int completePastScheduledAppointments(
 		@Param("scheduledStatus") AppointmentStatus scheduledStatus,
 		@Param("completedStatus") AppointmentStatus completedStatus,

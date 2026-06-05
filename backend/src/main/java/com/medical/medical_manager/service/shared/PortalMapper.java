@@ -2,6 +2,7 @@ package com.medical.medical_manager.service.shared;
 
 import com.medical.medical_manager.dto.AdminUserDto;
 import com.medical.medical_manager.dto.AppointmentDto;
+import com.medical.medical_manager.dto.ClinicalAttachmentDto;
 import com.medical.medical_manager.dto.MedicalReportDto;
 import com.medical.medical_manager.dto.MedicalTestDto;
 import com.medical.medical_manager.dto.MessageDto;
@@ -18,6 +19,8 @@ import com.medical.medical_manager.model.UserAccount;
 import com.medical.medical_manager.model.Vaccine;
 import org.springframework.stereotype.Component;
 import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.List;
 
 @Component
 public class PortalMapper {
@@ -87,7 +90,8 @@ public class PortalMapper {
 			report.getSummary(),
 			report.getDiagnosis(),
 			report.getTreatmentPlan(),
-			report.getCreatedAt()
+			report.getCreatedAt(),
+			toClinicalAttachmentDtos(report.getAttachments())
 		);
 	}
 
@@ -99,8 +103,21 @@ public class PortalMapper {
 			medicalTest.getTestName(),
 			medicalTest.getResult(),
 			medicalTest.getPerformedAt(),
-			medicalTest.getNotes()
+			medicalTest.getNotes(),
+			toClinicalAttachmentDtos(medicalTest.getAttachments())
 		);
+	}
+
+	private List<ClinicalAttachmentDto> toClinicalAttachmentDtos(List<com.medical.medical_manager.model.ClinicalDocumentAttachment> attachments) {
+		return attachments.stream()
+			.sorted(Comparator.comparing(com.medical.medical_manager.model.ClinicalDocumentAttachment::getUploadedAt).reversed())
+			.map(attachment -> new ClinicalAttachmentDto(
+				attachment.getId(),
+				attachment.getOriginalFilename(),
+				attachment.getSizeBytes(),
+				attachment.getUploadedAt()
+			))
+			.toList();
 	}
 
 	public VaccineDto toVaccineDto(Vaccine vaccine) {

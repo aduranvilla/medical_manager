@@ -23,12 +23,8 @@ public interface PrescriptionRepository extends JpaRepository<Prescription, Long
 	void deleteByProfessionalId(Long professionalId);
 
 	@Modifying
-	@Query("""
-		update Prescription prescription
-		set prescription.active = false
-		where prescription.active = true
-		and prescription.expiresAt is not null
-		and prescription.expiresAt < :today
-		""")
+	@Query("update Prescription prescription set prescription.active = false "
+		+ "where prescription.active = true and prescription.expiresAt is not null "
+		+ "and prescription.expiresAt < :today")
 	int deactivateExpiredPrescriptions(@Param("today") LocalDate today);
 }
