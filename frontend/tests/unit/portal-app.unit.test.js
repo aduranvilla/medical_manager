@@ -2,7 +2,7 @@ import { nextTick } from "vue";
 import * as vue from "vue";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-vi.mock("../../static/js/app/services/portal-api-service.js", () => ({
+vi.mock("../../static/js/app/services/api.js", () => ({
 	API_BASE: "/api/v1",
 	cancelAppointment: vi.fn(),
 	createAppointment: vi.fn(),
@@ -15,11 +15,11 @@ vi.mock("../../static/js/app/services/portal-api-service.js", () => ({
 	deleteAdminUser: vi.fn(),
 	getAlertsPage: vi.fn(),
 	getAdminUsersPage: vi.fn(),
-	getAppointmentAvailableSlotsPage: vi.fn(),
+	getAppointmentSlotsPage: vi.fn(),
 	getAppointmentsPage: vi.fn(),
 	getMe: vi.fn(),
 	getMessagesPage: vi.fn(),
-	getMessageThreadsPage: vi.fn(),
+	getMessageConversationsPage: vi.fn(),
 	getMedicalTestsPage: vi.fn(),
 	getPatientsPage: vi.fn(),
 	getPatientDetails: vi.fn(),
@@ -33,8 +33,8 @@ vi.mock("../../static/js/app/services/portal-api-service.js", () => ({
 	updateProfile: vi.fn()
 }));
 
-const api = await import("../../static/js/app/services/portal-api-service.js");
-const { createPortalApp } = await import("../../static/js/app/portal-app.js");
+const api = await import("../../static/js/app/services/api.js");
+const { createPortalApp } = await import("../../static/js/app/main.js");
 
 const fakePrimeVue = {
 	config: {
@@ -66,7 +66,7 @@ function defaultProfile(overrides = {}) {
 		insuranceNumber: "SEG-1",
 		bloodType: "A+",
 		allergies: "Sin alergias",
-		specialty: null,
+		speciality: null,
 		licenseNumber: null,
 		...overrides
 	};
@@ -143,11 +143,11 @@ function resetApiMocks() {
 	api.getMedicalTestsPage.mockResolvedValue(page());
 	api.getVaccinesPage.mockResolvedValue(page());
 	api.getAlertsPage.mockResolvedValue(page());
-	api.getMessageThreadsPage.mockResolvedValue(page());
+	api.getMessageConversationsPage.mockResolvedValue(page());
 	api.getAdminUsersPage.mockResolvedValue(page());
 	api.getPatientsPage.mockResolvedValue(page());
 	api.getMessagesPage.mockResolvedValue(page());
-	api.getAppointmentAvailableSlotsPage.mockResolvedValue(page());
+	api.getAppointmentSlotsPage.mockResolvedValue(page());
 }
 
 function mountPortal(path = "/portal") {
@@ -212,9 +212,17 @@ function currentCalendarDate(day = 10) {
 	};
 }
 
-function clickCalendarDay(container, day) {
-	const dayButton = Array.from(container.querySelectorAll(".calendar-day"))
-		.find((button) => button.querySelector("span")?.textContent === String(day) && !button.classList.contains("outside-month"));
+function scheduledDateFromToday(dayOffset, hour = 9) {
+	const date = new Date();
+	date.setDate(date.getDate() + dayOffset);
+	const year = date.getFullYear();
+	const month = date.getMonth() + 1;
+	const day = date.getDate();
+	return `${year}-${padDatePart(month)}-${padDatePart(day)}T${padDatePart(hour)}:00:00`;
+}
+
+function clickCalendarDay(container, date) {
+	const dayButton = container.querySelector(`.fc-daygrid-day[data-date="${date}"]`);
 	dayButton.click();
 }
 
@@ -264,30 +272,30 @@ describe("portal Vue app unit tests", () => {
 				id: 12,
 				reason: "Cita cancelada",
 				status: "CANCELED",
-				scheduledAt: "2026-06-09T09:00:00"
+				scheduledAt: scheduledDateFromToday(-2)
 			}),
 			appointment({
 				id: 13,
 				reason: "Cita finalizada",
 				status: "COMPLETED",
-				scheduledAt: "2026-06-08T09:00:00"
+				scheduledAt: scheduledDateFromToday(-3)
 			}),
 			appointment({
 				id: 15,
 				reason: "Cita programada pasada",
 				status: "SCHEDULED",
-				scheduledAt: "2026-05-30T09:00:00"
+				scheduledAt: scheduledDateFromToday(-1)
 			}),
 			appointment({
 				reason: "Revision cardiologia",
 				status: "SCHEDULED",
-				scheduledAt: "2026-06-10T09:00:00"
+				scheduledAt: scheduledDateFromToday(2)
 			}),
 			appointment({
 				id: 14,
 				reason: "Cita proxima",
 				status: "SCHEDULED",
-				scheduledAt: "2026-06-09T08:00:00"
+				scheduledAt: scheduledDateFromToday(1, 8)
 			})
 		]));
 		api.getPrescriptionsPage.mockResolvedValue(page([prescription()]));
@@ -333,10 +341,10 @@ describe("portal Vue app unit tests", () => {
 		}));
 
 		const { container } = mountPortal("/recetas");
-		await waitForContent(container, "Crear receta");
+		await waitForContent(container, "Seleccione a un paciente");
 
 		setControlValue(container.querySelector("select"), "10");
-		await flushPortal();
+		await waitForContent(container, "Crear receta");
 		const textInputs = container.querySelectorAll("input[type='text']");
 		setControlValue(textInputs[0], "Ibuprofeno");
 		setControlValue(textInputs[1], "600 mg");
@@ -377,7 +385,7 @@ describe("portal Vue app unit tests", () => {
 		const { container } = mountPortal("/portal");
 		await waitForContent(container, "Próximas citas");
 
-		clickCalendarDay(container, calendarDate.day);
+		clickCalendarDay(container, calendarDate.inputValue);
 		await waitForContent(container, calendarDate.label);
 
 		expect(container.textContent).toContain("Cita del calendario");
@@ -464,7 +472,7 @@ describe("portal Vue app unit tests", () => {
 		const { container } = mountPortal("/portal");
 		await waitForContent(container, "Próximas citas");
 
-		clickCalendarDay(container, calendarDate.day);
+		clickCalendarDay(container, calendarDate.inputValue);
 		await waitForContent(container, "1 cita programada");
 		Array.from(container.querySelectorAll("button"))
 			.find((button) => button.textContent.includes("Ver citas"))

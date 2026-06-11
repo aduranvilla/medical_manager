@@ -11,7 +11,7 @@ export default defineConfig({
 			entry: "static/js/app/main.js",
 			name: "MedicalManagerPortal",
 			formats: ["es"],
-			fileName: () => "portal.js"
+			fileName: () => "bundle.js"
 		},
 		outDir: "static/js/app",
 		emptyOutDir: false

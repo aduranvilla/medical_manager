@@ -22,8 +22,8 @@ public class Professional {
 	@JoinColumn(name = "user_account_id", nullable = false, unique = true)
 	private UserAccount userAccount;
 
-	@Column(nullable = false, length = 120)
-	private String specialty;
+	@Column(nullable = false, name = "speciality", length = 120)
+	private String speciality;
 
 	@Column(nullable = false, name = "license_number", length = 60)
 	private String licenseNumber;
@@ -44,12 +44,12 @@ public class Professional {
 		this.userAccount = userAccount;
 	}
 
-	public String getSpecialty() {
-		return specialty;
+	public String getSpeciality() {
+		return speciality;
 	}
 
-	public void setSpecialty(String specialty) {
-		this.specialty = specialty;
+	public void setSpeciality(String speciality) {
+		this.speciality = speciality;
 	}
 
 	public String getLicenseNumber() {

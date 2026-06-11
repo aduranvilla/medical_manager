@@ -2,7 +2,7 @@ import {
 	createAdminUser,
 	deleteAdminUser,
 	updateAdminUser
-} from "../../services/portal-api-service.js";
+} from "../../services/api.js";
 
 export function useAdminUserActions(state, {
 	runSubmit,
@@ -12,66 +12,90 @@ export function useAdminUserActions(state, {
 	loadAdminUsers,
 	requestConfirm
 }) {
-	const submitAdminUser = async () => {
-		await runSubmit("adminUser", async () => {
-			const updated = await updateAdminUser(state.adminUserForm.id, {
-				username: state.adminUserForm.username,
-				fullName: state.adminUserForm.fullName,
-				email: state.adminUserForm.email,
-				documentNumber: state.adminUserForm.documentNumber,
-				enabled: state.adminUserForm.enabled
-			});
-			await loadAdminUsers();
-			state.selectedAdminUser = updated;
-			fillAdminUserForm(updated);
-			state.actionSuccess = "El usuario se ha actualizado correctamente.";
-		});
-	};
+	function adminUserUpdatePayload() {
+		return {
+			username: state.adminUserForm.username,
+			fullName: state.adminUserForm.fullName,
+			email: state.adminUserForm.email,
+			documentNumber: state.adminUserForm.documentNumber,
+			enabled: state.adminUserForm.enabled
+		};
+	}
 
-	const removeAdminUser = async (user) => {
-		const confirmed = await requestConfirm({
+	function adminUserCreatePayload() {
+		return {
+			username: state.adminUserCreateForm.username,
+			password: state.adminUserCreateForm.password,
+			fullName: state.adminUserCreateForm.fullName,
+			email: state.adminUserCreateForm.email,
+			documentNumber: state.adminUserCreateForm.documentNumber,
+			role: state.adminUserCreateForm.role,
+			speciality: state.adminUserCreateForm.speciality,
+			licenseNumber: state.adminUserCreateForm.licenseNumber,
+			enabled: state.adminUserCreateForm.enabled
+		};
+	}
+
+	function selectUser(user) {
+		state.selectedAdminUser = user;
+		fillAdminUserForm(user);
+	}
+
+	function clearSelectedUser(user) {
+		if (state.selectedAdminUser && state.selectedAdminUser.id === user.id) {
+			resetAdminUserForm();
+		}
+	}
+
+	async function confirmUserRemove(user) {
+		return requestConfirm({
 			title: "Eliminar usuario",
 			message: `¿Está seguro que quiere eliminar a ${user.fullName}?`,
 			confirmLabel: "Eliminar",
 			variant: "danger"
 		});
+	}
+
+	async function submitAdminUserUpdate() {
+		await runSubmit("adminUserUpdate", async function () {
+			const updated = await updateAdminUser(
+				state.adminUserForm.id,
+				adminUserUpdatePayload()
+			);
+
+			await loadAdminUsers();
+			selectUser(updated);
+			state.actionSuccess = "El usuario se ha actualizado correctamente.";
+		});
+	}
+
+	async function removeAdminUser(user) {
+		const confirmed = await confirmUserRemove(user);
 		if (!confirmed) {
 			return;
 		}
 
-		await runSubmit("adminUserDelete", async () => {
+		await runSubmit("adminUserDelete", async function () {
 			await deleteAdminUser(user.id);
-			if (state.selectedAdminUser && state.selectedAdminUser.id === user.id) {
-				resetAdminUserForm();
-			}
+			clearSelectedUser(user);
 			await loadAdminUsers();
 			state.actionSuccess = "El usuario se ha eliminado correctamente.";
 		});
-	};
+	}
 
-	const submitAdminUserCreate = async () => {
-		await runSubmit("adminUserCreate", async () => {
-			const created = await createAdminUser({
-				username: state.adminUserCreateForm.username,
-				password: state.adminUserCreateForm.password,
-				fullName: state.adminUserCreateForm.fullName,
-				email: state.adminUserCreateForm.email,
-				documentNumber: state.adminUserCreateForm.documentNumber,
-				role: state.adminUserCreateForm.role,
-				specialty: state.adminUserCreateForm.specialty,
-				licenseNumber: state.adminUserCreateForm.licenseNumber,
-				enabled: state.adminUserCreateForm.enabled
-			});
+	async function submitAdminUserCreate() {
+		await runSubmit("adminUserCreate", async function () {
+			const created = await createAdminUser(adminUserCreatePayload());
+
 			resetAdminUserCreateForm();
 			await loadAdminUsers();
-			state.selectedAdminUser = created;
-			fillAdminUserForm(created);
+			selectUser(created);
 			state.actionSuccess = "El usuario se ha creado correctamente.";
 		});
-	};
+	}
 
 	return {
-		submitAdminUser,
+		submitAdminUserUpdate,
 		removeAdminUser,
 		submitAdminUserCreate
 	};

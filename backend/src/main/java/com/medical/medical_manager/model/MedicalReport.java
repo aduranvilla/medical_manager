@@ -8,11 +8,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "medical_report")
@@ -42,8 +40,8 @@ public class MedicalReport {
 	@Column(name = "created_at", nullable = false)
 	private LocalDateTime createdAt;
 
-	@OneToMany(mappedBy = "medicalReport")
-	private List<ClinicalDocumentAttachment> attachments = new ArrayList<>();
+	@OneToOne(mappedBy = "medicalReport", fetch = FetchType.LAZY)
+	private ClinicalDocument document;
 
 	public Long getId() {
 		return id;
@@ -101,11 +99,11 @@ public class MedicalReport {
 		this.createdAt = createdAt;
 	}
 
-	public List<ClinicalDocumentAttachment> getAttachments() {
-		return attachments;
+	public ClinicalDocument getDocument() {
+		return document;
 	}
 
-	public void setAttachments(List<ClinicalDocumentAttachment> attachments) {
-		this.attachments = attachments;
+	public void setDocument(ClinicalDocument document) {
+		this.document = document;
 	}
 }

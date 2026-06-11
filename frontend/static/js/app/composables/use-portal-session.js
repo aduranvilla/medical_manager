@@ -1,15 +1,32 @@
 export function usePortalSession(state) {
-	const isPatient = () => state.me?.role === "PATIENT";
-	const isProfessional = () => state.me?.role === "PROFESSIONAL";
-	const isAdmin = () => state.me?.role === "ADMIN";
+	function isPatient() {
+		if (!state.me) {
+			return false;
+		}
+		return state.me.role === "PATIENT";
+	}
 
-	const resetActionMessages = () => {
+	function isProfessional() {
+		if (!state.me) {
+			return false;
+		}
+		return state.me.role === "PROFESSIONAL";
+	}
+
+	function isAdmin() {
+		if (!state.me) {
+			return false;
+		}
+		return state.me.role === "ADMIN";
+	}
+
+	function resetActionMessages() {
 		state.actionError = null;
 		state.actionSuccess = null;
 		state.actionTarget = null;
-	};
+	}
 
-	const runSubmit = async (actionTargetName, action) => {
+	async function runSubmit(actionTargetName, action) {
 		resetActionMessages();
 		state.actionTarget = actionTargetName;
 		state.submitting = true;
@@ -20,7 +37,7 @@ export function usePortalSession(state) {
 		} finally {
 			state.submitting = false;
 		}
-	};
+	}
 
 	return {
 		isPatient,

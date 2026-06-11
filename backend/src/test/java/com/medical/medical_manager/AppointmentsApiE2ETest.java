@@ -10,21 +10,21 @@ import static org.hamcrest.Matchers.notNullValue;
 class AppointmentsApiE2ETest extends E2ETestSupport {
 
 	@Test
-	void shouldCheckSlotsCreateReadListAndCancelAppointments() {
-		Fixture fixture = createFixture(nextSuffix("appointment"));
+	void shouldCreateAppointment() {
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("appointment"));
 		LocalDate date = LocalDate.now().plusDays(12);
 		LocalDateTime scheduledAt = date.atTime(9, 0);
-		String reason = "Revision E2E " + fixture.suffix();
+		String reason = "Revision E2E " + initialTestData.suffix();
 
-		authenticated(fixture.patientUser().getUsername())
+		authenticated(initialTestData.patientUser().getUsername())
 		.when()
-				.get("/api/v1/appointment-slots?professionalId={professionalId}&date={date}", fixture.professional().getId(), date.toString())
+				.get("/api/v1/appointment-slots?professionalId={professionalId}&date={date}", initialTestData.professional().getId(), date.toString())
 		.then()
 				.statusCode(200)
 				.body("content", hasItem("09:00"));
 
-		Integer appointmentId = authenticated(fixture.patientUser().getUsername())
-				.body(patientPayload(fixture.professional().getId(), scheduledAt, reason))
+		Integer appointmentId = authenticated(initialTestData.patientUser().getUsername())
+				.body(appointmentRequestBody(initialTestData.professional().getId(), scheduledAt, reason))
 		.when()
 				.post("/api/v1/appointments")
 		.then()
@@ -36,37 +36,37 @@ class AppointmentsApiE2ETest extends E2ETestSupport {
 				.extract()
 				.path("id");
 
-		authenticated(fixture.patientUser().getUsername())
-				.body(patientPayload(fixture.professional().getId(), date.atTime(9, 15), "Segunda cita " + fixture.suffix()))
+		authenticated(initialTestData.patientUser().getUsername())
+				.body(appointmentRequestBody(initialTestData.professional().getId(), date.atTime(9, 15), "Segunda cita " + initialTestData.suffix()))
 		.when()
 				.post("/api/v1/appointments")
 		.then()
 				.statusCode(400);
 
-		authenticated(fixture.patientUser().getUsername())
+		authenticated(initialTestData.patientUser().getUsername())
 		.when()
 				.get("/api/v1/appointments/{appointmentId}", appointmentId.longValue())
 		.then()
 				.statusCode(200)
 				.body("reason", is(reason));
 
-		authenticated(fixture.professionalUser().getUsername())
+		authenticated(initialTestData.professionalUser().getUsername())
 		.when()
-				.get("/api/v1/appointments?patientId={patientId}", fixture.patient().getId())
+				.get("/api/v1/appointments?patientId={patientId}", initialTestData.patient().getId())
 		.then()
 				.statusCode(200)
 				.body("content.reason", hasItem(reason))
-				.body("content.patientName", hasItem(fixture.patientUser().getFullName()));
+				.body("content.patientName", hasItem(initialTestData.patientUser().getFullName()));
 
-		authenticated(fixture.patientUser().getUsername())
+		authenticated(initialTestData.patientUser().getUsername())
 		.when()
 				.delete("/api/v1/appointments/{appointmentId}", appointmentId.longValue())
 		.then()
 				.statusCode(200)
 				.body("status", is("CANCELED"));
 
-		authenticated(fixture.patientUser().getUsername())
-				.body(patientPayload(fixture.professional().getId(), date.atTime(9, 15), "Cita tras cancelar " + fixture.suffix()))
+		authenticated(initialTestData.patientUser().getUsername())
+				.body(appointmentRequestBody(initialTestData.professional().getId(), date.atTime(9, 15), "Cita tras cancelar " + initialTestData.suffix()))
 		.when()
 				.post("/api/v1/appointments")
 		.then()
@@ -74,17 +74,17 @@ class AppointmentsApiE2ETest extends E2ETestSupport {
 	}
 
 	@Test
-	void shouldRejectAppointmentCreationAndAccessWhenRoleIsInvalid() {
-		Fixture fixture = createFixture(nextSuffix("appointment-forbidden"));
+	void shouldRejectAppointment() {
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("appointment-forbidden"));
 
-		authenticated(fixture.professionalUser().getUsername())
+		authenticated(initialTestData.professionalUser().getUsername())
 		.when()
-				.get("/api/v1/appointment-slots?professionalId={professionalId}&date={date}", fixture.professional().getId(), LocalDate.now().plusDays(3).toString())
+				.get("/api/v1/appointment-slots?professionalId={professionalId}&date={date}", initialTestData.professional().getId(), LocalDate.now().plusDays(3).toString())
 		.then()
 				.statusCode(403);
 
-		authenticated(fixture.professionalUser().getUsername())
-				.body(patientPayload(fixture.professional().getId(), nextAppointmentTime(), "No permitido"))
+		authenticated(initialTestData.professionalUser().getUsername())
+				.body(appointmentRequestBody(initialTestData.professional().getId(), nextAppointmentTime(), "No permitido"))
 		.when()
 				.post("/api/v1/appointments")
 		.then()

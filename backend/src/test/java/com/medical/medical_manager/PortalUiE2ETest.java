@@ -3,6 +3,7 @@ package com.medical.medical_manager;
 import com.medical.medical_manager.model.AppointmentStatus;
 import com.medical.medical_manager.model.Patient;
 import com.medical.medical_manager.model.Professional;
+import com.medical.medical_manager.model.Role;
 import com.medical.medical_manager.model.UserAccount;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,117 +39,122 @@ class PortalUiE2ETest extends E2ETestSupport {
 	@Test
 	void shouldShowUsersOnAdminUserInterface() {
 		String suffix = nextSuffix("ui-admin");
-		Fixture fixture = createAdminUiFixture(suffix);
+		InitialTestData initialTestData = createAdminUiTestData(suffix);
 
-		loginViaUi(fixture.adminUser().getUsername());
+		loginViaUi(initialTestData.adminUser().getUsername());
 
 		waitForText("Administración de usuarios");
-		waitForText(fixture.adminUser().getFullName());
-		waitForTextLoadingMoreResults(fixture.professionalUser().getFullName());
-		waitForTextLoadingMoreResults(fixture.patientUser().getFullName());
+		waitForText(initialTestData.adminUser().getFullName());
+		waitForTextInPagedList(initialTestData.professionalUser().getFullName());
+		waitForTextInPagedList(initialTestData.patientUser().getFullName());
 		assertThat(driver.getCurrentUrl()).endsWith("/administracion-usuarios");
 	}
 
 	@Test
-	void shouldShowAllProfessionalWorkflowsOnTheUserInterface() {
-		Fixture fixture = createFixture(nextSuffix("ui-professional"));
-		String appointmentReason = "Cita UI " + fixture.suffix();
-		String medication = "Receta UI " + fixture.suffix();
-		String diagnosis = "Diagnostico UI " + fixture.suffix();
-		String testName = "Prueba UI " + fixture.suffix();
-		String vaccineName = "Vacuna UI " + fixture.suffix();
-		String messageContent = "Mensaje UI " + fixture.suffix();
-		createAppointment(fixture, nextAppointmentTime(), appointmentReason, AppointmentStatus.SCHEDULED);
-		createPrescription(fixture, medication);
-		createMedicalReport(fixture, diagnosis);
-		createMedicalTest(fixture, testName);
-		createVaccine(fixture, vaccineName);
-		createMessage(fixture, fixture.patientUser(), fixture.professionalUser(), messageContent);
+	void shouldCheckAllProfessionalWorkflows() {
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("ui-professional"));
+		UiClinicalData clinicalData = createUiClinicalData(
+			initialTestData,
+			"UI",
+			initialTestData.patientUser(),
+			initialTestData.professionalUser()
+		);
 
-		loginViaUi(fixture.professionalUser().getUsername());
-		waitForText(fixture.professionalUser().getFullName());
+		loginViaUi(initialTestData.professionalUser().getUsername());
+		waitForText(initialTestData.professionalUser().getFullName());
 		waitForText("Pacientes");
-		waitForText(appointmentReason);
+		waitForText(clinicalData.appointmentReason());
 
 		openPortalPage("/pacientes");
-		waitForTextLoadingMoreResults(fixture.patientUser().getFullName());
-		waitForText(fixture.patient().getInsuranceNumber());
+		waitForTextInPagedList(initialTestData.patientUser().getFullName());
+		waitForText(initialTestData.patient().getInsuranceNumber());
 
 		openPortalPage("/citas");
-		waitForText(appointmentReason);
-		waitForText(fixture.patientUser().getFullName());
+		waitForText(clinicalData.appointmentReason());
+		waitForText(initialTestData.patientUser().getFullName());
 
 		openPortalPage("/recetas");
-		selectFirstOptionContaining(fixture.patientUser().getFullName());
-		waitForText(medication);
+		selectFirstOptionContaining(initialTestData.patientUser().getFullName());
+		waitForText(clinicalData.medication());
 
-		openPortalPage("/informes-medicos");
-		selectFirstOptionContaining(fixture.patientUser().getFullName());
-		waitForText(diagnosis);
-
-		openPortalPage("/pruebas-medicas");
-		selectFirstOptionContaining(fixture.patientUser().getFullName());
-		waitForText(testName);
+		openPortalPage("/resultados-medicos");
+		selectFirstOptionContaining(initialTestData.patientUser().getFullName());
+		waitForText(clinicalData.testName());
+		clickButtonWithText("Informes médicos");
+		waitForText(clinicalData.diagnosis());
 
 		openPortalPage("/vacunas");
-		selectFirstOptionContaining(fixture.patientUser().getFullName());
-		waitForText(vaccineName);
+		selectFirstOptionContaining(initialTestData.patientUser().getFullName());
+		waitForText(clinicalData.vaccineName());
 
 		openPortalPage("/mensajeria");
-		waitForText(messageContent);
+		waitForText(clinicalData.messageContent());
 	}
 
 	@Test
-	void shouldShowAllPatientWorkflowsOnTheUserInterface() {
-		Fixture fixture = createFixture(nextSuffix("ui-patient"));
-		String appointmentReason = "Cita paciente UI " + fixture.suffix();
-		String medication = "Medicamento paciente UI " + fixture.suffix();
-		String diagnosis = "Informe paciente UI " + fixture.suffix();
-		String testName = "Prueba paciente UI " + fixture.suffix();
-		String vaccineName = "Vacuna paciente UI " + fixture.suffix();
-		String messageContent = "Respuesta paciente UI " + fixture.suffix();
-		createAppointment(fixture, nextAppointmentTime(), appointmentReason, AppointmentStatus.SCHEDULED);
-		createPrescription(fixture, medication);
-		createMedicalReport(fixture, diagnosis);
-		createMedicalTest(fixture, testName);
-		createVaccine(fixture, vaccineName);
-		createMessage(fixture, fixture.professionalUser(), fixture.patientUser(), messageContent);
+	void shouldCheckAllPatientWorkflows() {
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("ui-patient"));
+		UiClinicalData clinicalData = createUiClinicalData(
+			initialTestData,
+			"paciente UI",
+			initialTestData.professionalUser(),
+			initialTestData.patientUser()
+		);
 
-		loginViaUi(fixture.patientUser().getUsername());
-		waitForText(fixture.patientUser().getFullName());
-		waitForText(appointmentReason);
+		loginViaUi(initialTestData.patientUser().getUsername());
+		waitForText(initialTestData.patientUser().getFullName());
+		waitForText(clinicalData.appointmentReason());
 
 		openPortalPage("/historial");
-		waitForText(appointmentReason);
-		waitForText(medication);
-		waitForText(diagnosis);
-		waitForText(testName);
-		waitForText(vaccineName);
+		waitForText(clinicalData.appointmentReason());
+		waitForText(clinicalData.medication());
+		waitForText(clinicalData.diagnosis());
+		waitForText(clinicalData.testName());
+		waitForText(clinicalData.vaccineName());
 
 		openPortalPage("/citas");
-		waitForText(appointmentReason);
+		waitForText(clinicalData.appointmentReason());
 
 		openPortalPage("/recetas");
-		waitForText(medication);
+		waitForText(clinicalData.medication());
 
-		openPortalPage("/pruebas-medicas");
-		selectFirstOptionContaining(fixture.professionalUser().getFullName());
-		waitForText(testName);
+		openPortalPage("/resultados-medicos");
+		selectFirstOptionContaining(initialTestData.professionalUser().getFullName());
+		waitForText(clinicalData.diagnosis());
+		waitForText(clinicalData.testName());
 
 		openPortalPage("/vacunas");
-		waitForText(vaccineName);
+		waitForText(clinicalData.vaccineName());
 
 		openPortalPage("/mensajeria");
-		waitForText(messageContent);
+		waitForText(clinicalData.messageContent());
 
 		openPortalPage("/perfil");
-		waitForText(fixture.patient().getInsuranceNumber());
-		waitForText(fixture.patient().getBloodType());
+		waitForText(initialTestData.patient().getInsuranceNumber());
+		waitForText(initialTestData.patient().getBloodType());
 
 		openPortalPage("/avisos");
-		waitForText(medication);
-		waitForText(testName);
-		waitForText(vaccineName);
+		waitForText(clinicalData.medication());
+		waitForText(clinicalData.testName());
+		waitForText(clinicalData.vaccineName());
+	}
+
+	private UiClinicalData createUiClinicalData(InitialTestData initialTestData, String label, UserAccount messageSender, UserAccount messageRecipient) {
+		UiClinicalData clinicalData = new UiClinicalData(
+			"Cita " + label + " " + initialTestData.suffix(),
+			"Receta " + label + " " + initialTestData.suffix(),
+			"Diagnostico " + label + " " + initialTestData.suffix(),
+			"Prueba " + label + " " + initialTestData.suffix(),
+			"Vacuna " + label + " " + initialTestData.suffix(),
+			"Mensaje " + label + " " + initialTestData.suffix()
+		);
+		createAppointment(initialTestData, nextAppointmentTime(), clinicalData.appointmentReason(), AppointmentStatus.SCHEDULED);
+		createPrescription(initialTestData, clinicalData.medication());
+		createMedicalReport(initialTestData, clinicalData.diagnosis());
+		createMedicalTest(initialTestData, clinicalData.testName());
+		createVaccine(initialTestData, clinicalData.vaccineName());
+		createMessage(initialTestData, messageSender, messageRecipient, clinicalData.messageContent());
+		return clinicalData;
 	}
 
 	private void loginViaUi(String username) {
@@ -159,31 +165,31 @@ class PortalUiE2ETest extends E2ETestSupport {
 		wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".topbar")));
 	}
 
-	private Fixture createAdminUiFixture(String suffix) {
+	private InitialTestData createAdminUiTestData(String suffix) {
 		UserAccount adminUser = createUser(
 			"admin." + suffix,
 			"AAA Admin " + suffix,
-			"admin." + suffix + "@medical.local",
+			"admin." + suffix + "@medical.es",
 			"ADM-" + suffix,
-			com.medical.medical_manager.model.Role.ADMIN
+			Role.ADMIN
 		);
 		UserAccount professionalUser = createUser(
 			"doctor." + suffix,
 			"AAA Doctor " + suffix,
-			"doctor." + suffix + "@medical.local",
+			"doctor." + suffix + "@medical.es",
 			"DOC-" + suffix,
-			com.medical.medical_manager.model.Role.PROFESSIONAL
+			Role.PROFESSIONAL
 		);
 		Professional professional = createProfessional(professionalUser, "Medicina interna", "COL-" + suffix);
 		UserAccount patientUser = createUser(
 			"patient." + suffix,
 			"AAA Paciente " + suffix,
-			"patient." + suffix + "@medical.local",
+			"patient." + suffix + "@medical.es",
 			"PAT-" + suffix,
-			com.medical.medical_manager.model.Role.PATIENT
+			Role.PATIENT
 		);
 		Patient patient = createPatient(patientUser, "SEG-" + suffix);
-		return new Fixture(suffix, adminUser, professionalUser, professional, patientUser, patient);
+		return new InitialTestData(suffix, adminUser, professionalUser, professional, patientUser, patient);
 	}
 
 	private void openPortalPage(String path) {
@@ -195,7 +201,7 @@ class PortalUiE2ETest extends E2ETestSupport {
 		wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), text));
 	}
 
-	private void waitForTextLoadingMoreResults(String text) {
+	private void waitForTextInPagedList(String text) {
 		for (int attempts = 0; attempts < 10; attempts++) {
 			if (driver.findElement(By.tagName("body")).getText().contains(text)) {
 				return;
@@ -217,14 +223,21 @@ class PortalUiE2ETest extends E2ETestSupport {
 		return false;
 	}
 
+	private void clickButtonWithText(String text) {
+		WebElement button = wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//button[normalize-space()='" + text + "']")));
+		button.click();
+	}
+
 	private void selectFirstOptionContaining(String text) {
 		WebElement selectElement = wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("select")));
 		Select select = new Select(selectElement);
-		select.getOptions().stream()
-				.filter(option -> option.getText().contains(text))
-				.findFirst()
-				.orElseThrow(() -> new AssertionError("No select option contains: " + text))
-				.click();
+		for (WebElement option : select.getOptions()) {
+			if (option.getText().contains(text)) {
+				option.click();
+				return;
+			}
+		}
+		throw new AssertionError("No select option contains: " + text);
 	}
 
 	private ChromeOptions chromeOptions() {
@@ -235,5 +248,15 @@ class PortalUiE2ETest extends E2ETestSupport {
 		options.addArguments("--disable-dev-shm-usage");
 		options.addArguments("--window-size=1366,900");
 		return options;
+	}
+
+	private record UiClinicalData(
+		String appointmentReason,
+		String medication,
+		String diagnosis,
+		String testName,
+		String vaccineName,
+		String messageContent
+	) {
 	}
 }

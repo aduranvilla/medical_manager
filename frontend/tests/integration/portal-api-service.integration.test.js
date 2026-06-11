@@ -37,7 +37,7 @@ describeWhenApiIsAvailable("portal API service integration tests", () => {
 				Cookie: sessionCookie
 			}
 		});
-		service = await import("../../static/js/app/services/portal-api-service.js");
+		service = await import("../../static/js/app/services/api.js");
 		service.setApiBase(new URL("/api/v1", apiBase).toString().replace(/\/$/, ""));
 	});
 

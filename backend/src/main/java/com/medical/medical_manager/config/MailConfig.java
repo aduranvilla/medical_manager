@@ -17,8 +17,8 @@ public class MailConfig {
 		@Value("${spring.mail.port:25}") int port,
 		@Value("${spring.mail.username:}") String username,
 		@Value("${spring.mail.password:}") String password,
-		@Value("${spring.mail.properties.mail.smtp.auth:false}") String smtpAuth,
-		@Value("${spring.mail.properties.mail.smtp.starttls.enable:false}") String startTls
+		@Value("${spring.mail.smtp.auth:false}") String smtpAuth,
+		@Value("${spring.mail.smtp.starttls.enable:false}") String startTls
 	) {
 		JavaMailSenderImpl mail = new JavaMailSenderImpl();
 		mail.setHost(host);

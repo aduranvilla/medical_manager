@@ -8,18 +8,18 @@ import static org.hamcrest.Matchers.hasItem;
 class AlertsApiE2ETest extends E2ETestSupport {
 
 	@Test
-	void shouldExposeAlertsForClinicalEvents() {
-		Fixture fixture = createFixture(nextSuffix("alerts"));
-		String medication = "Amoxicilina alerta " + fixture.suffix();
-		String testName = "Radiografia alerta " + fixture.suffix();
-		String vaccineName = "Tetano alerta " + fixture.suffix();
-		createAppointment(fixture, LocalDate.now().atTime(10, 0), "Revision alerta " + fixture.suffix(), AppointmentStatus.SCHEDULED);
-		createPrescription(fixture, medication);
-		createMedicalReport(fixture, "Diagnostico alerta " + fixture.suffix());
-		createMedicalTest(fixture, testName);
-		createVaccine(fixture, vaccineName);
+	void shouldSetAlertsForClinicalEvents() {
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("alerts"));
+		String medication = "Amoxicilina " + initialTestData.suffix();
+		String testName = "Radiografia " + initialTestData.suffix();
+		String vaccineName = "Tetano " + initialTestData.suffix();
+		createAppointment(initialTestData, LocalDate.now().atTime(10, 0), "Revision " + initialTestData.suffix(), AppointmentStatus.SCHEDULED);
+		createPrescription(initialTestData, medication);
+		createMedicalReport(initialTestData, "Diagnostico " + initialTestData.suffix());
+		createMedicalTest(initialTestData, testName);
+		createVaccine(initialTestData, vaccineName);
 
-		authenticated(fixture.patientUser().getUsername())
+		authenticated(initialTestData.patientUser().getUsername())
 		.when()
 				.get("/api/v1/alerts")
 		.then()

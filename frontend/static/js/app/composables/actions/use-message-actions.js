@@ -2,90 +2,163 @@ import { nextTick } from "vue";
 import {
 	createMessage,
 	getMessagesPage
-} from "../../services/portal-api-service.js";
-import { scrollToBottom } from "../../services/browser-service.js";
-import { pageContent } from "../page-content.js";
+} from "../../services/api.js";
+
+function pageResponse(page) {
+	if (page && page.content) {
+		return page.content;
+	}
+	return [];
+}
 
 export function useMessageActions(state, {
 	isPatient,
 	isProfessional,
 	resetActionMessages,
 	runSubmit,
-	loadMessageThreads,
+	loadMessageConversations,
 	loadAlerts,
 	selectedPatientName,
-	selectedProfessionalName,
-	messageThreadKey
+	selectedProfessionalName
 }) {
-	const scrollMessagesToBottom = async () => {
+	async function scrollMessagesToBottom() {
 		await nextTick();
-		scrollToBottom(".message-list");
-	};
 
-	const openMessageThread = async (patientId, professionalId) => {
-		resetActionMessages();
-		state.messageError = null;
-		state.loadingMessages = true;
-		const thread = state.messageThreads.find((messageThread) =>
-			messageThreadKey(messageThread.patientId, messageThread.professionalId) === messageThreadKey(patientId, professionalId)
-		);
-		state.selectedMessageThread = thread || {
+		const messageList = document.querySelector(".message-list");
+		if (messageList) {
+			messageList.scrollTop = messageList.scrollHeight;
+		}
+	}
+
+	function conversationMatches(conversation, patientId, professionalId) {
+		return String(conversation.patientId || "") === String(patientId || "")
+			&& String(conversation.professionalId || "") === String(professionalId || "");
+	}
+
+	function findConversation(patientId, professionalId) {
+		for (const conversation of state.messageConversations) {
+			if (conversationMatches(conversation, patientId, professionalId)) {
+				return conversation;
+			}
+		}
+		return null;
+	}
+
+	function createEmptyConversation(patientId, professionalId) {
+		return {
 			patientId,
 			patientName: selectedPatientName(String(patientId)),
 			professionalId,
 			professionalName: selectedProfessionalName(String(professionalId))
 		};
-		state.messageForm.patientId = patientId ? String(patientId) : "";
-		state.messageForm.professionalId = professionalId ? String(professionalId) : "";
+	}
+
+	function selectConversation(patientId, professionalId) {
+		const conversation = findConversation(patientId, professionalId);
+
+		if (conversation) {
+			state.selectedMessageConversation = conversation;
+		} else {
+			state.selectedMessageConversation = createEmptyConversation(patientId, professionalId);
+		}
+	}
+
+	async function loadMessages(patientId, professionalId) {
+		const page = await getMessagesPage({ patientId, professionalId });
+		state.messages = pageResponse(page);
+	}
+
+	async function refreshConversation() {
+		await loadMessageConversations();
+
+		if (isPatient()) {
+			await loadAlerts();
+		}
+		await scrollMessagesToBottom();
+	}
+
+	function clearConversation() {
+		resetActionMessages();
+		state.selectedMessageConversation = null;
+		state.messages = [];
+		state.messageError = null;
+		state.messageForm.content = "";
+	}
+
+	async function openConversation(patientId, professionalId) {
+		resetActionMessages();
+		state.messageError = null;
+		state.loadingMessages = true;
+		selectConversation(patientId, professionalId);
+
+		if (patientId) {
+			state.messageForm.patientId = String(patientId);
+		} else {
+			state.messageForm.patientId = "";
+		}
+
+		if (professionalId) {
+			state.messageForm.professionalId = String(professionalId);
+		} else {
+			state.messageForm.professionalId = "";
+		}
 
 		try {
-			state.messages = pageContent(await getMessagesPage({ patientId, professionalId }));
-			await loadMessageThreads();
-			if (isPatient()) {
-				await loadAlerts();
-			}
-			await scrollMessagesToBottom();
+			await loadMessages(patientId, professionalId);
+			await refreshConversation();
 		} catch (error) {
 			state.messages = [];
 			state.messageError = error.message;
 		} finally {
 			state.loadingMessages = false;
 		}
-	};
+	}
 
-	const openSelectedMessageThread = async () => {
+	async function openSelectedConversation() {
 		if (isPatient() && state.messageForm.professionalId) {
-			await openMessageThread(null, state.messageForm.professionalId);
+			await openConversation(null, state.messageForm.professionalId);
 			return;
 		}
-		if (isProfessional() && state.messageForm.patientId) {
-			await openMessageThread(state.messageForm.patientId, null);
-			return;
-		}
-		resetActionMessages();
-		state.selectedMessageThread = null;
-		state.messages = [];
-		state.messageError = null;
-		state.messageForm.content = "";
-	};
 
-	const submitMessage = async () => {
-		await runSubmit("message", async () => {
-			const messageRequest = {
-				patientId: isProfessional() ? Number(state.messageForm.patientId) : null,
-				professionalId: isPatient() ? Number(state.messageForm.professionalId) : null,
-				content: state.messageForm.content
-			};
-			const message = await createMessage(messageRequest);
+		if (isProfessional() && state.messageForm.patientId) {
+			await openConversation(state.messageForm.patientId, null);
+			return;
+		}
+
+		clearConversation();
+	}
+
+	function messageRequest() {
+		const request = {
+			patientId: null,
+			professionalId: null,
+			content: state.messageForm.content
+		};
+
+		if (isProfessional()) {
+			request.patientId = Number(state.messageForm.patientId);
+		}
+
+		if (isPatient()) {
+			request.professionalId = Number(state.messageForm.professionalId);
+		}
+
+		return request;
+	}
+
+	async function submitMessage() {
+		await runSubmit("message", async function () {
+			const message = await createMessage(messageRequest());
+
 			state.messageForm.content = "";
-			await loadMessageThreads();
-			await openMessageThread(message.patientId, message.professionalId);
+			await loadMessageConversations();
+			await openConversation(message.patientId, message.professionalId);
 		});
-	};
+	}
 
 	return {
 		submitMessage,
-		openMessageThread,
-		openSelectedMessageThread
+		openConversation,
+		openSelectedConversation
 	};
 }

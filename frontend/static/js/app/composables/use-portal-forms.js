@@ -1,55 +1,56 @@
 import {
 	fillAdminUserForm as fillAdminUserFormFields,
 	fillProfileForm as fillProfileFormFields,
-	resetAdminUserCreateForm as resetAdminUserCreateFormFields,
+	resetAdminUserCreateForm,
 	resetAdminUserForm as resetAdminUserFormState
 } from "../utils/form-helpers.js";
-import { getProfile } from "../services/portal-api-service.js";
+import { getProfile } from "../services/api.js";
 
 export function usePortalForms(state, { resetActionMessages }) {
-	const fillProfileForm = (profile) => {
+	function fillProfileForm(profile) {
 		fillProfileFormFields(state.profileForm, profile);
-	};
+	}
 
-	const fillAdminUserForm = (user) => {
+	function fillAdminUserForm(user) {
 		fillAdminUserFormFields(state.adminUserForm, user);
-	};
+	}
 
-	const resetAdminUserForm = () => {
+	function resetAdminUserForm() {
 		resetAdminUserFormState(state);
-	};
+	}
 
-	const resetAdminUserCreateForm = () => {
-		resetAdminUserCreateFormFields(state.adminUserCreateForm);
-	};
+	function resetAdminUserCreateFormFields() {
+		resetAdminUserCreateForm(state.adminUserCreateForm);
+	}
 
-	const editProfile = () => {
+	function editProfile() {
 		resetActionMessages();
 		state.profileEditing = true;
-	};
+	}
 
-	const editAdminUser = (user) => {
+	function editAdminUser(user) {
 		resetActionMessages();
 		state.selectedAdminUser = user;
 		fillAdminUserForm(user);
-	};
+	}
 
-	const cancelAdminUserEdit = () => {
+	function cancelAdminUserEdit() {
 		resetActionMessages();
 		resetAdminUserForm();
-	};
+	}
 
-	const cancelProfileEdit = async () => {
+	async function cancelProfileEdit() {
 		resetActionMessages();
-		fillProfileForm(await getProfile());
+		const profile = await getProfile();
+		fillProfileForm(profile);
 		state.profileEditing = false;
-	};
+	}
 
 	return {
 		fillProfileForm,
 		fillAdminUserForm,
 		resetAdminUserForm,
-		resetAdminUserCreateForm,
+		resetAdminUserCreateForm: resetAdminUserCreateFormFields,
 		editProfile,
 		editAdminUser,
 		cancelAdminUserEdit,

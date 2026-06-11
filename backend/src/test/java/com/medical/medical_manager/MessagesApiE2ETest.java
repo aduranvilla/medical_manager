@@ -9,13 +9,13 @@ import static org.hamcrest.Matchers.notNullValue;
 class MessagesApiE2ETest extends E2ETestSupport {
 
 	@Test
-	void shouldCreateReadListAndMarkMessagesAsRead() {
-		Fixture fixture = createFixture(nextSuffix("message"));
-		String patientMessage = "Mensaje del paciente " + fixture.suffix();
+	void shouldManageMessages() {
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("message"));
+		String patientMessage = "Mensaje del paciente " + initialTestData.suffix();
 
-		Integer messageId = authenticated(fixture.patientUser().getUsername())
+		Integer messageId = authenticated(initialTestData.patientUser().getUsername())
 				.body(Map.of(
-					"professionalId", fixture.professional().getId(),
+					"professionalId", initialTestData.professional().getId(),
 					"content", patientMessage
 				))
 		.when()
@@ -29,15 +29,15 @@ class MessagesApiE2ETest extends E2ETestSupport {
 				.extract()
 				.path("id");
 
-		authenticated(fixture.professionalUser().getUsername())
+		authenticated(initialTestData.professionalUser().getUsername())
 		.when()
-				.get("/api/v1/message-threads")
+				.get("/api/v1/message-conversations")
 		.then()
 				.statusCode(200)
-				.body("content.patientName", hasItem(fixture.patientUser().getFullName()))
+				.body("content.patientName", hasItem(initialTestData.patientUser().getFullName()))
 				.body("content.lastMessage", hasItem(patientMessage));
 
-		authenticated(fixture.professionalUser().getUsername())
+		authenticated(initialTestData.professionalUser().getUsername())
 		.when()
 				.get("/api/v1/messages/{messageId}", messageId.longValue())
 		.then()
@@ -45,10 +45,10 @@ class MessagesApiE2ETest extends E2ETestSupport {
 				.body("content", is(patientMessage))
 				.body("sentByCurrentUser", is(false));
 
-		String professionalMessage = "Respuesta profesional " + fixture.suffix();
-		authenticated(fixture.professionalUser().getUsername())
+		String professionalMessage = "Respuesta del profesional " + initialTestData.suffix();
+		authenticated(initialTestData.professionalUser().getUsername())
 				.body(Map.of(
-					"patientId", fixture.patient().getId(),
+					"patientId", initialTestData.patient().getId(),
 					"content", professionalMessage
 				))
 		.when()
@@ -58,17 +58,17 @@ class MessagesApiE2ETest extends E2ETestSupport {
 				.body("content", is(professionalMessage))
 				.body("sentByCurrentUser", is(true));
 
-		authenticated(fixture.patientUser().getUsername())
+		authenticated(initialTestData.patientUser().getUsername())
 		.when()
-				.get("/api/v1/messages?professionalId={professionalId}", fixture.professional().getId())
+				.get("/api/v1/messages?professionalId={professionalId}", initialTestData.professional().getId())
 		.then()
 				.statusCode(200)
 				.body("content.content", hasItem(patientMessage))
 				.body("content.content", hasItem(professionalMessage));
 
-		authenticated(fixture.patientUser().getUsername())
+		authenticated(initialTestData.patientUser().getUsername())
 		.when()
-				.put("/api/v1/message-read-checks?professionalId={professionalId}", fixture.professional().getId())
+				.put("/api/v1/messages/read-status?professionalId={professionalId}", initialTestData.professional().getId())
 		.then()
 				.statusCode(200)
 				.body("content", hasItem(professionalMessage));
@@ -76,18 +76,18 @@ class MessagesApiE2ETest extends E2ETestSupport {
 
 	@Test
 	void shouldRejectMessageAccessForAdminsAndInvalidParticipants() {
-		Fixture fixture = createFixture(nextSuffix("message-forbidden"));
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("message-forbidden"));
 
-		authenticated(fixture.adminUser().getUsername())
+		authenticated(initialTestData.adminUser().getUsername())
 		.when()
-				.get("/api/v1/message-threads")
+				.get("/api/v1/message-conversations")
 		.then()
 				.statusCode(200)
 				.body("content.size()", is(0));
 
-		authenticated(fixture.adminUser().getUsername())
+		authenticated(initialTestData.adminUser().getUsername())
 				.body(Map.of(
-					"patientId", fixture.patient().getId(),
+					"patientId", initialTestData.patient().getId(),
 					"content", "No permitido"
 				))
 		.when()
@@ -95,7 +95,7 @@ class MessagesApiE2ETest extends E2ETestSupport {
 		.then()
 				.statusCode(403);
 
-		authenticated(fixture.patientUser().getUsername())
+		authenticated(initialTestData.patientUser().getUsername())
 				.body(Map.of("content", "Sin profesional"))
 		.when()
 				.post("/api/v1/messages")

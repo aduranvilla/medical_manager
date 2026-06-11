@@ -4,7 +4,6 @@
 @import './pages.css';
 @import './responsive.css';
 
-/* Variables */
 :root {
 	--bg: #f3f6fb;
 	--surface: #ffffff;
@@ -19,7 +18,6 @@
 	--shadow-sm: 0 8px 24px rgba(18, 45, 77, 0.05);
 }
 
-/* Base */
 * {
 	box-sizing: border-box;
 }

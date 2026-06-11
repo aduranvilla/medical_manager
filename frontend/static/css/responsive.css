@@ -1,4 +1,3 @@
-/* Responsive */
 @media (max-width: 980px) {
 	.topbar {
 		align-items: flex-start;
@@ -19,6 +18,10 @@
 	}
 
 	.professional-forms {
+		grid-template-columns: 1fr;
+	}
+
+	.medical-results-tab-panel {
 		grid-template-columns: 1fr;
 	}
 
