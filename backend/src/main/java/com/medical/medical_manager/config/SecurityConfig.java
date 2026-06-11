@@ -11,45 +11,35 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 public class SecurityConfig {
-	private static final String[] PUBLIC_ROUTES = {
-		"/css/**",
-		"/js/**",
-		"/img/**",
-		"/h2-console/**",
-		"/error"
-	};
-
-	private static final String[] PRIVATE_ROUTES = {
-		"/",
-		"/portal",
-		"/administracion-usuarios",
-		"/pruebas-medicas",
-		"/citas",
-		"/recetas",
-		"/informes-medicos",
-		"/vacunas",
-		"/mensajeria",
-		"/pacientes",
-		"/perfil",
-		"/api/**"
-	};
 
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http
 			.authorizeHttpRequests(auth -> auth
-					.requestMatchers(PUBLIC_ROUTES).permitAll()
-					.requestMatchers(PRIVATE_ROUTES).authenticated()
+					.requestMatchers("/css/**", "/js/**", "/img/**", "/h2-console/**", "/error").permitAll()
+					.requestMatchers(
+						"/",
+						"/portal",
+						"/administracion-usuarios",
+						"/citas",
+						"/recetas",
+						"/resultados-medicos",
+						"/vacunas",
+						"/mensajeria",
+						"/pacientes",
+						"/perfil",
+						"/api/**"
+					).authenticated()
 					.anyRequest().authenticated()
 			)
 			.formLogin(login -> login
 					.loginPage("/login")
 					.successHandler((request, response, authentication) -> {
+						String nextPage = "/portal";
 						if (isAdmin(authentication)) {
-							response.sendRedirect("/administracion-usuarios");
-						} else {
-							response.sendRedirect("/portal");
+							nextPage = "/administracion-usuarios";
 						}
+						response.sendRedirect(nextPage);
 					})
 					.permitAll()
 			)

@@ -1,5 +1,6 @@
 package com.medical.medical_manager;
 
+import com.medical.medical_manager.model.MedicalTest;
 import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -10,13 +11,13 @@ import static org.hamcrest.Matchers.notNullValue;
 class MedicalTestsApiE2ETest extends E2ETestSupport {
 
 	@Test
-	void shouldCreateReadAndListMedicalTestsForProfessionalAndPatient() {
-		Fixture fixture = createFixture(nextSuffix("medical-test"));
-		String testName = "Analitica E2E " + fixture.suffix();
+	void shouldManageMedicalTests() {
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("medical-test"));
+		String testName = "Analitica E2E " + initialTestData.suffix();
 
-		Integer medicalTestId = authenticated(fixture.professionalUser().getUsername())
+		Integer medicalTestId = authenticated(initialTestData.professionalUser().getUsername())
 				.body(Map.of(
-					"patientId", fixture.patient().getId(),
+					"patientId", initialTestData.patient().getId(),
 					"testName", testName,
 					"result", "Valores dentro de rango",
 					"performedAt", LocalDateTime.now().minusHours(2).toString(),
@@ -31,23 +32,23 @@ class MedicalTestsApiE2ETest extends E2ETestSupport {
 				.extract()
 				.path("id");
 
-		authenticated(fixture.professionalUser().getUsername())
+		authenticated(initialTestData.professionalUser().getUsername())
 		.when()
 				.get("/api/v1/medical-tests/{medicalTestId}", medicalTestId.longValue())
 		.then()
 				.statusCode(200)
 				.body("testName", is(testName));
 
-		authenticated(fixture.professionalUser().getUsername())
+		authenticated(initialTestData.professionalUser().getUsername())
 		.when()
-				.get("/api/v1/medical-tests?patientId={patientId}", fixture.patient().getId())
+				.get("/api/v1/medical-tests?patientId={patientId}", initialTestData.patient().getId())
 		.then()
 				.statusCode(200)
 				.body("content.testName", hasItem(testName));
 
-		authenticated(fixture.patientUser().getUsername())
+		authenticated(initialTestData.patientUser().getUsername())
 		.when()
-				.get("/api/v1/medical-tests?professionalId={professionalId}", fixture.professional().getId())
+				.get("/api/v1/medical-tests?professionalId={professionalId}", initialTestData.professional().getId())
 		.then()
 				.statusCode(200)
 				.body("content.testName", hasItem(testName));
@@ -55,12 +56,50 @@ class MedicalTestsApiE2ETest extends E2ETestSupport {
 
 	@Test
 	void shouldRequirePatientFilterForProfessionalMedicalTestLists() {
-		Fixture fixture = createFixture(nextSuffix("medical-test-filter"));
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("medical-test-filter"));
 
-		authenticated(fixture.professionalUser().getUsername())
+		authenticated(initialTestData.professionalUser().getUsername())
 		.when()
 				.get("/api/v1/medical-tests")
 		.then()
 				.statusCode(400);
+	}
+
+	@Test
+	void shouldUploadAndDownloadMedicalTestPdfDocument() {
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("medical-test-document"));
+		MedicalTest medicalTest = createMedicalTest(initialTestData, "Analitica con adjunto " + initialTestData.suffix());
+		byte[] pdf = samplePdfFile();
+
+		authenticatedFileUpload(initialTestData.professionalUser().getUsername())
+				.multiPart("file", "analitica.pdf", pdf, "application/pdf")
+		.when()
+				.post("/api/v1/medical-tests/{medicalTestId}/document", medicalTest.getId())
+		.then()
+				.statusCode(201)
+				.body("id", notNullValue())
+				.body("filename", is("analitica.pdf"));
+
+		authenticated(initialTestData.patientUser().getUsername())
+		.when()
+				.get("/api/v1/medical-tests/{medicalTestId}", medicalTest.getId())
+		.then()
+				.statusCode(200)
+				.body("document.filename", is("analitica.pdf"));
+
+		authenticatedFileUpload(initialTestData.professionalUser().getUsername())
+				.multiPart("file", "segunda-analitica.pdf", pdf, "application/pdf")
+		.when()
+				.post("/api/v1/medical-tests/{medicalTestId}/document", medicalTest.getId())
+		.then()
+				.statusCode(400);
+
+		authenticatedFileDownload(initialTestData.patientUser().getUsername())
+		.when()
+				.get("/api/v1/medical-tests/{medicalTestId}/document", medicalTest.getId())
+		.then()
+				.statusCode(200)
+				.contentType("application/pdf")
+				.header("Content-Disposition", is("attachment; filename=\"analitica.pdf\""));
 	}
 }

@@ -7,11 +7,11 @@ import { useQuickNoteActions } from "./actions/use-quick-note-actions.js";
 
 export function usePortalActions(state, dependencies) {
 	return {
+		...useAdminUserActions(state, dependencies),
 		...useAppointmentActions(state, dependencies),
 		...useClinicalRecordActions(state, dependencies),
 		...useMessageActions(state, dependencies),
 		...useProfileActions(state, dependencies),
-		...useQuickNoteActions(state, dependencies),
-		...useAdminUserActions(state, dependencies)
+		...useQuickNoteActions(state, dependencies)
 	};
 }

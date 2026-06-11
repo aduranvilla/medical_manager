@@ -2,10 +2,9 @@ export const PAGES = {
 	adminUsers: "adminUsers",
 	dashboard: "dashboard",
 	alerts: "alerts",
-	medicalTests: "medicalTests",
 	appointments: "appointments",
 	prescriptions: "prescriptions",
-	medicalReports: "medicalReports",
+	medicalResults: "medicalResults",
 	patients: "patients",
 	patientStatus: "patientStatus",
 	profile: "profile",
@@ -17,10 +16,9 @@ export const ROUTES = {
 	adminUsers: "/administracion-usuarios",
 	dashboard: "/portal",
 	alerts: "/avisos",
-	medicalTests: "/pruebas-medicas",
 	appointments: "/citas",
 	prescriptions: "/recetas",
-	medicalReports: "/informes-medicos",
+	medicalResults: "/resultados-medicos",
 	patients: "/pacientes",
 	patientStatus: "/historial",
 	profile: "/perfil",
@@ -40,8 +38,8 @@ export const ROLE_TEXT = {
 	ADMIN: "Administrador"
 };
 
-export const UPCOMING_APPOINTMENT_LIMIT = 3;
-export const CALENDAR_WEEK_LENGTH = 7;
+export const FUTURE_APPOINTMENT_LIMIT = 4;
+export const FUTURE_APPOINTMENT_PAGE_SIZE = 2;
 export const LIST_PAGE_SIZE = 10;
 export const QUICK_NOTE_PAGE_SIZE = 3;
 export const QUICK_NOTE_CHARACTER_LIMIT = 280;

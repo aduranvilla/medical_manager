@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 
 async function loadService() {
 	vi.resetModules();
-	return import("../../static/js/app/services/portal-api-service.js");
+	return import("../../static/js/app/services/api.js");
 }
 
 describe("portal API service unit tests", () => {
@@ -53,12 +53,32 @@ describe("portal API service unit tests", () => {
 			content: ["08:00", "19:45"]
 		}));
 
-		await service.getAppointmentAvailableSlotsPage({
+		await service.getAppointmentSlotsPage({
 			professionalId: 20,
 			date: "2026-06-01"
 		});
 
 		expect(fetchMock).toHaveBeenCalledWith("/api/v1/appointment-slots?size=100&professionalId=20&date=2026-06-01", expect.any(Object));
+	});
+
+	test("shouldUploadMedicalReportDocumentAsMultipartFormData", async () => {
+		const service = await loadService();
+		const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({
+			id: 7,
+			filename: "informe.pdf"
+		}));
+		const file = new File(["%PDF-1.4"], "informe.pdf", { type: "application/pdf" });
+
+		await service.uploadMedicalReportDocument(12, file);
+
+		const [, options] = fetchMock.mock.calls[0];
+		expect(fetchMock).toHaveBeenCalledWith("/api/v1/medical-reports/12/document", expect.objectContaining({
+			method: "POST",
+			headers: {},
+			credentials: "same-origin"
+		}));
+		expect(options.body).toBeInstanceOf(FormData);
+		expect(options.body.get("file")).toBe(file);
 	});
 
 	test("shouldThrowApiErrorMessageWhenResponseIsNotOk", async () => {

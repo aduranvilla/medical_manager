@@ -11,77 +11,77 @@ import static org.hamcrest.Matchers.notNullValue;
 class IdentityAndAdminApiE2ETest extends E2ETestSupport {
 
 	@Test
-	void shouldReturnAuthenticatedUserAndUpdateOwnProfile() {
-		Fixture fixture = createFixture(nextSuffix("identity"));
+	void shouldReturnAuthenticatedUserAndUpdateProfile() {
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("identity"));
 
-		authenticated(fixture.patientUser().getUsername())
+		authenticated(initialTestData.patientUser().getUsername())
 		.when()
 				.get("/api/v1/users/me")
 		.then()
 				.statusCode(200)
-				.body("username", is(fixture.patientUser().getUsername()))
+				.body("username", is(initialTestData.patientUser().getUsername()))
 				.body("role", is("PATIENT"));
 
-		authenticated(fixture.patientUser().getUsername())
+		authenticated(initialTestData.patientUser().getUsername())
 				.body(Map.of(
-					"fullName", "Paciente actualizado " + fixture.suffix(),
-					"email", "patient.updated." + fixture.suffix() + "@medical.local",
-					"documentNumber", "PAT-UP-" + fixture.suffix(),
+					"fullName", "Paciente actualizado " + initialTestData.suffix(),
+					"email", "patient.updated." + initialTestData.suffix() + "@medical.es",
+					"documentNumber", "PAT-" + initialTestData.suffix(),
 					"dateOfBirth", LocalDate.of(1992, 2, 20).toString(),
-					"insuranceNumber", "SEG-UP-" + fixture.suffix(),
-					"bloodType", "O+",
+					"insuranceNumber", "SEG-" + initialTestData.suffix(),
+					"bloodType", "A+",
 					"allergies", "Penicilina",
-					"specialty", "",
+					"speciality", "",
 					"licenseNumber", ""
 				))
 		.when()
 				.put("/api/v1/profiles/me")
 		.then()
 				.statusCode(200)
-				.body("fullName", is("Paciente actualizado " + fixture.suffix()))
-				.body("insuranceNumber", is("SEG-UP-" + fixture.suffix()))
-				.body("bloodType", is("O+"))
+				.body("fullName", is("Paciente actualizado " + initialTestData.suffix()))
+				.body("insuranceNumber", is("SEG-" + initialTestData.suffix()))
+				.body("bloodType", is("A+"))
 				.body("allergies", is("Penicilina"));
 
-		authenticated(fixture.patientUser().getUsername())
+		authenticated(initialTestData.patientUser().getUsername())
 		.when()
 				.get("/api/v1/profiles/me")
 		.then()
 				.statusCode(200)
-				.body("documentNumber", is("PAT-UP-" + fixture.suffix()));
+				.body("documentNumber", is("PAT-" + initialTestData.suffix()));
 	}
 
 	@Test
-	void shouldUpdatePasswordAndRequireTheNewPasswordForLogin() {
-		Fixture fixture = createFixture(nextSuffix("password"));
-		String newPassword = "new-pass-" + fixture.suffix();
+	void shouldUpdatePasswordAndRequireNewPassword() {
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("password"));
+		String newPassword = "new-password-" + initialTestData.suffix();
 
-		authenticated(fixture.patientUser().getUsername())
+		authenticated(initialTestData.patientUser().getUsername())
 				.body(Map.of("currentPassword", DEFAULT_PASSWORD, "newPassword", newPassword))
 		.when()
 				.put("/api/v1/profiles/me/passwords")
 		.then()
 				.statusCode(200);
 
-		login(fixture.patientUser().getUsername(), newPassword);
+		login(initialTestData.patientUser().getUsername(), newPassword);
 	}
 
 	@Test
-	void shouldCreateListUpdateAndDeleteUsersAsAdmin() {
-		Fixture fixture = createFixture(nextSuffix("admin"));
-		String adminSession = login(fixture.adminUser().getUsername());
-		String createdUsername = "created.patient." + fixture.suffix();
+	void shouldManageUsersAsAdmin() {
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("admin"));
+		String adminSession = login(initialTestData.adminUser().getUsername());
+		String createdUsername = "created.patient." + initialTestData.suffix();
 
-		Integer createdUserId = authenticated(fixture.adminUser().getUsername())
+		Integer createdUserId = authenticated(initialTestData.adminUser().getUsername())
 				.cookie("JSESSIONID", adminSession)
 				.body(Map.of(
 					"username", createdUsername,
 					"password", DEFAULT_PASSWORD,
-					"fullName", "Paciente creado " + fixture.suffix(),
-					"email", "created.patient." + fixture.suffix() + "@medical.local",
-					"documentNumber", "CRT-PAT-" + fixture.suffix(),
+					"fullName", "Paciente creado " + initialTestData.suffix(),
+					"email", "created.patient." + initialTestData.suffix() + "@medical.es",
+					"documentNumber", "CRT-" + initialTestData.suffix(),
 					"role", "PATIENT",
-					"specialty", "",
+					"speciality", "",
 					"licenseNumber", "",
 					"enabled", true
 				))
@@ -95,29 +95,29 @@ class IdentityAndAdminApiE2ETest extends E2ETestSupport {
 				.extract()
 				.path("id");
 
-		authenticated(fixture.adminUser().getUsername())
+		authenticated(initialTestData.adminUser().getUsername())
 		.when()
 				.get("/api/v1/users?size=100")
 		.then()
 				.statusCode(200)
 				.body("content.username", hasItem(createdUsername));
 
-		authenticated(fixture.adminUser().getUsername())
+		authenticated(initialTestData.adminUser().getUsername())
 				.body(Map.of(
 					"username", createdUsername,
-					"fullName", "Paciente editado " + fixture.suffix(),
-					"email", "edited.patient." + fixture.suffix() + "@medical.local",
-					"documentNumber", "EDT-PAT-" + fixture.suffix(),
+					"fullName", "Paciente editado " + initialTestData.suffix(),
+					"email", "edited.patient." + initialTestData.suffix() + "@medical.es",
+					"documentNumber", "EDT-" + initialTestData.suffix(),
 					"enabled", false
 				))
 		.when()
 				.put("/api/v1/users/{userId}", createdUserId.longValue())
 		.then()
 				.statusCode(200)
-				.body("fullName", is("Paciente editado " + fixture.suffix()))
+				.body("fullName", is("Paciente editado " + initialTestData.suffix()))
 				.body("enabled", is(false));
 
-		authenticated(fixture.adminUser().getUsername())
+		authenticated(initialTestData.adminUser().getUsername())
 		.when()
 				.delete("/api/v1/users/{userId}", createdUserId.longValue())
 		.then()
@@ -125,44 +125,61 @@ class IdentityAndAdminApiE2ETest extends E2ETestSupport {
 	}
 
 	@Test
-	void shouldExposeProfessionalsPatientsAndPatientPdfs() {
-		Fixture fixture = createFixture(nextSuffix("directory"));
+	void shouldExposeMetricsForAdminUsers() {
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("admin-metrics"));
 
-		authenticated(fixture.patientUser().getUsername())
+		authenticated(initialTestData.adminUser().getUsername())
+		.when()
+				.get("/api/v1/admin/metrics")
+		.then()
+				.statusCode(200)
+				.body("totalUsers", notNullValue())
+				.body("activeUsers", notNullValue())
+				.body("usersByRole.label", hasItem("Pacientes"))
+				.body("appointmentsByStatus.label", hasItem("Programadas"))
+				.body("clinicalActivity.label", hasItem("Recetas"))
+				.body("recentActivity.label", hasItem("Mensajes"));
+	}
+
+	@Test
+	void shouldExposeProfessionalsPatientsAndPatientPdfs() {
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("directory"));
+
+		authenticated(initialTestData.patientUser().getUsername())
 		.when()
 				.get("/api/v1/professionals")
 		.then()
 				.statusCode(200)
-				.body("content.fullName", hasItem(fixture.professionalUser().getFullName()))
-				.body("content.specialty", hasItem(fixture.professional().getSpecialty()));
+				.body("content.fullName", hasItem(initialTestData.professionalUser().getFullName()))
+				.body("content.speciality", hasItem(initialTestData.professional().getSpeciality()));
 
-		authenticated(fixture.professionalUser().getUsername())
+		authenticated(initialTestData.professionalUser().getUsername())
 		.when()
 				.get("/api/v1/patients")
 		.then()
 				.statusCode(200)
-				.body("content.fullName", hasItem(fixture.patientUser().getFullName()))
-				.body("content.documentNumber", hasItem(fixture.patientUser().getDocumentNumber()))
-				.body("content.insuranceNumber", hasItem(fixture.patient().getInsuranceNumber()));
+				.body("content.fullName", hasItem(initialTestData.patientUser().getFullName()))
+				.body("content.documentNumber", hasItem(initialTestData.patientUser().getDocumentNumber()))
+				.body("content.insuranceNumber", hasItem(initialTestData.patient().getInsuranceNumber()));
 
-		authenticated(fixture.professionalUser().getUsername())
+		authenticated(initialTestData.professionalUser().getUsername())
 		.when()
-				.get("/api/v1/patients/{patientId}", fixture.patient().getId())
+				.get("/api/v1/patients/{patientId}", initialTestData.patient().getId())
 		.then()
 				.statusCode(200)
-				.body("fullName", is(fixture.patientUser().getFullName()))
-				.body("insuranceNumber", is(fixture.patient().getInsuranceNumber()));
+				.body("fullName", is(initialTestData.patientUser().getFullName()))
+				.body("insuranceNumber", is(initialTestData.patient().getInsuranceNumber()));
 
-		authenticated(fixture.patientUser().getUsername())
+		authenticated(initialTestData.patientUser().getUsername())
 		.when()
-				.get("/api/v1/patients/me/pdfs")
+				.get("/api/v1/patients/me/document")
 		.then()
 				.statusCode(200)
 				.contentType("application/pdf");
 
-		authenticated(fixture.professionalUser().getUsername())
+		authenticated(initialTestData.professionalUser().getUsername())
 		.when()
-				.get("/api/v1/patients/{patientId}/pdfs", fixture.patient().getId())
+				.get("/api/v1/patients/{patientId}/document", initialTestData.patient().getId())
 		.then()
 				.statusCode(200)
 				.contentType("application/pdf");
@@ -170,21 +187,27 @@ class IdentityAndAdminApiE2ETest extends E2ETestSupport {
 
 	@Test
 	void shouldRejectAdminOperationsForNonAdminUsers() {
-		Fixture fixture = createFixture(nextSuffix("forbidden-admin"));
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("forbidden-admin"));
 
-		authenticated(fixture.patientUser().getUsername())
+		authenticated(initialTestData.patientUser().getUsername())
 		.when()
 				.get("/api/v1/users")
 		.then()
 				.statusCode(403);
 
-		authenticated(fixture.professionalUser().getUsername())
+		authenticated(initialTestData.patientUser().getUsername())
+		.when()
+				.get("/api/v1/admin/metrics")
+		.then()
+				.statusCode(403);
+
+		authenticated(initialTestData.professionalUser().getUsername())
 				.body(Map.of(
-					"username", "blocked." + fixture.suffix(),
+					"username", "blocked." + initialTestData.suffix(),
 					"password", DEFAULT_PASSWORD,
 					"fullName", "Bloqueado",
-					"email", "blocked." + fixture.suffix() + "@medical.local",
-					"documentNumber", "BLK-" + fixture.patient().getId(),
+					"email", "blocked." + initialTestData.suffix() + "@medical.es",
+					"documentNumber", "BLK-" + initialTestData.patient().getId(),
 					"role", Role.PATIENT.name(),
 					"enabled", true
 				))

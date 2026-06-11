@@ -10,13 +10,13 @@ import static org.hamcrest.Matchers.notNullValue;
 class VaccinesApiE2ETest extends E2ETestSupport {
 
 	@Test
-	void shouldCreateReadAndListVaccines() {
-		Fixture fixture = createFixture(nextSuffix("vaccine"));
-		String vaccineName = "Vacuna E2E " + fixture.suffix();
+	void shouldManageVaccines() {
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("vaccine"));
+		String vaccineName = "Vacuna E2E " + initialTestData.suffix();
 
-		Integer vaccineId = authenticated(fixture.professionalUser().getUsername())
+		Integer vaccineId = authenticated(initialTestData.professionalUser().getUsername())
 				.body(Map.of(
-					"patientId", fixture.patient().getId(),
+					"patientId", initialTestData.patient().getId(),
 					"name", vaccineName,
 					"dose", "Dosis unica",
 					"administeredAt", LocalDate.now().toString(),
@@ -31,14 +31,14 @@ class VaccinesApiE2ETest extends E2ETestSupport {
 				.extract()
 				.path("id");
 
-		authenticated(fixture.professionalUser().getUsername())
+		authenticated(initialTestData.professionalUser().getUsername())
 		.when()
 				.get("/api/v1/vaccines/{vaccineId}", vaccineId.longValue())
 		.then()
 				.statusCode(200)
 				.body("name", is(vaccineName));
 
-		authenticated(fixture.patientUser().getUsername())
+		authenticated(initialTestData.patientUser().getUsername())
 		.when()
 				.get("/api/v1/vaccines")
 		.then()

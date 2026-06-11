@@ -1,8 +1,4 @@
-import { LIST_PAGE_SIZE, QUICK_NOTE_PAGE_SIZE, UPCOMING_APPOINTMENT_LIMIT } from "../core/constants.js";
-import {
-	calendarMonthLabel as buildCalendarMonthLabel,
-	professionalCalendarDays as buildProfessionalCalendarDays
-} from "../utils/calendar.js";
+import { LIST_PAGE_SIZE, QUICK_NOTE_PAGE_SIZE, FUTURE_APPOINTMENT_LIMIT } from "../core/constants.js";
 import {
 	dateKey,
 	formatDate,
@@ -12,170 +8,425 @@ import {
 } from "../utils/formatters.js";
 
 export function usePortalDisplay(state, { isPatient }) {
-	const orderedAdminUsers = () => [...state.adminUsers].sort((left, right) => left.fullName.localeCompare(right.fullName));
-	const orderedPrescriptions = () => sortByDateDesc(state.prescriptions, "issuedAt");
-	const orderedPrescriptionResults = () => sortByDateDesc(state.prescriptionResults, "issuedAt");
-	const prescriptionStatusLabel = (prescription) => {
-		if (prescription.status === "CRONICA" || prescription.chronic) {
+	function orderedAdminUsers() {
+		const users = [...state.adminUsers];
+		users.sort(function (left, right) {
+			return left.fullName.localeCompare(right.fullName);
+		});
+		return users;
+	}
+
+	function orderedPrescriptions() {
+		return sortByDateDesc(state.prescriptions, "issuedAt");
+	}
+
+	function orderedPrescriptionResults() {
+		return sortByDateDesc(state.prescriptionResults, "issuedAt");
+	}
+
+	function isChronicPrescription(prescription) {
+		return prescription.status === "CRONICA" || prescription.chronic;
+	}
+
+	function isExpiredPrescription(prescription) {
+		return prescription.status === "CADUCADA" || !prescription.active;
+	}
+
+	function prescriptionStatusLabel(prescription) {
+		if (isChronicPrescription(prescription)) {
 			return "CRÓNICA";
 		}
-		if (prescription.status === "CADUCADA" || !prescription.active) {
+		if (isExpiredPrescription(prescription)) {
 			return "CADUCADA";
 		}
 		return "VIGENTE";
-	};
-	const prescriptionStatusClass = (prescription) => {
-		if (prescription.status === "CRONICA" || prescription.chronic) {
+	}
+
+	function prescriptionStatusClass(prescription) {
+		if (isChronicPrescription(prescription)) {
 			return "prescription-chronic";
 		}
-		if (prescription.status === "CADUCADA" || !prescription.active) {
+		if (isExpiredPrescription(prescription)) {
 			return "prescription-expired";
 		}
 		return "prescription-current";
-	};
-	const prescriptionExpirationLabel = (prescription) => prescription.chronic || !prescription.expiresAt
-		? "No caduca"
-		: formatDate(prescription.expiresAt);
-	const orderedReports = () => sortByDateDesc(state.reports, "createdAt");
-	const orderedMedicalReportResults = () => sortByDateDesc(state.medicalReportResults, "createdAt");
-	const orderedMedicalTests = () => sortByDateDesc(state.medicalTests, "performedAt");
-	const orderedDashboardMedicalTests = () => sortByDateDesc(state.dashboardMedicalTests, "performedAt");
-	const orderedVaccineResults = () => sortByDateDesc(state.vaccineResults, "administeredAt");
-	const orderedPatientOverviewMedicalTests = () => sortByDateDesc(state.patientOverviewMedicalTests, "performedAt");
-	const orderedPatientOverviewReports = () => sortByDateDesc(state.patientOverviewReports, "createdAt");
-	const orderedPatientOverviewVaccines = () => sortByDateDesc(state.patientOverviewVaccines, "administeredAt");
-	const dashboardAlerts = () => state.alerts.slice(0, 5);
-	const visibleQuickNotes = () => {
+	}
+
+	function prescriptionExpirationLabel(prescription) {
+		if (prescription.chronic || !prescription.expiresAt) {
+			return "No caduca";
+		}
+		return formatDate(prescription.expiresAt);
+	}
+
+	function orderedReports() {
+		return sortByDateDesc(state.reports, "createdAt");
+	}
+
+	function orderedMedicalReportResults() {
+		return sortByDateDesc(state.medicalReportResults, "createdAt");
+	}
+
+	function orderedMedicalTests() {
+		return sortByDateDesc(state.medicalTests, "performedAt");
+	}
+
+	function orderedDashboardMedicalTests() {
+		return sortByDateDesc(state.dashboardMedicalTests, "performedAt");
+	}
+
+	function orderedVaccineResults() {
+		return sortByDateDesc(state.vaccineResults, "administeredAt");
+	}
+
+	function orderedPatientSummaryPrescriptions() {
+		return sortByDateDesc(state.patientOverviewPrescriptions, "issuedAt");
+	}
+
+	function orderedPatientSummaryMedicalTests() {
+		return sortByDateDesc(state.patientOverviewMedicalTests, "performedAt");
+	}
+
+	function orderedPatientSummaryReports() {
+		return sortByDateDesc(state.patientOverviewReports, "createdAt");
+	}
+
+	function orderedPatientSummaryVaccines() {
+		return sortByDateDesc(state.patientOverviewVaccines, "administeredAt");
+	}
+
+	function dashboardAlerts() {
+		return state.alerts.slice(0, 5);
+	}
+
+	function visibleQuickNotes() {
 		const start = state.quickNotePage * QUICK_NOTE_PAGE_SIZE;
-		return state.quickNotes.slice(start, start + QUICK_NOTE_PAGE_SIZE);
-	};
-	const hasOlderQuickNotes = () => state.quickNotes.length > (state.quickNotePage + 1) * QUICK_NOTE_PAGE_SIZE;
-	const hasNewerQuickNotes = () => state.quickNotePage > 0;
-	const quickNoteCharacterCount = () => state.quickNoteForm.content.length;
-	const appointmentStatusPriority = (appointment) => {
-		if (appointment.status !== "SCHEDULED") {
+		const end = start + QUICK_NOTE_PAGE_SIZE;
+		return state.quickNotes.slice(start, end);
+	}
+
+	function hasOlderQuickNotes() {
+		const nextPageStart = (state.quickNotePage + 1) * QUICK_NOTE_PAGE_SIZE;
+		return state.quickNotes.length > nextPageStart;
+	}
+
+	function hasNewerQuickNotes() {
+		return state.quickNotePage > 0;
+	}
+
+	function quickNoteCharacterCount() {
+		return state.quickNoteForm.content.length;
+	}
+
+	function appointmentDate(appointment) {
+		return new Date(appointment.scheduledAt);
+	}
+
+	function isScheduledAppointment(appointment) {
+		return appointment.status === "SCHEDULED";
+	}
+
+	function isFutureAppointment(appointment, now) {
+		return isScheduledAppointment(appointment) && appointmentDate(appointment) >= now;
+	}
+
+	function appointmentStatusPriority(appointment) {
+		if (!isScheduledAppointment(appointment)) {
 			return 2;
 		}
-		return new Date(appointment.scheduledAt) >= new Date() ? 0 : 1;
-	};
-
-	const orderAppointmentsWithPendingFirst = (appointments) => [...appointments].sort((left, right) => {
-		const leftPriority = appointmentStatusPriority(left);
-		const rightPriority = appointmentStatusPriority(right);
-		if (leftPriority !== rightPriority) {
-			return leftPriority - rightPriority;
+		if (appointmentDate(appointment) >= new Date()) {
+			return 0;
 		}
+		return 1;
+	}
 
-		const leftDate = new Date(left.scheduledAt);
-		const rightDate = new Date(right.scheduledAt);
-		return leftPriority === 0 ? leftDate - rightDate : rightDate - leftDate;
-	});
+	function sortAppointmentsByDateAsc(appointments) {
+		const orderedAppointments = [...appointments];
+		orderedAppointments.sort(function (left, right) {
+			return appointmentDate(left) - appointmentDate(right);
+		});
+		return orderedAppointments;
+	}
 
-	const upcomingProfessionalAppointments = () => {
+	function orderAppointments(appointments) {
+		const orderedAppointments = [...appointments];
+		orderedAppointments.sort(function (left, right) {
+			const leftPriority = appointmentStatusPriority(left);
+			const rightPriority = appointmentStatusPriority(right);
+			if (leftPriority !== rightPriority) {
+				return leftPriority - rightPriority;
+			}
+
+			const leftDate = appointmentDate(left);
+			const rightDate = appointmentDate(right);
+			if (leftPriority === 0) {
+				return leftDate - rightDate;
+			}
+			return rightDate - leftDate;
+		});
+		return orderedAppointments;
+	}
+
+	function futureProfessionalAppointments() {
 		const now = new Date();
-		return state.appointments
-			.filter((appointment) => appointment.status === "SCHEDULED" && new Date(appointment.scheduledAt) >= now)
-			.sort((left, right) => new Date(left.scheduledAt) - new Date(right.scheduledAt))
-			.slice(0, UPCOMING_APPOINTMENT_LIMIT);
-	};
-
-	const orderedPatientAppointments = () => orderAppointmentsWithPendingFirst(state.appointments);
-	const orderedPatientOverviewAppointments = () => orderAppointmentsWithPendingFirst(state.patientOverviewAppointments);
-	const orderedProfessionalAppointments = () => orderAppointmentsWithPendingFirst(state.appointments);
-	const filteredProfessionalAppointments = () => {
-		const appointments = orderedProfessionalAppointments();
-		return state.appointmentFilters.date
-			? appointments.filter((appointment) => dateKey(appointment.scheduledAt) === state.appointmentFilters.date)
-			: appointments;
-	};
-
-	const calendarMonthLabel = () => buildCalendarMonthLabel(state.calendarYear, state.calendarMonth);
-	const professionalCalendarDays = () => buildProfessionalCalendarDays({
-		year: state.calendarYear,
-		monthIndex: state.calendarMonth,
-		appointments: state.appointments
-	});
-
-	const changeCalendarMonth = (offset) => {
-		const date = new Date(state.calendarYear, state.calendarMonth + offset, 1);
-		state.calendarYear = date.getFullYear();
-		state.calendarMonth = date.getMonth();
-		state.selectedCalendarDate = "";
-	};
-
-	const selectCalendarDay = (day) => {
-		if (day.appointmentCount === 0) {
-			return;
+		const appointments = [];
+		for (const appointment of state.appointments) {
+			if (isFutureAppointment(appointment, now)) {
+				appointments.push(appointment);
+			}
 		}
-		state.selectedCalendarDate = state.selectedCalendarDate === day.key ? "" : day.key;
-	};
+		return sortAppointmentsByDateAsc(appointments).slice(0, FUTURE_APPOINTMENT_LIMIT);
+	}
 
-	const selectedCalendarAppointments = () => {
+	function orderedPatientAppointments() {
+		return orderAppointments(state.appointments);
+	}
+
+	function orderedPatientSummaryAppointments() {
+		return orderAppointments(state.patientOverviewAppointments);
+	}
+
+	function orderedProfessionalAppointments() {
+		return orderAppointments(state.appointments);
+	}
+
+	function filteredProfessionalAppointments() {
+		const appointments = orderedProfessionalAppointments();
+		if (!state.appointmentFilters.date) {
+			return appointments;
+		}
+
+		const filteredAppointments = [];
+		for (const appointment of appointments) {
+			if (dateKey(appointment.scheduledAt) === state.appointmentFilters.date) {
+				filteredAppointments.push(appointment);
+			}
+		}
+		return filteredAppointments;
+	}
+
+	function selectCalendarDate(date) {
+		if (state.selectedCalendarDate === date) {
+			state.selectedCalendarDate = "";
+		} else {
+			state.selectedCalendarDate = date;
+		}
+	}
+
+	function selectedCalendarAppointments() {
 		if (!state.selectedCalendarDate) {
 			return [];
 		}
 
-		return state.appointments
-			.filter((appointment) => appointment.status === "SCHEDULED" && dateKey(appointment.scheduledAt) === state.selectedCalendarDate)
-			.sort((left, right) => new Date(left.scheduledAt) - new Date(right.scheduledAt));
-	};
-	const selectedCalendarAppointmentCount = () => selectedCalendarAppointments().length;
+		const appointments = [];
+		for (const appointment of state.appointments) {
+			const selectedDate = dateKey(appointment.scheduledAt);
+			if (isScheduledAppointment(appointment) && selectedDate === state.selectedCalendarDate) {
+				appointments.push(appointment);
+			}
+		}
+		return sortAppointmentsByDateAsc(appointments);
+	}
 
-	const selectedCalendarDateLabel = () => {
+	function selectedCalendarAppointmentCount() {
+		return selectedCalendarAppointments().length;
+	}
+
+	function selectedCalendarDateLabel() {
 		if (!state.selectedCalendarDate) {
 			return "";
 		}
-
 		const [year, month, day] = state.selectedCalendarDate.split("-");
 		return `${day}-${month}-${year}`;
-	};
+	}
 
-	const selectedPatientName = (patientId) => {
-		const patient = state.patients.find((patientOption) => String(patientOption.id) === patientId);
-		return patient ? patient.fullName : "Seleccione a un paciente";
-	};
+	function selectedPersonName(records, id, emptyText) {
+		for (const record of records) {
+			if (String(record.id) === id) {
+				return record.fullName;
+			}
+		}
+		return emptyText;
+	}
 
-	const selectedProfessionalName = (professionalId) => {
-		const professional = state.professionals.find((professionalOption) => String(professionalOption.id) === professionalId);
-		return professional ? professional.fullName : "Seleccione a un profesional";
-	};
+	function selectedPatientName(patientId) {
+		return selectedPersonName(state.patients, patientId, "Seleccione a un paciente");
+	}
 
-	const selectedMedicalTestPatientName = () => selectedPatientName(state.medicalTestFilters.patientId);
-	const selectedPrescriptionPatientName = () => selectedPatientName(state.prescriptionFilters.patientId);
-	const selectedMedicalReportPatientName = () => selectedPatientName(state.medicalReportFilters.patientId);
-	const selectedVaccinePatientName = () => selectedPatientName(state.vaccineFilters.patientId);
-	const messageThreadKey = (patientId, professionalId) => `${patientId || ""}:${professionalId || ""}`;
-	const selectedMessageThreadKey = () => state.selectedMessageThread
-		? messageThreadKey(state.selectedMessageThread.patientId, state.selectedMessageThread.professionalId)
-		: "";
-	const messageContactOptions = () => isPatient() ? state.professionals : state.patients;
-	const formatMessageContact = (contact) => isPatient() ? formatProfessionalSummary(contact) : formatPatientSummary(contact);
-	const unreadMessageThreadCount = () => state.messageThreads.filter((thread) => Number(thread.unreadCount || 0) > 0).length;
-	const visibleItems = (listKey, records) => records.slice(0, state.visibleListCounts[listKey] || LIST_PAGE_SIZE);
-	const hasMoreItems = (listKey, records) => records.length > (state.visibleListCounts[listKey] || LIST_PAGE_SIZE);
+	function selectedProfessionalName(professionalId) {
+		return selectedPersonName(state.professionals, professionalId, "Seleccione a un profesional");
+	}
 
-	const showMoreItems = (listKey) => {
-		state.visibleListCounts[listKey] = (state.visibleListCounts[listKey] || LIST_PAGE_SIZE) + LIST_PAGE_SIZE;
-	};
+	function selectedPrescriptionPatientName() {
+		return selectedPatientName(state.prescriptionFilters.patientId);
+	}
 
-	const selectedMessageThreadTitle = () => {
-		if (!state.selectedMessageThread) {
+	function selectedVaccinePatientName() {
+		return selectedPatientName(state.vaccineFilters.patientId);
+	}
+
+	function messageConversationKey(patientId, professionalId) {
+		return `${patientId || ""}:${professionalId || ""}`;
+	}
+
+	function selectedMessageConversationKey() {
+		if (!state.selectedMessageConversation) {
+			return "";
+		}
+		return messageConversationKey(
+			state.selectedMessageConversation.patientId,
+			state.selectedMessageConversation.professionalId
+		);
+	}
+
+	function messageContactOptions() {
+		if (isPatient()) {
+			return state.professionals;
+		}
+		return state.patients;
+	}
+
+	function formatMessageContact(contact) {
+		if (isPatient()) {
+			return formatProfessionalSummary(contact);
+		}
+		return formatPatientSummary(contact);
+	}
+
+	function unreadMessageConversationCount() {
+		let unreadCount = 0;
+		for (const conversation of state.messageConversations) {
+			if (Number(conversation.unreadCount || 0) > 0) {
+				unreadCount += 1;
+			}
+		}
+		return unreadCount;
+	}
+
+	function orderedPatients() {
+		const patients = [...state.patients];
+		patients.sort(function (left, right) {
+			return left.fullName.localeCompare(right.fullName, "es", {
+				sensitivity: "base"
+			});
+		});
+		return patients;
+	}
+
+	function totalListPages(records, pageSize = LIST_PAGE_SIZE) {
+		const totalPages = Math.ceil(records.length / pageSize);
+		if (totalPages < 1) {
+			return 1;
+		}
+		return totalPages;
+	}
+
+	function currentListPage(listKey, records, pageSize = LIST_PAGE_SIZE) {
+		let page = 0;
+		if (state.visibleListPages[listKey] !== undefined) {
+			page = state.visibleListPages[listKey];
+		}
+		return Math.min(page, totalListPages(records, pageSize) - 1);
+	}
+
+	function visibleItems(listKey, records, pageSize = LIST_PAGE_SIZE) {
+		const page = currentListPage(listKey, records, pageSize);
+		const start = page * pageSize;
+		const end = start + pageSize;
+		return records.slice(start, end);
+	}
+
+	function hasListPagination(records, pageSize = LIST_PAGE_SIZE) {
+		return records.length > pageSize;
+	}
+
+	function listPaginationPages(records, pageSize = LIST_PAGE_SIZE) {
+		const pages = [];
+		const totalPages = totalListPages(records, pageSize);
+		for (let index = 0; index < totalPages; index++) {
+			pages.push(index);
+		}
+		return pages;
+	}
+
+	function isFirstListPage(listKey, records, pageSize = LIST_PAGE_SIZE) {
+		return currentListPage(listKey, records, pageSize) === 0;
+	}
+
+	function isLastListPage(listKey, records, pageSize = LIST_PAGE_SIZE) {
+		const currentPage = currentListPage(listKey, records, pageSize);
+		const lastPage = totalListPages(records, pageSize) - 1;
+		return currentPage >= lastPage;
+	}
+
+	function validListPage(page, records, pageSize) {
+		let selectedPage = page;
+		if (selectedPage < 0) {
+			selectedPage = 0;
+		}
+
+		const lastPage = totalListPages(records, pageSize) - 1;
+		if (selectedPage > lastPage) {
+			selectedPage = lastPage;
+		}
+		return selectedPage;
+	}
+
+	function setListPage(listKey, page, records, pageSize = LIST_PAGE_SIZE) {
+		state.visibleListPages[listKey] = validListPage(page, records, pageSize);
+	}
+
+	function showPreviousListPage(listKey, records, pageSize = LIST_PAGE_SIZE) {
+		const previousPage = currentListPage(listKey, records, pageSize) - 1;
+		setListPage(listKey, previousPage, records, pageSize);
+	}
+
+	function showNextListPage(listKey, records, pageSize = LIST_PAGE_SIZE) {
+		const nextPage = currentListPage(listKey, records, pageSize) + 1;
+		setListPage(listKey, nextPage, records, pageSize);
+	}
+
+	function selectedMessageConversationTitle() {
+		if (!state.selectedMessageConversation) {
 			return "Seleccione una conversación";
 		}
-		return isPatient() ? state.selectedMessageThread.professionalName : state.selectedMessageThread.patientName;
-	};
+		if (isPatient()) {
+			return state.selectedMessageConversation.professionalName;
+		}
+		return state.selectedMessageConversation.patientName;
+	}
 
-	const filteredPatients = () => {
+	function patientSearchText(value) {
+		if (value) {
+			return value.toLowerCase();
+		}
+		return "";
+	}
+
+	function patientMatchesSearch(patient, query) {
+		const fullName = patientSearchText(patient.fullName);
+		const documentNumber = patientSearchText(patient.documentNumber);
+		const insuranceNumber = patientSearchText(patient.insuranceNumber);
+		return fullName.includes(query)
+			|| documentNumber.includes(query)
+			|| insuranceNumber.includes(query);
+	}
+
+	function filteredPatients() {
+		const patients = orderedPatients();
 		const query = state.patientSearchQuery.trim().toLowerCase();
-		return query
-			? state.patients.filter((patient) => {
-				const fullName = patient.fullName.toLowerCase();
-				const documentNumber = (patient.documentNumber || "").toLowerCase();
-				const insuranceNumber = (patient.insuranceNumber || "").toLowerCase();
-				return fullName.includes(query) || documentNumber.includes(query) || insuranceNumber.includes(query);
-			})
-			: state.patients;
-	};
+		if (!query) {
+			return patients;
+		}
+
+		const filteredPatientList = [];
+		for (const patient of patients) {
+			if (patientMatchesSearch(patient, query)) {
+				filteredPatientList.push(patient);
+			}
+		}
+		return filteredPatientList;
+	}
 
 	return {
 		orderedAdminUsers,
@@ -189,41 +440,44 @@ export function usePortalDisplay(state, { isPatient }) {
 		orderedMedicalTests,
 		orderedDashboardMedicalTests,
 		orderedVaccineResults,
-		orderedPatientOverviewMedicalTests,
-		orderedPatientOverviewReports,
-		orderedPatientOverviewVaccines,
+		orderedPatientSummaryPrescriptions,
+		orderedPatientSummaryMedicalTests,
+		orderedPatientSummaryReports,
+		orderedPatientSummaryVaccines,
 		dashboardAlerts,
 		visibleQuickNotes,
 		hasOlderQuickNotes,
 		hasNewerQuickNotes,
 		quickNoteCharacterCount,
-		upcomingProfessionalAppointments,
+		futureProfessionalAppointments,
 		orderedPatientAppointments,
-		orderedPatientOverviewAppointments,
+		orderedPatientSummaryAppointments,
 		orderedProfessionalAppointments,
 		filteredProfessionalAppointments,
-		calendarMonthLabel,
-		professionalCalendarDays,
-		changeCalendarMonth,
-		selectCalendarDay,
+		selectCalendarDate,
 		selectedCalendarAppointments,
 		selectedCalendarAppointmentCount,
 		selectedCalendarDateLabel,
 		selectedPatientName,
 		selectedProfessionalName,
-		selectedMedicalTestPatientName,
 		selectedPrescriptionPatientName,
-		selectedMedicalReportPatientName,
 		selectedVaccinePatientName,
-		messageThreadKey,
-		selectedMessageThreadKey,
+		messageConversationKey,
+		selectedMessageConversationKey,
 		messageContactOptions,
 		formatMessageContact,
-		unreadMessageThreadCount,
+		unreadMessageConversationCount,
+		orderedPatients,
 		visibleItems,
-		hasMoreItems,
-		showMoreItems,
-		selectedMessageThreadTitle,
+		currentListPage,
+		hasListPagination,
+		isFirstListPage,
+		isLastListPage,
+		listPaginationPages,
+		setListPage,
+		showPreviousListPage,
+		showNextListPage,
+		selectedMessageConversationTitle,
 		filteredPatients
 	};
 }

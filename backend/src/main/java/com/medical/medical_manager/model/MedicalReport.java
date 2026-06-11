@@ -8,6 +8,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
@@ -38,6 +39,9 @@ public class MedicalReport {
 
 	@Column(name = "created_at", nullable = false)
 	private LocalDateTime createdAt;
+
+	@OneToOne(mappedBy = "medicalReport", fetch = FetchType.LAZY)
+	private ClinicalDocument document;
 
 	public Long getId() {
 		return id;
@@ -93,5 +97,13 @@ public class MedicalReport {
 
 	public void setCreatedAt(LocalDateTime createdAt) {
 		this.createdAt = createdAt;
+	}
+
+	public ClinicalDocument getDocument() {
+		return document;
+	}
+
+	public void setDocument(ClinicalDocument document) {
+		this.document = document;
 	}
 }

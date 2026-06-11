@@ -10,7 +10,7 @@ export default defineConfig({
 			provider: "v8",
 			reporter: ["text", "html"],
 			include: ["static/js/app/**/*.js", "static/js/app/**/*.vue"],
-			exclude: ["static/js/app/main.js", "static/js/app/portal.js"]
+			exclude: ["static/js/app/main.js", "static/js/app/bundle.js"]
 		}
 	}
 });

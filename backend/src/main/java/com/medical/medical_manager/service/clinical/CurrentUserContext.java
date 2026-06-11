@@ -19,10 +19,16 @@ public record CurrentUserContext(
 	}
 
 	public Long patientId() {
-		return patient != null ? patient.getId() : null;
+		if (patient != null) {
+			return patient.getId();
+		}
+		return null;
 	}
 
 	public Long professionalId() {
-		return professional != null ? professional.getId() : null;
+		if (professional != null) {
+			return professional.getId();
+		}
+		return null;
 	}
 }

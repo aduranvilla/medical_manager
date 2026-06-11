@@ -1,67 +1,84 @@
 package com.medical.medical_manager.service.portal;
 
-import com.medical.medical_manager.dto.AdminUserDto;
-import com.medical.medical_manager.dto.AppointmentDto;
-import com.medical.medical_manager.dto.AuthenticatedUserDto;
-import com.medical.medical_manager.dto.CreateAdminUserRequest;
-import com.medical.medical_manager.dto.CreateAppointmentRequest;
-import com.medical.medical_manager.dto.CreateMessageRequest;
-import com.medical.medical_manager.dto.CreateMedicalReportRequest;
-import com.medical.medical_manager.dto.CreateMedicalTestRequest;
-import com.medical.medical_manager.dto.CreatePrescriptionRequest;
-import com.medical.medical_manager.dto.CreateVaccineRequest;
-import com.medical.medical_manager.dto.MedicalReportDto;
-import com.medical.medical_manager.dto.MessageDto;
-import com.medical.medical_manager.dto.MessageThreadDto;
-import com.medical.medical_manager.dto.MedicalTestDto;
-import com.medical.medical_manager.dto.PatientAlertDto;
-import com.medical.medical_manager.dto.PatientDetailsDto;
-import com.medical.medical_manager.dto.PatientSummaryDto;
-import com.medical.medical_manager.dto.ProfessionalSummaryDto;
-import com.medical.medical_manager.dto.PrescriptionDto;
-import com.medical.medical_manager.dto.UpdateAdminUserRequest;
-import com.medical.medical_manager.dto.UpdatePasswordRequest;
-import com.medical.medical_manager.dto.UpdateProfileRequest;
-import com.medical.medical_manager.dto.UserProfileDto;
-import com.medical.medical_manager.dto.VaccineDto;
+import com.medical.medical_manager.dto.admin.AdminMetricsDto;
+import com.medical.medical_manager.dto.admin.AdminUserDto;
+import com.medical.medical_manager.dto.admin.CreateAdminUserRequest;
+import com.medical.medical_manager.dto.admin.UpdateAdminUserRequest;
+import com.medical.medical_manager.dto.appointment.AppointmentDto;
+import com.medical.medical_manager.dto.appointment.CreateAppointmentRequest;
+import com.medical.medical_manager.dto.clinical.ClinicalDocumentDto;
+import com.medical.medical_manager.dto.clinical.CreateMedicalReportRequest;
+import com.medical.medical_manager.dto.clinical.CreateMedicalTestRequest;
+import com.medical.medical_manager.dto.clinical.CreatePrescriptionRequest;
+import com.medical.medical_manager.dto.clinical.CreateVaccineRequest;
+import com.medical.medical_manager.dto.clinical.MedicalReportDto;
+import com.medical.medical_manager.dto.clinical.MedicalTestDto;
+import com.medical.medical_manager.dto.clinical.PrescriptionDto;
+import com.medical.medical_manager.dto.clinical.VaccineDto;
+import com.medical.medical_manager.dto.message.CreateMessageRequest;
+import com.medical.medical_manager.dto.message.MessageDto;
+import com.medical.medical_manager.dto.message.MessageConversationDto;
+import com.medical.medical_manager.dto.alert.AlertDto;
+import com.medical.medical_manager.dto.patient.PatientDetailsDto;
+import com.medical.medical_manager.dto.patient.PatientSummaryDto;
+import com.medical.medical_manager.dto.professional.ProfessionalSummaryDto;
+import com.medical.medical_manager.dto.user.AuthenticatedUserDto;
+import com.medical.medical_manager.dto.user.UpdatePasswordRequest;
+import com.medical.medical_manager.dto.user.UpdateProfileRequest;
+import com.medical.medical_manager.dto.user.UserProfileDto;
+import com.medical.medical_manager.service.document.DownloadedClinicalDocument;
+import com.medical.medical_manager.service.admin.AdminMetricsService;
+import com.medical.medical_manager.service.admin.AdminUserService;
+import com.medical.medical_manager.service.appointment.AppointmentService;
+import com.medical.medical_manager.service.clinical.ClinicalRecordService;
+import com.medical.medical_manager.service.directory.DirectoryService;
+import com.medical.medical_manager.service.document.PatientPdfService;
+import com.medical.medical_manager.service.identity.IdentityService;
+import com.medical.medical_manager.service.identity.ProfileService;
+import com.medical.medical_manager.service.message.MessagingService;
+import com.medical.medical_manager.service.alert.AlertService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDate;
 import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
 public class PortalService {
-	private final PortalIdentityService identityService;
-	private final ProfilePortalService profilePortalService;
-	private final DirectoryPortalService directoryPortalService;
-	private final AdminUserPortalService adminUserPortalService;
-	private final AppointmentPortalService appointmentPortalService;
-	private final ClinicalRecordPortalService clinicalRecordPortalService;
-	private final MessagingPortalService messagingPortalService;
-	private final PatientAlertPortalService patientAlertPortalService;
-	private final PatientPdfPortalService patientPdfPortalService;
+	private final IdentityService identityService;
+	private final ProfileService profileService;
+	private final DirectoryService directoryService;
+	private final AdminUserService adminUserService;
+	private final AdminMetricsService adminMetricsService;
+	private final AppointmentService appointmentService;
+	private final ClinicalRecordService clinicalRecordService;
+	private final MessagingService messagingService;
+	private final AlertService alertService;
+	private final PatientPdfService patientPdfService;
 
 	public PortalService(
-		PortalIdentityService identityService,
-		ProfilePortalService profilePortalService,
-		DirectoryPortalService directoryPortalService,
-		AdminUserPortalService adminUserPortalService,
-		AppointmentPortalService appointmentPortalService,
-		ClinicalRecordPortalService clinicalRecordPortalService,
-		MessagingPortalService messagingPortalService,
-		PatientAlertPortalService patientAlertPortalService,
-		PatientPdfPortalService patientPdfPortalService
+		IdentityService identityService,
+		ProfileService profileService,
+		DirectoryService directoryService,
+		AdminUserService adminUserService,
+		AdminMetricsService adminMetricsService,
+		AppointmentService appointmentService,
+		ClinicalRecordService clinicalRecordService,
+		MessagingService messagingService,
+		AlertService alertService,
+		PatientPdfService patientPdfService
 	) {
 		this.identityService = identityService;
-		this.profilePortalService = profilePortalService;
-		this.directoryPortalService = directoryPortalService;
-		this.adminUserPortalService = adminUserPortalService;
-		this.appointmentPortalService = appointmentPortalService;
-		this.clinicalRecordPortalService = clinicalRecordPortalService;
-		this.messagingPortalService = messagingPortalService;
-		this.patientAlertPortalService = patientAlertPortalService;
-		this.patientPdfPortalService = patientPdfPortalService;
+		this.profileService = profileService;
+		this.directoryService = directoryService;
+		this.adminUserService = adminUserService;
+		this.adminMetricsService = adminMetricsService;
+		this.appointmentService = appointmentService;
+		this.clinicalRecordService = clinicalRecordService;
+		this.messagingService = messagingService;
+		this.alertService = alertService;
+		this.patientPdfService = patientPdfService;
 	}
 
 	@Transactional
@@ -70,165 +87,187 @@ public class PortalService {
 	}
 
 	public UserProfileDto getProfile(String username) {
-		return profilePortalService.getProfile(username);
+		return profileService.getProfile(username);
 	}
 
 	@Transactional
 	public UserProfileDto updateProfile(String username, UpdateProfileRequest request) {
-		return profilePortalService.updateProfile(username, request);
+		return profileService.updateProfile(username, request);
 	}
 
 	@Transactional
 	public void updatePassword(String username, UpdatePasswordRequest request) {
-		profilePortalService.updatePassword(username, request);
+		profileService.updatePassword(username, request);
 	}
 
 	public List<AdminUserDto> getAdminUsers(String username) {
-		return adminUserPortalService.getAdminUsers(username);
+		return adminUserService.getAdminUsers(username);
+	}
+
+	public AdminMetricsDto getAdminMetrics(String username) {
+		return adminMetricsService.getAdminMetrics(username);
 	}
 
 	@Transactional
 	public AdminUserDto createAdminUser(String username, CreateAdminUserRequest request) {
-		return adminUserPortalService.createAdminUser(username, request);
+		return adminUserService.createUserAsAdmin(username, request);
 	}
 
 	@Transactional
 	public AdminUserDto updateAdminUser(String username, Long userId, UpdateAdminUserRequest request) {
-		return adminUserPortalService.updateAdminUser(username, userId, request);
+		return adminUserService.updateUserAsAdmin(username, userId, request);
 	}
 
 	@Transactional
 	public void deleteAdminUser(String username, Long userId) {
-		adminUserPortalService.deleteAdminUser(username, userId);
+		adminUserService.deleteUserAsAdmin(username, userId);
 	}
 
 	public List<ProfessionalSummaryDto> getProfessionals() {
-		return directoryPortalService.getProfessionals();
+		return directoryService.getProfessionals();
 	}
 
 	public List<PatientSummaryDto> getPatients(String username) {
-		return directoryPortalService.getPatients(username);
+		return directoryService.getPatients(username);
 	}
 
 	public PatientDetailsDto getPatientDetails(String username, Long patientId) {
-		return directoryPortalService.getPatientDetails(username, patientId);
+		return directoryService.getPatientDetails(username, patientId);
 	}
 
 	public List<AppointmentDto> getAppointments(String username, Long patientId) {
-		return appointmentPortalService.getAppointments(username, patientId);
+		return appointmentService.getAppointments(username, patientId);
 	}
 
 	public AppointmentDto getAppointment(String username, Long appointmentId) {
-		return appointmentPortalService.getAppointment(username, appointmentId);
+		return appointmentService.getAppointment(username, appointmentId);
 	}
 
 	public List<String> getAvailableAppointmentSlots(String username, Long professionalId, LocalDate date) {
-		return appointmentPortalService.getAvailableAppointmentSlots(username, professionalId, date);
+		return appointmentService.getAvailableAppointmentSlots(username, professionalId, date);
 	}
 
 	@Transactional
 	public AppointmentDto requestAppointment(String username, CreateAppointmentRequest request) {
-		return appointmentPortalService.requestAppointment(username, request);
+		return appointmentService.requestAppointment(username, request);
 	}
 
 	@Transactional
 	public AppointmentDto cancelAppointment(String username, Long appointmentId) {
-		return appointmentPortalService.cancelAppointment(username, appointmentId);
+		return appointmentService.cancelAppointment(username, appointmentId);
 	}
 
 	public List<PrescriptionDto> getPrescriptions(String username, Long patientId) {
-		return clinicalRecordPortalService.getPrescriptions(username, patientId);
+		return clinicalRecordService.getPrescriptions(username, patientId);
 	}
 
 	public PrescriptionDto getPrescription(String username, Long prescriptionId) {
-		return clinicalRecordPortalService.getPrescription(username, prescriptionId);
+		return clinicalRecordService.getPrescription(username, prescriptionId);
 	}
 
-	public List<MedicalReportDto> getReports(String username, Long patientId) {
-		return clinicalRecordPortalService.getReports(username, patientId);
+	public List<MedicalReportDto> getMedicalReports(String username, Long patientId, Long professionalId) {
+		return clinicalRecordService.getMedicalReports(username, patientId, professionalId);
 	}
 
 	public MedicalReportDto getMedicalReport(String username, Long medicalReportId) {
-		return clinicalRecordPortalService.getMedicalReport(username, medicalReportId);
+		return clinicalRecordService.getMedicalReport(username, medicalReportId);
 	}
 
 	public List<MedicalTestDto> getMedicalTests(String username, Long patientId, Long professionalId) {
-		return clinicalRecordPortalService.getMedicalTests(username, patientId, professionalId);
+		return clinicalRecordService.getMedicalTests(username, patientId, professionalId);
 	}
 
 	public MedicalTestDto getMedicalTest(String username, Long medicalTestId) {
-		return clinicalRecordPortalService.getMedicalTest(username, medicalTestId);
+		return clinicalRecordService.getMedicalTest(username, medicalTestId);
 	}
 
 	public List<VaccineDto> getVaccines(String username, Long patientId) {
-		return clinicalRecordPortalService.getVaccines(username, patientId);
+		return clinicalRecordService.getVaccines(username, patientId);
 	}
 
 	public VaccineDto getVaccine(String username, Long vaccineId) {
-		return clinicalRecordPortalService.getVaccine(username, vaccineId);
+		return clinicalRecordService.getVaccine(username, vaccineId);
 	}
 
 	@Transactional
 	public PrescriptionDto createPrescription(String username, CreatePrescriptionRequest request) {
-		return clinicalRecordPortalService.createPrescription(username, request);
+		return clinicalRecordService.createPrescription(username, request);
 	}
 
 	@Transactional
 	public MedicalReportDto createMedicalReport(String username, CreateMedicalReportRequest request) {
-		return clinicalRecordPortalService.createMedicalReport(username, request);
+		return clinicalRecordService.createMedicalReport(username, request);
+	}
+
+	@Transactional
+	public ClinicalDocumentDto uploadMedicalReportDocument(String username, Long medicalReportId, MultipartFile file) {
+		return clinicalRecordService.uploadMedicalReportDocument(username, medicalReportId, file);
+	}
+
+	public DownloadedClinicalDocument downloadMedicalReportDocument(String username, Long medicalReportId) {
+		return clinicalRecordService.downloadMedicalReportDocument(username, medicalReportId);
 	}
 
 	@Transactional
 	public MedicalTestDto createMedicalTest(String username, CreateMedicalTestRequest request) {
-		return clinicalRecordPortalService.createMedicalTest(username, request);
+		return clinicalRecordService.createMedicalTest(username, request);
+	}
+
+	@Transactional
+	public ClinicalDocumentDto uploadMedicalTestDocument(String username, Long medicalTestId, MultipartFile file) {
+		return clinicalRecordService.uploadMedicalTestDocument(username, medicalTestId, file);
+	}
+
+	public DownloadedClinicalDocument downloadMedicalTestDocument(String username, Long medicalTestId) {
+		return clinicalRecordService.downloadMedicalTestDocument(username, medicalTestId);
 	}
 
 	@Transactional
 	public VaccineDto createVaccine(String username, CreateVaccineRequest request) {
-		return clinicalRecordPortalService.createVaccine(username, request);
+		return clinicalRecordService.createVaccine(username, request);
 	}
 
-	public List<MessageThreadDto> getMessageThreads(String username) {
-		return messagingPortalService.getMessageThreads(username);
+	public List<MessageConversationDto> getMessageConversations(String username) {
+		return messagingService.getMessageConversations(username);
 	}
 
 	@Transactional
 	public List<MessageDto> getMessages(String username, Long patientId, Long professionalId) {
-		return messagingPortalService.getMessages(username, patientId, professionalId);
+		return messagingService.getMessages(username, patientId, professionalId);
 	}
 
 	@Transactional
 	public MessageDto getMessage(String username, Long messageId) {
-		return messagingPortalService.getMessage(username, messageId);
+		return messagingService.getMessage(username, messageId);
 	}
 
 	@Transactional
 	public MessageDto createMessage(String username, CreateMessageRequest request) {
-		return messagingPortalService.createMessage(username, request);
+		return messagingService.createMessage(username, request);
 	}
 
 	@Transactional
-	public List<MessageDto> markMessageThreadAsRead(String username, Long patientId, Long professionalId) {
-		return messagingPortalService.markMessageThreadAsRead(username, patientId, professionalId);
+	public List<MessageDto> setMessageConversationAsRead(String username, Long patientId, Long professionalId) {
+		return messagingService.setMessageConversationAsRead(username, patientId, professionalId);
 	}
 
-	public List<PatientAlertDto> getPatientAlerts(String username) {
-		return patientAlertPortalService.getPatientAlerts(username);
+	public List<AlertDto> getPatientAlerts(String username) {
+		return alertService.getPatientAlerts(username);
 	}
 
 	public byte[] getPatientPdf(String username, Long patientId) {
-		return patientPdfPortalService.getPatientPdf(username, patientId);
+		return patientPdfService.getPatientPdf(username, patientId);
 	}
 
 	public String getPatientPdfFilename(String username, Long patientId) {
-		return patientPdfPortalService.getPatientPdfFilename(username, patientId);
+		return patientPdfService.getPatientPdfFilename(username, patientId);
 	}
 
 	public byte[] getMyPatientPdf(String username) {
-		return patientPdfPortalService.getMyPatientPdf(username);
+		return patientPdfService.getMyPatientPdf(username);
 	}
 
 	public String getMyPatientPdfFilename(String username) {
-		return patientPdfPortalService.getMyPatientPdfFilename(username);
+		return patientPdfService.getMyPatientPdfFilename(username);
 	}
 }

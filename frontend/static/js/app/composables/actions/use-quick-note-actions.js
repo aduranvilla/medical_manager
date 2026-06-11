@@ -3,76 +3,133 @@ import { QUICK_NOTE_CHARACTER_LIMIT, QUICK_NOTE_PAGE_SIZE } from "../../core/con
 const QUICK_NOTES_STORAGE_PREFIX = "medical-manager:quick-notes";
 
 export function useQuickNoteActions(state, { isProfessional }) {
-	const storageKey = () => `${QUICK_NOTES_STORAGE_PREFIX}:${state.me?.username || "anonymous"}`;
+	function quickNoteUsername() {
+		if (state.me && state.me.username) {
+			return state.me.username;
+		}
+		return "anonymous";
+	}
 
-	const persistQuickNotes = () => {
+	function storageKey() {
+		return `${QUICK_NOTES_STORAGE_PREFIX}:${quickNoteUsername()}`;
+	}
+
+	function resetQuickNotes() {
+		state.quickNotes = [];
+		state.quickNotePage = 0;
+	}
+
+	function persistQuickNotes() {
 		if (!isProfessional()) {
 			return;
 		}
 		localStorage.setItem(storageKey(), JSON.stringify(state.quickNotes));
-	};
+	}
 
-	const loadQuickNotes = () => {
+	function storedQuickNotes() {
+		const storedValue = localStorage.getItem(storageKey()) || "[]";
+		const storedNotes = JSON.parse(storedValue);
+		if (Array.isArray(storedNotes)) {
+			return storedNotes;
+		}
+		return [];
+	}
+
+	function loadQuickNotes() {
 		if (!isProfessional()) {
-			state.quickNotes = [];
-			state.quickNotePage = 0;
+			resetQuickNotes();
 			return;
 		}
 
 		try {
-			const storedNotes = JSON.parse(localStorage.getItem(storageKey()) || "[]");
-			state.quickNotes = Array.isArray(storedNotes) ? storedNotes : [];
+			state.quickNotes = storedQuickNotes();
 		} catch {
 			state.quickNotes = [];
 		}
-		state.quickNotePage = 0;
-	};
 
-	const submitQuickNote = () => {
-		const content = state.quickNoteForm.content.trim().slice(0, QUICK_NOTE_CHARACTER_LIMIT);
+		state.quickNotePage = 0;
+	}
+
+	function createQuickNoteId() {
+		const randomNumber = Math.floor(Math.random() * 1000000);
+		return `${Date.now()}-${randomNumber}`;
+	}
+
+	function quickNoteContent() {
+		return state.quickNoteForm.content
+			.trim()
+			.slice(0, QUICK_NOTE_CHARACTER_LIMIT);
+	}
+
+	function createQuickNote(content) {
+		return {
+			id: createQuickNoteId(),
+			content,
+			createdAt: new Date().toISOString(),
+			done: false
+		};
+	}
+
+	function submitQuickNote() {
+		const content = quickNoteContent();
 		if (!content) {
 			return;
 		}
 
-		state.quickNotes.unshift({
-			id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-			content,
-			createdAt: new Date().toISOString(),
-			done: false
-		});
+		state.quickNotes.unshift(createQuickNote(content));
 		state.quickNoteForm.content = "";
 		state.quickNotePage = 0;
 		persistQuickNotes();
-	};
+	}
 
-	const removeQuickNote = (noteId) => {
-		state.quickNotes = state.quickNotes.filter((note) => note.id !== noteId);
-		if (state.quickNotePage > 0 && state.quickNotePage * QUICK_NOTE_PAGE_SIZE >= state.quickNotes.length) {
+	function notesWithoutDeletedItem(noteId) {
+		const remainingNotes = [];
+		for (const note of state.quickNotes) {
+			if (note.id !== noteId) {
+				remainingNotes.push(note);
+			}
+		}
+		return remainingNotes;
+	}
+
+	function fixQuickNotePageAfterRemove() {
+		const firstItemOfPage = state.quickNotePage * QUICK_NOTE_PAGE_SIZE;
+		if (state.quickNotePage > 0 && firstItemOfPage >= state.quickNotes.length) {
 			state.quickNotePage -= 1;
 		}
-		persistQuickNotes();
-	};
+	}
 
-	const toggleQuickNoteDone = (noteId) => {
-		state.quickNotes = state.quickNotes.map((note) =>
-			note.id === noteId ? { ...note, done: !note.done } : note
-		);
+	function removeQuickNote(noteId) {
+		state.quickNotes = notesWithoutDeletedItem(noteId);
+		fixQuickNotePageAfterRemove();
 		persistQuickNotes();
-	};
+	}
 
-	const showOlderQuickNotes = () => {
+	function toggleQuickNoteAsDone(noteId) {
+		for (const note of state.quickNotes) {
+			if (note.id === noteId) {
+				note.done = !note.done;
+				break;
+			}
+		}
+		persistQuickNotes();
+	}
+
+	function showOlderQuickNotes() {
 		state.quickNotePage += 1;
-	};
+	}
 
-	const showNewerQuickNotes = () => {
-		state.quickNotePage = Math.max(0, state.quickNotePage - 1);
-	};
+	function showNewerQuickNotes() {
+		if (state.quickNotePage > 0) {
+			state.quickNotePage -= 1;
+		}
+	}
 
 	return {
 		loadQuickNotes,
 		submitQuickNote,
 		removeQuickNote,
-		toggleQuickNoteDone,
+		toggleQuickNoteAsDone,
 		showOlderQuickNotes,
 		showNewerQuickNotes
 	};

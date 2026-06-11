@@ -11,16 +11,16 @@ import static org.hamcrest.Matchers.nullValue;
 class PrescriptionsApiE2ETest extends E2ETestSupport {
 
 	@Test
-	void shouldCreateReadListAndUpdatePrescriptions() {
-		Fixture fixture = createFixture(nextSuffix("prescription"));
-		String medication = "Ibuprofeno E2E " + fixture.suffix();
+	void shouldManagePrescriptions() {
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("prescription"));
+		String medication = "Medicacion E2E " + initialTestData.suffix();
 
-		Integer prescriptionId = authenticated(fixture.professionalUser().getUsername())
+		Integer prescriptionId = authenticated(initialTestData.professionalUser().getUsername())
 				.body(Map.of(
-					"patientId", fixture.patient().getId(),
+					"patientId", initialTestData.patient().getId(),
 					"medication", medication,
 					"dosage", "600 mg",
-					"instructions", "Cada 8 horas con comida",
+					"instructions", "Cada 8 horas con la comida",
 					"expiresAt", LocalDate.now().plusDays(7).toString(),
 					"chronic", false
 				))
@@ -31,22 +31,22 @@ class PrescriptionsApiE2ETest extends E2ETestSupport {
 				.header("Location", notNullValue())
 				.body("id", notNullValue())
 				.body("medication", is(medication))
-				.body("patientName", is(fixture.patientUser().getFullName()))
-				.body("professionalName", is(fixture.professionalUser().getFullName()))
+				.body("patientName", is(initialTestData.patientUser().getFullName()))
+				.body("professionalName", is(initialTestData.professionalUser().getFullName()))
 				.body("active", is(true))
 				.body("chronic", is(false))
 				.body("status", is("VIGENTE"))
 				.extract()
 				.path("id");
 
-		authenticated(fixture.professionalUser().getUsername())
+		authenticated(initialTestData.professionalUser().getUsername())
 		.when()
 				.get("/api/v1/prescriptions/{prescriptionId}", prescriptionId.longValue())
 		.then()
 				.statusCode(200)
 				.body("medication", is(medication));
 
-		authenticated(fixture.patientUser().getUsername())
+		authenticated(initialTestData.patientUser().getUsername())
 		.when()
 				.get("/api/v1/prescriptions")
 		.then()
@@ -55,13 +55,13 @@ class PrescriptionsApiE2ETest extends E2ETestSupport {
 	}
 
 	@Test
-	void shouldCreateChronicPrescriptionWithoutExpiration() {
-		Fixture fixture = createFixture(nextSuffix("prescription-chronic"));
-		String medication = "Tratamiento cronico " + fixture.suffix();
+	void shouldCreateChronicPrescription() {
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("chronic-prescription"));
+		String medication = "Tratamiento cronico " + initialTestData.suffix();
 
-		authenticated(fixture.professionalUser().getUsername())
+		authenticated(initialTestData.professionalUser().getUsername())
 				.body(Map.of(
-					"patientId", fixture.patient().getId(),
+					"patientId", initialTestData.patient().getId(),
 					"medication", medication,
 					"dosage", "1 comprimido",
 					"instructions", "Tratamiento continuado",
@@ -80,11 +80,11 @@ class PrescriptionsApiE2ETest extends E2ETestSupport {
 
 	@Test
 	void shouldRejectPrescriptionCreationForPatients() {
-		Fixture fixture = createFixture(nextSuffix("prescription-forbidden"));
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("prescription-forbidden"));
 
-		authenticated(fixture.patientUser().getUsername())
+		authenticated(initialTestData.patientUser().getUsername())
 				.body(Map.of(
-					"patientId", fixture.patient().getId(),
+					"patientId", initialTestData.patient().getId(),
 					"medication", "No permitido",
 					"dosage", "1",
 					"instructions", "No debe crearse",
