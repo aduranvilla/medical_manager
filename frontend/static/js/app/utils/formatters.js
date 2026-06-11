@@ -1,42 +1,90 @@
 import { APPOINTMENT_STATUS_TEXT, ROLE_TEXT } from "../core/constants.js";
 
-export const normalizeStatus = (value) => (value || "").toLowerCase();
+function valueOrEmpty(value) {
+	if (value) {
+		return value;
+	}
+	return "";
+}
 
-export const formatAppointmentStatus = (value) => APPOINTMENT_STATUS_TEXT[value] || value;
+function valueOrDefault(value, defaultValue) {
+	if (value) {
+		return value;
+	}
+	return defaultValue;
+}
 
-export const formatRole = (value) => ROLE_TEXT[value] || value;
+export function normalizeStatus(value) {
+	return valueOrEmpty(value).toLowerCase();
+}
 
-export const formatInsurance = (value) => value || "Sin seguro registrado";
+export function formatAppointmentStatus(value) {
+	if (APPOINTMENT_STATUS_TEXT[value]) {
+		return APPOINTMENT_STATUS_TEXT[value];
+	}
+	return value;
+}
 
-export const formatDocumentNumber = (value) => value || "Sin DNI/NIE registrado";
+export function formatRole(value) {
+	if (ROLE_TEXT[value]) {
+		return ROLE_TEXT[value];
+	}
+	return value;
+}
 
-export const formatPatientSummary = (patient) =>
-	`${patient.fullName} - DNI/NIE: ${formatDocumentNumber(patient.documentNumber)} - ${formatInsurance(patient.insuranceNumber)}`;
+export function formatInsurance(value) {
+	return valueOrDefault(value, "Sin seguro registrado");
+}
 
-export const formatProfessionalSummary = (professional) =>
-	`${professional.fullName} - DNI/NIE: ${formatDocumentNumber(professional.documentNumber)} - ${professional.specialty}`;
+export function formatDocumentNumber(value) {
+	return valueOrDefault(value, "Sin DNI/NIE registrado");
+}
 
-export const formatDate = (value) => {
+export function formatPatientSummary(patient) {
+	return `${patient.fullName} - DNI/NIE: ${formatDocumentNumber(patient.documentNumber)} - ${formatInsurance(patient.insuranceNumber)}`;
+}
+
+export function formatProfessionalSummary(professional) {
+	return `${professional.fullName} - DNI/NIE: ${formatDocumentNumber(professional.documentNumber)} - ${professional.speciality}`;
+}
+
+export function formatDate(value) {
 	if (!value) {
 		return "";
 	}
 
 	const [date] = String(value).split("T");
 	const [year, month, day] = date.split("-");
-	return year && month && day ? `${day}-${month}-${year}` : value;
-};
+	if (year && month && day) {
+		return `${day}-${month}-${year}`;
+	}
+	return value;
+}
 
-export const formatTime = (value) => {
+export function formatTime(value) {
 	if (!value) {
 		return "";
 	}
 
-	const time = String(value).split("T")[1] || "";
+	const time = valueOrEmpty(String(value).split("T")[1]);
 	const [hours, minutes] = time.split(":");
-	return hours && minutes ? `${hours}:${minutes}` : "";
-};
+	if (hours && minutes) {
+		return `${hours}:${minutes}`;
+	}
+	return "";
+}
 
-export const formatShortDateTime = (value) => {
+function sameDay(left, right) {
+	if (left.getFullYear() !== right.getFullYear()) {
+		return false;
+	}
+	if (left.getMonth() !== right.getMonth()) {
+		return false;
+	}
+	return left.getDate() === right.getDate();
+}
+
+export function formatShortDateTime(value) {
 	if (!value) {
 		return "";
 	}
@@ -49,10 +97,6 @@ export const formatShortDateTime = (value) => {
 	const today = new Date();
 	const yesterday = new Date();
 	yesterday.setDate(today.getDate() - 1);
-	const sameDay = (left, right) =>
-		left.getFullYear() === right.getFullYear()
-		&& left.getMonth() === right.getMonth()
-		&& left.getDate() === right.getDate();
 	const time = date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
 
 	if (sameDay(date, today)) {
@@ -63,18 +107,37 @@ export const formatShortDateTime = (value) => {
 	}
 
 	const day = date.toLocaleDateString("es-ES", { day: "numeric", month: "short" });
-	const year = date.getFullYear() === today.getFullYear() ? "" : ` ${date.getFullYear()}`;
+	let year = "";
+	if (date.getFullYear() !== today.getFullYear()) {
+		year = ` ${date.getFullYear()}`;
+	}
 	return `${day}${year}, ${time}`;
-};
+}
 
-export const dateKey = (value) => String(value || "").split("T")[0];
+export function dateKey(value) {
+	return String(valueOrEmpty(value)).split("T")[0];
+}
 
-export const toDateKey = (date) => {
+export function toDateKey(date) {
 	const year = date.getFullYear();
 	const month = String(date.getMonth() + 1).padStart(2, "0");
 	const day = String(date.getDate()).padStart(2, "0");
 	return `${year}-${month}-${day}`;
-};
+}
 
-export const sortByDateDesc = (records, dateField) =>
-	[...records].sort((left, right) => new Date(right[dateField] || 0) - new Date(left[dateField] || 0));
+function dateSortValue(value) {
+	if (value) {
+		return value;
+	}
+	return 0;
+}
+
+export function sortByDateDesc(records, dateField) {
+	const sortedRecords = [...records];
+	sortedRecords.sort(function(left, right) {
+		const rightDate = new Date(dateSortValue(right[dateField]));
+		const leftDate = new Date(dateSortValue(left[dateField]));
+		return rightDate - leftDate;
+	});
+	return sortedRecords;
+}

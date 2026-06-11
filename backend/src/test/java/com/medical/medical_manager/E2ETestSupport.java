@@ -29,46 +29,35 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicInteger;
 import static io.restassured.RestAssured.given;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 abstract class E2ETestSupport {
-	private static final AtomicInteger SEQUENCE = new AtomicInteger();
-	protected static final String DEFAULT_PASSWORD = "test-pass";
+	private static int testNumber = 1;
+	protected static final String DEFAULT_PASSWORD = "test-password";
 
 	@LocalServerPort
 	protected int port;
 
 	@Autowired
 	protected UserAccountRepository userAccountRepository;
-
 	@Autowired
 	protected PatientRepository patientRepository;
-
 	@Autowired
 	protected ProfessionalRepository professionalRepository;
-
 	@Autowired
 	protected AppointmentRepository appointmentRepository;
-
 	@Autowired
 	protected PrescriptionRepository prescriptionRepository;
-
 	@Autowired
 	protected MedicalReportRepository medicalReportRepository;
-
 	@Autowired
 	protected MedicalTestRepository medicalTestRepository;
-
 	@Autowired
 	protected VaccineRepository vaccineRepository;
-
 	@Autowired
 	protected MessageRepository messageRepository;
-
 	@Autowired
 	protected PasswordEncoder passwordEncoder;
 
@@ -83,7 +72,7 @@ abstract class E2ETestSupport {
 	}
 
 	protected String nextSuffix(String prefix) {
-		return prefix + "-" + SEQUENCE.incrementAndGet();
+		return prefix + "-" + testNumber++;
 	}
 
 	protected String login(String username) {
@@ -110,14 +99,43 @@ abstract class E2ETestSupport {
 				.accept("application/json");
 	}
 
-	protected Fixture createFixture(String suffix) {
-		String id = String.valueOf(SEQUENCE.incrementAndGet());
-		UserAccount adminUser = createUser("admin." + suffix, "Admin " + suffix, "admin." + suffix + "@medical.local", "ADM-" + id, Role.ADMIN);
-		UserAccount professionalUser = createUser("doctor." + suffix, "Doctor " + suffix, "doctor." + suffix + "@medical.local", "PRO-" + id, Role.PROFESSIONAL);
+	protected RequestSpecification authenticatedFileUpload(String username) {
+		return given()
+				.cookie("JSESSIONID", login(username))
+				.accept("application/json");
+	}
+
+	protected RequestSpecification authenticatedFileDownload(String username) {
+		return given()
+				.cookie("JSESSIONID", login(username));
+	}
+
+	protected InitialTestData createInitialTestData(String suffix) {
+		String id = String.valueOf(testNumber++);
+		UserAccount adminUser = createUser(
+			"admin." + suffix,
+			"Admin " + suffix,
+			"admin." + suffix + "@medical.es",
+			"ADM-" + id,
+			Role.ADMIN
+		);
+		UserAccount professionalUser = createUser(
+			"doctor." + suffix,
+			"Doctor " + suffix,
+			"doctor." + suffix + "@medical.es",
+			"PRO-" + id,
+			Role.PROFESSIONAL
+		);
 		Professional professional = createProfessional(professionalUser, "Medicina interna", "COL-" + suffix);
-		UserAccount patientUser = createUser("patient." + suffix, "Paciente " + suffix, "patient." + suffix + "@medical.local", "PAT-" + id, Role.PATIENT);
+		UserAccount patientUser = createUser(
+			"patient." + suffix,
+			"Paciente " + suffix,
+			"patient." + suffix + "@medical.es",
+			"PAT-" + id,
+			Role.PATIENT
+		);
 		Patient patient = createPatient(patientUser, "SEG-" + suffix);
-		return new Fixture(suffix, adminUser, professionalUser, professional, patientUser, patient);
+		return new InitialTestData(suffix, adminUser, professionalUser, professional, patientUser, patient);
 	}
 
 	protected UserAccount createUser(String username, String fullName, String email, String documentNumber, Role role) {
@@ -132,10 +150,10 @@ abstract class E2ETestSupport {
 		return userAccountRepository.save(user);
 	}
 
-	protected Professional createProfessional(UserAccount user, String specialty, String licenseNumber) {
+	protected Professional createProfessional(UserAccount user, String speciality, String licenseNumber) {
 		Professional professional = new Professional();
 		professional.setUserAccount(user);
-		professional.setSpecialty(specialty);
+		professional.setSpeciality(speciality);
 		professional.setLicenseNumber(licenseNumber);
 		return professionalRepository.save(professional);
 	}
@@ -150,45 +168,45 @@ abstract class E2ETestSupport {
 		return patientRepository.save(patient);
 	}
 
-	protected Appointment createAppointment(Fixture fixture, LocalDateTime scheduledAt, String reason, AppointmentStatus status) {
+	protected void createAppointment(InitialTestData initialTestData, LocalDateTime scheduledAt, String reason, AppointmentStatus status) {
 		Appointment appointment = new Appointment();
-		appointment.setPatient(fixture.patient());
-		appointment.setProfessional(fixture.professional());
+		appointment.setPatient(initialTestData.patient());
+		appointment.setProfessional(initialTestData.professional());
 		appointment.setScheduledAt(scheduledAt);
 		appointment.setReason(reason);
-		appointment.setNotes("Notas " + fixture.suffix());
+		appointment.setNotes("Notas " + initialTestData.suffix());
 		appointment.setStatus(status);
-		return appointmentRepository.save(appointment);
+		appointmentRepository.save(appointment);
 	}
 
-	protected Prescription createPrescription(Fixture fixture, String medication) {
+	protected void createPrescription(InitialTestData initialTestData, String medication) {
 		Prescription prescription = new Prescription();
-		prescription.setPatient(fixture.patient());
-		prescription.setProfessional(fixture.professional());
+		prescription.setPatient(initialTestData.patient());
+		prescription.setProfessional(initialTestData.professional());
 		prescription.setMedication(medication);
 		prescription.setDosage("1 comprimido cada 8 horas");
 		prescription.setInstructions("Tomar con agua");
 		prescription.setIssuedAt(LocalDate.now());
 		prescription.setExpiresAt(LocalDate.now().plusDays(5));
 		prescription.setActive(true);
-		return prescriptionRepository.save(prescription);
+		prescriptionRepository.save(prescription);
 	}
 
-	protected MedicalReport createMedicalReport(Fixture fixture, String diagnosis) {
+	protected MedicalReport createMedicalReport(InitialTestData initialTestData, String diagnosis) {
 		MedicalReport report = new MedicalReport();
-		report.setPatient(fixture.patient());
-		report.setProfessional(fixture.professional());
+		report.setPatient(initialTestData.patient());
+		report.setProfessional(initialTestData.professional());
 		report.setDiagnosis(diagnosis);
-		report.setSummary("Resumen clinico " + fixture.suffix());
-		report.setTreatmentPlan("Reposo y seguimiento");
+		report.setSummary("Resumen clinico " + initialTestData.suffix());
+		report.setTreatmentPlan("Reposo");
 		report.setCreatedAt(LocalDateTime.now());
 		return medicalReportRepository.save(report);
 	}
 
-	protected MedicalTest createMedicalTest(Fixture fixture, String testName) {
+	protected MedicalTest createMedicalTest(InitialTestData initialTestData, String testName) {
 		MedicalTest medicalTest = new MedicalTest();
-		medicalTest.setPatient(fixture.patient());
-		medicalTest.setProfessional(fixture.professional());
+		medicalTest.setPatient(initialTestData.patient());
+		medicalTest.setProfessional(initialTestData.professional());
 		medicalTest.setTestName(testName);
 		medicalTest.setResult("Resultado normal");
 		medicalTest.setPerformedAt(LocalDateTime.now().minusDays(1));
@@ -196,35 +214,35 @@ abstract class E2ETestSupport {
 		return medicalTestRepository.save(medicalTest);
 	}
 
-	protected Vaccine createVaccine(Fixture fixture, String name) {
+	protected void createVaccine(InitialTestData initialTestData, String name) {
 		Vaccine vaccine = new Vaccine();
-		vaccine.setPatient(fixture.patient());
-		vaccine.setProfessional(fixture.professional());
+		vaccine.setPatient(initialTestData.patient());
+		vaccine.setProfessional(initialTestData.professional());
 		vaccine.setName(name);
 		vaccine.setDose("Primera dosis");
 		vaccine.setAdministeredAt(LocalDate.now());
 		vaccine.setNotes("Administrada sin incidencias");
 		vaccine.setCreatedAt(LocalDateTime.now());
-		return vaccineRepository.save(vaccine);
+		vaccineRepository.save(vaccine);
 	}
 
-	protected Message createMessage(Fixture fixture, UserAccount sender, UserAccount recipient, String content) {
+	protected void createMessage(InitialTestData initialTestData, UserAccount sender, UserAccount recipient, String content) {
 		Message message = new Message();
-		message.setPatient(fixture.patient());
-		message.setProfessional(fixture.professional());
+		message.setPatient(initialTestData.patient());
+		message.setProfessional(initialTestData.professional());
 		message.setSenderUser(sender);
 		message.setRecipientUser(recipient);
 		message.setContent(content);
 		message.setSentAt(LocalDateTime.now());
-		return messageRepository.save(message);
+		messageRepository.save(message);
 	}
 
 	protected LocalDateTime nextAppointmentTime() {
-		int offset = SEQUENCE.incrementAndGet();
-		return LocalDate.now().plusDays(20 + offset).atTime(LocalTime.of(9, 0));
+		int offset = testNumber++;
+		return LocalDate.now().plusDays(20 + offset).atTime(9, 0);
 	}
 
-	protected Map<String, Object> patientPayload(Long professionalId, LocalDateTime scheduledAt, String reason) {
+	protected Map<String, Object> appointmentRequestBody(Long professionalId, LocalDateTime scheduledAt, String reason) {
 		return Map.of(
 			"professionalId", professionalId,
 			"scheduledAt", scheduledAt.toString(),
@@ -233,7 +251,18 @@ abstract class E2ETestSupport {
 		);
 	}
 
-	protected record Fixture(
+	protected byte[] samplePdfFile() {
+		String pdfContent = """
+			%PDF-1.4
+			1 0 obj
+			<<>>
+			endobj
+			%%EOF
+			""";
+		return pdfContent.getBytes();
+	}
+
+	protected record InitialTestData(
 		String suffix,
 		UserAccount adminUser,
 		UserAccount professionalUser,

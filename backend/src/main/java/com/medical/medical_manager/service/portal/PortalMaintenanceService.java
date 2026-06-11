@@ -22,20 +22,12 @@ public class PortalMaintenanceService {
 	}
 
 	@Transactional
-	void refreshPortalState() {
-		completePastAppointments();
-		deactivateExpiredPrescriptions();
-	}
-
-	private void completePastAppointments() {
+	public void refreshPortalStatus() {
 		appointmentRepository.completePastScheduledAppointments(
 			AppointmentStatus.SCHEDULED,
 			AppointmentStatus.COMPLETED,
 			LocalDateTime.now()
 		);
-	}
-
-	private void deactivateExpiredPrescriptions() {
 		prescriptionRepository.deactivateExpiredPrescriptions(LocalDate.now());
 	}
 }

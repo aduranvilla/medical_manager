@@ -33,7 +33,7 @@ build/
 node_modules/
 coverage/
 frontend/dist/
-frontend/static/js/app/portal.js
+frontend/static/js/app/bundle.js
 
 ### VS Code ###
 .vscode/

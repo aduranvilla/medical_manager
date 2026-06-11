@@ -1,19 +1,21 @@
 package com.medical.medical_manager.service;
 
 import com.medical.medical_manager.service.portal.PortalService;
-import com.medical.medical_manager.dto.AppointmentDto;
-import com.medical.medical_manager.dto.CreateAdminUserRequest;
-import com.medical.medical_manager.dto.CreateAppointmentRequest;
-import com.medical.medical_manager.dto.CreateMedicalReportRequest;
-import com.medical.medical_manager.dto.CreateMedicalTestRequest;
-import com.medical.medical_manager.dto.CreateMessageRequest;
-import com.medical.medical_manager.dto.CreatePrescriptionRequest;
-import com.medical.medical_manager.dto.CreateVaccineRequest;
-import com.medical.medical_manager.dto.MedicalReportDto;
-import com.medical.medical_manager.dto.MedicalTestDto;
-import com.medical.medical_manager.dto.MessageDto;
-import com.medical.medical_manager.dto.PrescriptionDto;
-import com.medical.medical_manager.dto.VaccineDto;
+import com.medical.medical_manager.dto.admin.AdminUserDto;
+import com.medical.medical_manager.dto.admin.CreateAdminUserRequest;
+import com.medical.medical_manager.dto.appointment.AppointmentDto;
+import com.medical.medical_manager.dto.appointment.CreateAppointmentRequest;
+import com.medical.medical_manager.dto.clinical.CreateMedicalReportRequest;
+import com.medical.medical_manager.dto.clinical.CreateMedicalTestRequest;
+import com.medical.medical_manager.dto.clinical.CreatePrescriptionRequest;
+import com.medical.medical_manager.dto.clinical.CreateVaccineRequest;
+import com.medical.medical_manager.dto.clinical.MedicalReportDto;
+import com.medical.medical_manager.dto.clinical.MedicalTestDto;
+import com.medical.medical_manager.dto.clinical.PrescriptionDto;
+import com.medical.medical_manager.dto.clinical.VaccineDto;
+import com.medical.medical_manager.dto.message.CreateMessageRequest;
+import com.medical.medical_manager.dto.message.MessageConversationDto;
+import com.medical.medical_manager.dto.message.MessageDto;
 import com.medical.medical_manager.model.Patient;
 import com.medical.medical_manager.model.Professional;
 import com.medical.medical_manager.model.Role;
@@ -21,236 +23,203 @@ import com.medical.medical_manager.model.UserAccount;
 import com.medical.medical_manager.repository.PatientRepository;
 import com.medical.medical_manager.repository.ProfessionalRepository;
 import com.medical.medical_manager.repository.UserAccountRepository;
-import org.junit.jupiter.api.extension.ConditionEvaluationResult;
-import org.junit.jupiter.api.extension.ExecutionCondition;
-import org.junit.jupiter.api.extension.ExtensionContext;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.annotation.Transactional;
-import java.net.InetSocketAddress;
-import java.net.Socket;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
 @Transactional
-@ExtendWith(PortalServiceIntegrationTest.PostgresAvailableCondition.class)
+@TestPropertySource(properties = {
+	"spring.datasource.url=${TEST_POSTGRES_URL:jdbc:postgresql://localhost:5434/medical_manager_test}",
+	"spring.datasource.username=${TEST_POSTGRES_USERNAME:test}",
+	"spring.datasource.password=${TEST_POSTGRES_PASSWORD:test}",
+	"spring.datasource.driverClassName=org.postgresql.Driver",
+	"spring.jpa.hibernate.ddl-auto=create-drop"
+})
 class PortalServiceIntegrationTest {
-	private static final AtomicInteger SEQUENCE = new AtomicInteger();
-	private static final String DEFAULT_POSTGRES_HOST = "localhost";
-	private static final int DEFAULT_POSTGRES_PORT = 5433;
-
-	@DynamicPropertySource
-	static void configurePostgres(DynamicPropertyRegistry registry) {
-		registry.add("spring.datasource.url", () -> property("TEST_POSTGRES_URL", "jdbc:postgresql://localhost:5433/medical_manager_test"));
-		registry.add("spring.datasource.username", () -> property("TEST_POSTGRES_USERNAME", "test"));
-		registry.add("spring.datasource.password", () -> property("TEST_POSTGRES_PASSWORD", "test"));
-		registry.add("spring.datasource.driverClassName", () -> "org.postgresql.Driver");
-		registry.add("spring.jpa.hibernate.ddl-auto", () -> "create-drop");
-	}
-
-	private static String property(String name, String defaultValue) {
-		String value = System.getenv(name);
-		return value == null || value.isBlank() ? defaultValue : value;
-	}
-
-	static class PostgresAvailableCondition implements ExecutionCondition {
-		private static final ConditionEvaluationResult ENABLED = ConditionEvaluationResult.enabled("PostgreSQL test database is available");
-
-		@Override
-		public ConditionEvaluationResult evaluateExecutionCondition(ExtensionContext context) {
-			String jdbcUrl = property("TEST_POSTGRES_URL", "jdbc:postgresql://" + DEFAULT_POSTGRES_HOST + ":" + DEFAULT_POSTGRES_PORT + "/medical_manager_test");
-			HostAndPort hostAndPort = HostAndPort.from(jdbcUrl);
-			if (isReachable(hostAndPort.host(), hostAndPort.port())) {
-				return ENABLED;
-			}
-			return ConditionEvaluationResult.disabled("PostgreSQL test database is not available at " + hostAndPort.host() + ":" + hostAndPort.port());
-		}
-
-		private boolean isReachable(String host, int port) {
-			try (Socket socket = new Socket()) {
-				socket.connect(new InetSocketAddress(host, port), 500);
-				return true;
-			} catch (Exception _exception) {
-				return false;
-			}
-		}
-	}
-
-	private record HostAndPort(String host, int port) {
-		static HostAndPort from(String jdbcUrl) {
-			String value = jdbcUrl.replaceFirst("^jdbc:postgresql://", "");
-			String authority = value.split("/", 2)[0];
-			String[] parts = authority.split(":", 2);
-			String host = parts.length > 0 && !parts[0].isBlank() ? parts[0] : DEFAULT_POSTGRES_HOST;
-			int port = parts.length > 1 ? Integer.parseInt(parts[1]) : DEFAULT_POSTGRES_PORT;
-			return new HostAndPort(host, port);
-		}
-	}
-
 	@Autowired
 	private PortalService portalService;
-
 	@Autowired
 	private UserAccountRepository userAccountRepository;
-
 	@Autowired
 	private PatientRepository patientRepository;
-
 	@Autowired
 	private ProfessionalRepository professionalRepository;
-
 	@Autowired
 	private PasswordEncoder passwordEncoder;
 
 	@Test
-	void shouldManageAppointmentsUsingServicesAndRealDatabase() {
-		Fixture fixture = createFixture("service-appointment");
+	void appointmentsIntegrationTest() {
+		InitialTestData initialTestData = createInitialTestData("appointment");
 		LocalDate appointmentDate = LocalDate.now().plusDays(20);
 		LocalDateTime scheduledAt = appointmentDate.atTime(LocalTime.of(9, 0));
-		String reason = "Revision servicio " + fixture.suffix();
+		String reason = "Revision servicio " + initialTestData.suffix();
 
 		List<String> slots = portalService.getAvailableAppointmentSlots(
-			fixture.patientUser().getUsername(),
-			fixture.professional().getId(),
+			initialTestData.patientUser().getUsername(),
+			initialTestData.professional().getId(),
 			appointmentDate
 		);
 		assertThat(slots).contains("09:00");
 
 		AppointmentDto appointment = portalService.requestAppointment(
-			fixture.patientUser().getUsername(),
-			new CreateAppointmentRequest(fixture.professional().getId(), scheduledAt, reason, "Notas de integracion")
+			initialTestData.patientUser().getUsername(),
+			new CreateAppointmentRequest(initialTestData.professional().getId(), scheduledAt, reason, "Notas de test")
 		);
 
 		assertThat(appointment.reason()).isEqualTo(reason);
 		assertThat(appointment.status()).isEqualTo("SCHEDULED");
-		assertThat(portalService.getAppointments(fixture.professionalUser().getUsername(), fixture.patient().getId()))
-				.extracting(AppointmentDto::reason)
-				.contains(reason);
+		List<AppointmentDto> appointments = portalService.getAppointments(initialTestData.professionalUser().getUsername(), initialTestData.patient().getId());
+		List<String> appointmentReasons = new ArrayList<>();
+		for (AppointmentDto savedAppointment : appointments) {
+			appointmentReasons.add(savedAppointment.reason());
+		}
+		assertThat(appointmentReasons).contains(reason);
 
-		AppointmentDto canceled = portalService.cancelAppointment(fixture.patientUser().getUsername(), appointment.id());
+		AppointmentDto canceled = portalService.cancelAppointment(initialTestData.patientUser().getUsername(), appointment.id());
 		assertThat(canceled.status()).isEqualTo("CANCELED");
 	}
 
 	@Test
-	void shouldManageClinicalRecordsUsingServicesAndRealDatabase() {
-		Fixture fixture = createFixture("service-clinical");
-		String medication = "Ibuprofeno servicio " + fixture.suffix();
-		String diagnosis = "Diagnostico servicio " + fixture.suffix();
-		String testName = "Analitica servicio " + fixture.suffix();
-		String vaccineName = "Vacuna servicio " + fixture.suffix();
+	void clinicalRecordsIntegrationTest() {
+		InitialTestData initialTestData = createInitialTestData("clinical record");
+		String medication = "Ibuprofeno " + initialTestData.suffix();
+		String diagnosis = "Diagnostico " + initialTestData.suffix();
+		String testName = "Analitica " + initialTestData.suffix();
+		String vaccineName = "Vacuna " + initialTestData.suffix();
 
 		PrescriptionDto prescription = portalService.createPrescription(
-			fixture.professionalUser().getUsername(),
-			new CreatePrescriptionRequest(fixture.patient().getId(), medication, "600 mg", "Cada 8 horas", LocalDate.now().plusDays(5), false)
+			initialTestData.professionalUser().getUsername(),
+			new CreatePrescriptionRequest(initialTestData.patient().getId(), medication, "600 mg", "Cada 8 horas", LocalDate.now().plusDays(5), false)
 		);
 		MedicalReportDto report = portalService.createMedicalReport(
-			fixture.professionalUser().getUsername(),
-			new CreateMedicalReportRequest(fixture.patient().getId(), "Resumen", diagnosis, "Tratamiento")
+			initialTestData.professionalUser().getUsername(),
+			new CreateMedicalReportRequest(initialTestData.patient().getId(), "Resumen", diagnosis, "Tratamiento")
 		);
 		MedicalTestDto medicalTest = portalService.createMedicalTest(
-			fixture.professionalUser().getUsername(),
-			new CreateMedicalTestRequest(fixture.patient().getId(), testName, "Normal", LocalDateTime.now().minusHours(1), "Sin notas")
+			initialTestData.professionalUser().getUsername(),
+			new CreateMedicalTestRequest(initialTestData.patient().getId(), testName, "Normal", LocalDateTime.now().minusHours(1), "Sin notas")
 		);
 		VaccineDto vaccine = portalService.createVaccine(
-			fixture.professionalUser().getUsername(),
-			new CreateVaccineRequest(fixture.patient().getId(), vaccineName, "Primera dosis", LocalDate.now(), "Sin incidencias")
+			initialTestData.professionalUser().getUsername(),
+			new CreateVaccineRequest(initialTestData.patient().getId(), vaccineName, "Primera dosis", LocalDate.now(), "Sin incidencias")
 		);
 
 		assertThat(prescription.medication()).isEqualTo(medication);
 		assertThat(report.diagnosis()).isEqualTo(diagnosis);
 		assertThat(medicalTest.testName()).isEqualTo(testName);
 		assertThat(vaccine.name()).isEqualTo(vaccineName);
-		assertThat(portalService.getPrescriptions(fixture.patientUser().getUsername(), null))
-				.extracting(PrescriptionDto::medication)
-				.contains(medication);
-		assertThat(portalService.getMedicalTests(fixture.patientUser().getUsername(), null, fixture.professional().getId()))
-				.extracting(MedicalTestDto::testName)
-				.contains(testName);
-		assertThat(portalService.getVaccines(fixture.patientUser().getUsername(), null))
-				.extracting(VaccineDto::name)
-				.contains(vaccineName);
+		List<PrescriptionDto> prescriptions = portalService.getPrescriptions(initialTestData.patientUser().getUsername(), null);
+		List<String> prescriptionMedications = new ArrayList<>();
+		for (PrescriptionDto savedPrescription : prescriptions) {
+			prescriptionMedications.add(savedPrescription.medication());
+		}
+		assertThat(prescriptionMedications).contains(medication);
+
+		List<MedicalTestDto> medicalTests = portalService.getMedicalTests(initialTestData.patientUser().getUsername(), null, initialTestData.professional().getId());
+		List<String> medicalTestNames = new ArrayList<>();
+		for (MedicalTestDto savedMedicalTest : medicalTests) {
+			medicalTestNames.add(savedMedicalTest.testName());
+		}
+		assertThat(medicalTestNames).contains(testName);
+
+		List<VaccineDto> vaccines = portalService.getVaccines(initialTestData.patientUser().getUsername(), null);
+		List<String> vaccineNames = new ArrayList<>();
+		for (VaccineDto savedVaccine : vaccines) {
+			vaccineNames.add(savedVaccine.name());
+		}
+		assertThat(vaccineNames).contains(vaccineName);
 	}
 
 	@Test
-	void shouldManageMessagesUsingServicesAndRealDatabase() {
-		Fixture fixture = createFixture("service-message");
-		String patientMessage = "Mensaje de integracion " + fixture.suffix();
-		String professionalMessage = "Respuesta de integracion " + fixture.suffix();
+	void messagesIntegrationTest() {
+		InitialTestData initialTestData = createInitialTestData("message");
+		String patientMessage = "Mensaje " + initialTestData.suffix();
+		String professionalMessage = "Respuesta " + initialTestData.suffix();
 
 		MessageDto created = portalService.createMessage(
-			fixture.patientUser().getUsername(),
-			new CreateMessageRequest(null, fixture.professional().getId(), patientMessage)
+			initialTestData.patientUser().getUsername(),
+			new CreateMessageRequest(null, initialTestData.professional().getId(), patientMessage)
 		);
 		assertThat(created.content()).isEqualTo(patientMessage);
 		assertThat(created.sentByCurrentUser()).isTrue();
 
 		portalService.createMessage(
-			fixture.professionalUser().getUsername(),
-			new CreateMessageRequest(fixture.patient().getId(), null, professionalMessage)
+			initialTestData.professionalUser().getUsername(),
+			new CreateMessageRequest(initialTestData.patient().getId(), null, professionalMessage)
 		);
 
-		assertThat(portalService.getMessageThreads(fixture.patientUser().getUsername()))
-				.extracting(thread -> thread.lastMessage())
-				.contains(professionalMessage);
-		assertThat(portalService.getMessages(fixture.patientUser().getUsername(), null, fixture.professional().getId()))
-				.extracting(MessageDto::content)
-				.contains(patientMessage, professionalMessage);
+		List<MessageConversationDto> conversations = portalService.getMessageConversations(initialTestData.patientUser().getUsername());
+		List<String> lastMessages = new ArrayList<>();
+		for (MessageConversationDto conversation : conversations) {
+			lastMessages.add(conversation.lastMessage());
+		}
+		assertThat(lastMessages).contains(professionalMessage);
+
+		List<MessageDto> messages = portalService.getMessages(initialTestData.patientUser().getUsername(), null, initialTestData.professional().getId());
+		List<String> messageContents = new ArrayList<>();
+		for (MessageDto message : messages) {
+			messageContents.add(message.content());
+		}
+		assertThat(messageContents).contains(patientMessage, professionalMessage);
 	}
 
 	@Test
-	void shouldManageAdminUsersUsingServicesAndRealDatabase() {
-		Fixture fixture = createFixture("service-admin");
-		String username = "created." + fixture.suffix();
+	void adminUserIntegrationTest() {
+		InitialTestData initialTestData = createInitialTestData("admin");
+		String username = "created." + initialTestData.suffix();
 
 		portalService.createAdminUser(
-			fixture.adminUser().getUsername(),
+			initialTestData.adminUser().getUsername(),
 			new CreateAdminUserRequest(
-					username,
-					"secret123",
-					"Paciente creado " + fixture.suffix(),
-					username + "@medical.local",
-					"CRT-" + fixture.id(),
-					Role.PATIENT,
-					null,
-					null,
-					true
-				)
+				username,
+				"test123",
+				"Paciente creado " + initialTestData.suffix(),
+				username + "@medical.es",
+				"NEW-" + initialTestData.id(),
+				Role.PATIENT,
+				null,
+				null,
+				true
+			)
 		);
 
-		assertThat(portalService.getAdminUsers(fixture.adminUser().getUsername()))
-				.extracting(user -> user.username())
-				.contains(username);
+		List<AdminUserDto> users = portalService.getAdminUsers(initialTestData.adminUser().getUsername());
+		List<String> usernames = new ArrayList<>();
+		for (AdminUserDto user : users) {
+			usernames.add(user.username());
+		}
+		assertThat(usernames).contains(username);
 		assertThat(patientRepository.findByUserAccountUsername(username)).isPresent();
 	}
 
-	private Fixture createFixture(String prefix) {
-		String id = String.valueOf(SEQUENCE.incrementAndGet());
+	private InitialTestData createInitialTestData(String prefix) {
+		String id = String.valueOf(System.currentTimeMillis() % 1000000000);
 		String suffix = prefix + "-" + id;
-		UserAccount adminUser = createUser("admin." + suffix, "Admin " + suffix, "admin." + suffix + "@medical.local", "ADM-SVC-" + id, Role.ADMIN);
-		UserAccount professionalUser = createUser("doctor." + suffix, "Doctor " + suffix, "doctor." + suffix + "@medical.local", "PRO-SVC-" + id, Role.PROFESSIONAL);
+		UserAccount adminUser = createUser("admin." + suffix, "Admin " + suffix, "admin." + suffix + "@medical.es", "ADM-" + id, Role.ADMIN);
+		UserAccount professionalUser = createUser("doctor." + suffix, "Doctor " + suffix, "doctor." + suffix + "@medical.es", "PRO-" + id, Role.PROFESSIONAL);
 		Professional professional = new Professional();
 		professional.setUserAccount(professionalUser);
-		professional.setSpecialty("Medicina interna");
-		professional.setLicenseNumber("COL-SVC-" + id);
+		professional.setSpeciality("Medicina interna");
+		professional.setLicenseNumber("COL-" + id);
 		professional = professionalRepository.save(professional);
-		UserAccount patientUser = createUser("patient." + suffix, "Paciente " + suffix, "patient." + suffix + "@medical.local", "PAT-SVC-" + id, Role.PATIENT);
+		UserAccount patientUser = createUser("patient." + suffix, "Paciente " + suffix, "patient." + suffix + "@medical.es", "PAT-" + id, Role.PATIENT);
 		Patient patient = new Patient();
 		patient.setUserAccount(patientUser);
 		patient.setDateOfBirth(LocalDate.of(1990, 1, 1));
-		patient.setInsuranceNumber("SEG-SVC-" + id);
+		patient.setInsuranceNumber("SEG-" + id);
 		patient.setBloodType("A+");
 		patient = patientRepository.save(patient);
-		return new Fixture(id, suffix, adminUser, professionalUser, professional, patientUser, patient);
+		return new InitialTestData(id, suffix, adminUser, professionalUser, professional, patientUser, patient);
 	}
 
 	private UserAccount createUser(String username, String fullName, String email, String documentNumber, Role role) {
@@ -265,7 +234,7 @@ class PortalServiceIntegrationTest {
 		return userAccountRepository.save(user);
 	}
 
-	private record Fixture(
+	private record InitialTestData(
 		String id,
 		String suffix,
 		UserAccount adminUser,

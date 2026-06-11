@@ -19,7 +19,7 @@ services:
       retries: 10
 
   app:
-    image: docker.io/alvarodv24/medical-manager:dev
+    image: docker.io/alvarodv24/medical-manager:${MEDICAL_MANAGER_IMAGE_TAG:-dev}
     build:
       context: ../..
       dockerfile: backend/docker/Dockerfile
@@ -29,21 +29,10 @@ services:
         condition: service_healthy
     environment:
       DB_HOST: db
-      DB_PORT: 5432
-      DB_NAME: medical_manager
-      DB_USERNAME: postgres
-      DB_PASSWORD: postgres
       SERVER_PORT: 443
       SSL_ENABLED: true
-      SSL_KEY_STORE_PASSWORD: changeit
-      MEDICAL_MANAGER_INITIAL_ADMIN_ENABLED: true
-      MEDICAL_MANAGER_INITIAL_ADMIN_USERNAME: admin
-      MEDICAL_MANAGER_INITIAL_ADMIN_PASSWORD: admin
-      MEDICAL_MANAGER_INITIAL_ADMIN_FULL_NAME: Administrador
       MEDICAL_MANAGER_INITIAL_ADMIN_EMAIL: admin@medical-manager.com
-      MEDICAL_MANAGER_INITIAL_ADMIN_DOCUMENT_NUMBER: ADMIN001
       JPA_DDL_AUTO: update
-      MAIL_APP_PASSWORD: ""
       FRONTEND_TEMPLATES_LOCATION: file:/app/frontend/templates/
       FRONTEND_STATIC_LOCATION: file:/app/frontend/static/
       FRONTEND_LOGO_LOCATION: file:/app/frontend/static/img/logo.png

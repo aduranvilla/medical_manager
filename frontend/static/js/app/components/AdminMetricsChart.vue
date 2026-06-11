@@ -1,119 +1,158 @@
-<script>
+<script setup>
 import { computed } from "vue";
 import { Bar, Doughnut } from "vue-chartjs";
 import {
-	ArcElement,
-	BarElement,
-	CategoryScale,
-	Chart as ChartJS,
-	Legend,
-	LinearScale,
-	Tooltip
+  ArcElement,
+  BarElement,
+  CategoryScale,
+  Chart as ChartJS,
+  Legend,
+  LinearScale,
+  Tooltip
 } from "chart.js";
 
-ChartJS.register(ArcElement, BarElement, CategoryScale, LinearScale, Legend, Tooltip);
+ChartJS.register(
+    ArcElement,
+    BarElement,
+    CategoryScale,
+    LinearScale,
+    Legend,
+    Tooltip
+);
 
-const palette = ["#2563eb", "#14b8a6", "#f59e0b", "#ef4444", "#7c3aed", "#0f766e"];
+const colors = [
+  "#2563eb",
+  "#14b8a6",
+  "#f59e0b",
+  "#ef4444",
+  "#7c3aed",
+  "#0f766e"
+];
 
-export default {
-	components: {
-		Bar,
-		Doughnut
-	},
-	props: {
-		title: {
-			type: String,
-			required: true
-		},
-		items: {
-			type: Array,
-			default: () => []
-		},
-		type: {
-			type: String,
-			default: "bar"
-		},
-		horizontal: {
-			type: Boolean,
-			default: false
-		}
-	},
-	setup(props) {
-		const chartData = computed(() => ({
-			labels: props.items.map((item) => item.label),
-			datasets: [{
-				label: props.title,
-				data: props.items.map((item) => item.value),
-				backgroundColor: props.items.map((_item, index) => palette[index % palette.length]),
-				borderRadius: props.type === "bar" ? 8 : 0,
-				borderWidth: 0
-			}]
-		}));
+const props = defineProps({
+  title: {
+    type: String,
+    required: true
+  },
+  items: {
+    type: Array,
+    default: function () {
+      return [];
+    }
+  },
+  type: {
+    type: String,
+    default: "bar"
+  },
+  horizontal: {
+    type: Boolean,
+    default: false
+  }
+});
 
-		const chartOptions = computed(() => ({
-			responsive: true,
-			maintainAspectRatio: false,
-			indexAxis: props.horizontal ? "y" : "x",
-			plugins: {
-				legend: {
-					display: props.type === "doughnut",
-					position: "bottom",
-					labels: {
-						boxWidth: 12,
-						color: "#334155",
-						font: {
-							size: 12
-						}
-					}
-				},
-				tooltip: {
-					callbacks: {
-						label: (context) => `${context.label}: ${context.raw}`
-					}
-				}
-			},
-			scales: props.type === "doughnut" ? {} : {
-				x: {
-					beginAtZero: true,
-					grid: {
-						color: "#e5edf6"
-					},
-					ticks: {
-						precision: 0,
-						color: "#64748b"
-					}
-				},
-				y: {
-					beginAtZero: true,
-					grid: {
-						display: props.horizontal
-					},
-					ticks: {
-						precision: 0,
-						color: "#64748b"
-					}
-				}
-			}
-		}));
+const isBarChart = computed(function () {
+  return props.type === "bar";
+});
 
-		const hasData = computed(() => props.items.some((item) => item.value > 0));
+const isDoughnutChart = computed(function () {
+  return props.type === "doughnut";
+});
 
-		return {
-			chartData,
-			chartOptions,
-			hasData
-		};
-	}
-};
+const chartData = computed(function () {
+  const labels = props.items.map(function (item) {
+    return item.label;
+  });
+  const values = props.items.map(function (item) {
+    return item.value;
+  });
+  const backgroundColors = props.items.map(function (_item, index) {
+    return colors[index % colors.length];
+  });
+  let borderRadius = 0;
+  if (isBarChart.value) {
+    borderRadius = 8;
+  }
+  return {
+    labels: labels,
+    datasets: [
+      {
+        label: props.title,
+        data: values,
+        backgroundColor: backgroundColors,
+        borderRadius: borderRadius,
+        borderWidth: 0
+      }
+    ]
+  };
+});
+
+const chartOptions = computed(function () {
+  const options = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        display: isDoughnutChart.value,
+        position: "bottom"
+      },
+      tooltip: {
+        callbacks: {
+          label: function (context) {
+            return context.label + ": " + context.raw;
+          }
+        }
+      }
+    }
+  };
+
+  if (isBarChart.value) {
+    options.indexAxis = "x";
+    if (props.horizontal) {
+      options.indexAxis = "y";
+    }
+    options.scales = {
+      x: {
+        beginAtZero: true,
+        ticks: {
+          precision: 0
+        }
+      },
+      y: {
+        beginAtZero: true,
+        ticks: {
+          precision: 0
+        }
+      }
+    };
+  }
+
+  return options;
+});
+
+const hasData = computed(function () {
+  return props.items.some(function (item) {
+    return item.value > 0;
+  });
+});
 </script>
 
 <template>
-	<article class="card admin-chart-card">
-		<h2>{{ title }}</h2>
-		<div class="admin-chart-frame" v-if="hasData">
-			<Doughnut v-if="type === 'doughnut'" :data="chartData" :options="chartOptions" />
-			<Bar v-else :data="chartData" :options="chartOptions" />
-		</div>
-		<p class="empty" v-else>No hay datos suficientes para mostrar la gr&aacute;fica.</p>
-	</article>
+  <article class="card admin-chart-card">
+    <h2>{{ title }}</h2>
+    <div class="admin-chart-frame" v-if="hasData">
+      <Doughnut
+          v-if="isDoughnutChart"
+          :data="chartData"
+          :options="chartOptions"
+      />
+      <Bar
+          v-else
+          :data="chartData"
+          :options="chartOptions"
+      />
+    </div>
+    <p class="empty" v-else>
+      No hay datos suficientes para mostrar la gráfica.
+    </p>
+  </article>
 </template>

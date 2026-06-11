@@ -1,4 +1,4 @@
-name: Docker continuous delivery
+name: Docker delivery
 
 on:
   push:
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Branch, tag or commit to build. Leave empty to use the selected branch.
+        description: Git ref to publish. Leave empty to publish the workflow branch.
         required: false
         type: string
 
@@ -138,12 +138,10 @@ jobs:
       - name: Prepare Compose file for publication
         shell: bash
         env:
-          COMPOSE_IMAGE_TAG: ${{ steps.tags.outputs.compose_image_tag }}
+          MEDICAL_MANAGER_IMAGE_TAG: ${{ steps.tags.outputs.compose_image_tag }}
         run: |
           set -euo pipefail
-          cp "${COMPOSE_FILE}" /tmp/docker-compose.yml
-          perl -0pi -e 's|(image:\s*(?:docker\.io/)?alvarodv24/medical-manager:)[^\s]+|${1}$ENV{COMPOSE_IMAGE_TAG}|g' /tmp/docker-compose.yml
-          docker compose -f /tmp/docker-compose.yml config
+          docker compose -f "${COMPOSE_FILE}" config --output /tmp/docker-compose.yml
 
       - name: Publish Compose OCI artifact
         shell: bash

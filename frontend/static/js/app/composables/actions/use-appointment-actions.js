@@ -3,51 +3,89 @@ import {
 	cancelAppointment as cancelAppointmentRequest,
 	createAppointment,
 	getAppointmentsPage
-} from "../../services/portal-api-service.js";
-import { pageContent } from "../page-content.js";
+} from "../../services/api.js";
 
-export function useAppointmentActions(state, { resetActionMessages, runSubmit, loadAlerts, requestConfirm }) {
-	const submitAppointment = async () => {
-		await runSubmit("appointment", async () => {
-			await createAppointment({
-				professionalId: Number(state.appointmentForm.professionalId),
-				scheduledAt: `${state.appointmentForm.date}T${state.appointmentForm.time}`,
-				reason: state.appointmentForm.reason,
-				notes: state.appointmentForm.notes
-			});
-			resetFields(state.appointmentForm, ["date", "time", "scheduledAt", "reason", "notes"]);
-			state.appointmentAvailableSlots = [];
-			state.appointments = pageContent(await getAppointmentsPage());
-			await loadAlerts();
-			state.actionSuccess = "La cita se ha solicitado correctamente.";
-		});
-	};
+function pageResponse(page) {
+	if (page && page.content) {
+		return page.content;
+	}
+	return [];
+}
 
-	const cancelAppointment = async (appointment) => {
-		const confirmed = await requestConfirm({
+export function useAppointmentActions(state, {
+	resetActionMessages,
+	runSubmit,
+	loadAlerts,
+	requestConfirm
+}) {
+	function appointmentPayload() {
+		return {
+			professionalId: Number(state.appointmentForm.professionalId),
+			scheduledAt: `${state.appointmentForm.date}T${state.appointmentForm.time}`,
+			reason: state.appointmentForm.reason,
+			notes: state.appointmentForm.notes
+		};
+	}
+
+	function resetAppointmentForm() {
+		resetFields(state.appointmentForm, [
+			"date",
+			"time",
+			"scheduledAt",
+			"reason",
+			"notes"
+		]);
+		state.appointmentAvailableSlots = [];
+	}
+
+	async function reloadAppointmentsAndAlerts() {
+		state.appointments = pageResponse(await getAppointmentsPage());
+		await loadAlerts();
+	}
+
+	async function confirmAppointmentCancellation() {
+		return requestConfirm({
 			title: "Anular cita",
 			message: "¿Quieres anular esta cita?",
 			confirmLabel: "Anular cita",
 			variant: "danger"
 		});
+	}
+
+	function startCancellingAppointment(appointment) {
+		resetActionMessages();
+		state.actionTarget = "appointmentCancellation";
+		state.cancelingAppointmentId = appointment.id;
+	}
+
+	async function submitAppointment() {
+		await runSubmit("appointment", async function () {
+			await createAppointment(appointmentPayload());
+			resetAppointmentForm();
+			await reloadAppointmentsAndAlerts();
+			state.actionSuccess = "La cita se ha solicitado correctamente.";
+		});
+	}
+
+	async function cancelAppointment(appointment) {
+		const confirmed = await confirmAppointmentCancellation();
+
 		if (!confirmed) {
 			return;
 		}
 
-		resetActionMessages();
-		state.actionTarget = "appointmentCancel";
-		state.cancelingAppointmentId = appointment.id;
+		startCancellingAppointment(appointment);
+
 		try {
 			await cancelAppointmentRequest(appointment.id);
-			state.appointments = pageContent(await getAppointmentsPage());
-			await loadAlerts();
+			await reloadAppointmentsAndAlerts();
 			state.actionSuccess = "La cita se ha anulado correctamente.";
 		} catch (error) {
 			state.actionError = error.message;
 		} finally {
 			state.cancelingAppointmentId = null;
 		}
-	};
+	}
 
 	return {
 		submitAppointment,

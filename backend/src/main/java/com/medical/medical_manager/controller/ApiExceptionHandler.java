@@ -18,7 +18,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
-@RestControllerAdvice(assignableTypes = PortalApiController.class)
+@RestControllerAdvice(assignableTypes = ApiController.class)
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
 	@ExceptionHandler(ResourceNotFoundException.class)
@@ -42,7 +42,12 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 	@ExceptionHandler(ResponseStatusException.class)
 	public ResponseEntity<Map<String, Object>> handleResponseStatusException(ResponseStatusException exception) {
 		HttpStatusCode statusCode = exception.getStatusCode();
-		String message = exception.getReason() != null ? exception.getReason() : "La solicitud no se pudo procesar";
+		String message;
+		if (exception.getReason() != null) {
+			message = exception.getReason();
+		} else {
+			message = "La solicitud no se pudo procesar";
+		}
 
 		Map<String, Object> response = new HashMap<>();
 		response.put("timestamp", Instant.now().toString());
