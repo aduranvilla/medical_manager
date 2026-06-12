@@ -157,7 +157,7 @@ public class PatientPdfService {
 			String source = template.getContentAsString(StandardCharsets.UTF_8);
 			return mustacheCompiler.compile(source).execute(model);
 		} catch (IOException exception) {
-			throw new IllegalStateException("Could not read the patient PDF template", exception);
+			throw new IllegalStateException("No se pudo leer la plantilla del PDF del paciente", exception);
 		}
 	}
 
@@ -165,7 +165,7 @@ public class PatientPdfService {
 		try {
 			return "data:image/png;base64," + Base64.getEncoder().encodeToString(logoResource.getContentAsByteArray());
 		} catch (IOException exception) {
-			throw new IllegalStateException("Could not read the application logo", exception);
+			throw new IllegalStateException("No se pudo leer el logo de la aplicacion", exception);
 		}
 	}
 

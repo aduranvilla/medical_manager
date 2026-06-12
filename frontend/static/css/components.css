@@ -278,6 +278,21 @@
 	font-size: 0.84rem;
 }
 
+.calendar-heading {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 26px;
+	margin-bottom: 8px;
+}
+
+.calendar-heading h2 {
+	margin: 0;
+	color: var(--primary);
+	font-size: 1.05rem;
+	font-weight: 900;
+}
+
 .appointment-full-calendar .fc-toolbar {
 	gap: 10px;
 	margin-bottom: 12px;
