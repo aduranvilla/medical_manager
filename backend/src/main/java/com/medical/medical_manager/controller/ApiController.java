@@ -27,7 +27,7 @@ import com.medical.medical_manager.dto.user.AuthenticatedUserDto;
 import com.medical.medical_manager.dto.user.UpdatePasswordRequest;
 import com.medical.medical_manager.dto.user.UpdateProfileRequest;
 import com.medical.medical_manager.dto.user.UserProfileDto;
-import com.medical.medical_manager.service.document.DownloadedClinicalDocument;
+import com.medical.medical_manager.service.document.DownloadedPdfDocument;
 import com.medical.medical_manager.service.portal.PortalService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
@@ -70,11 +70,7 @@ public class ApiController {
 
 	@GetMapping("/patients/me/document")
 	public ResponseEntity<byte[]> myClinicalPdf(Authentication authentication) {
-		String username = username(authentication);
-		return pdfResponse(
-			portalService.getMyPatientPdf(username),
-			portalService.getMyPatientPdfFilename(username)
-		);
+		return pdfResponse(portalService.downloadMyPatientPdf(username(authentication)));
 	}
 
 	@GetMapping("/profiles/me")
@@ -268,18 +264,14 @@ public class ApiController {
 		Authentication authentication,
 		@PathVariable Long patientId
 	) {
-		String username = username(authentication);
-		return pdfResponse(
-			portalService.getPatientPdf(username, patientId),
-			portalService.getPatientPdfFilename(username, patientId)
-		);
+		return pdfResponse(portalService.downloadPatientPdf(username(authentication), patientId));
 	}
 
-	private ResponseEntity<byte[]> pdfResponse(byte[] pdf, String filename) {
+	private ResponseEntity<byte[]> pdfResponse(DownloadedPdfDocument download) {
 		return ResponseEntity.ok()
-			.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+			.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + download.filename() + "\"")
 			.contentType(MediaType.APPLICATION_PDF)
-			.body(pdf);
+			.body(download.content());
 	}
 
 	@GetMapping("/users")
@@ -372,7 +364,7 @@ public class ApiController {
 		Authentication authentication,
 		@PathVariable Long medicalReportId
 	) {
-		return clinicalDocumentResponse(portalService.downloadMedicalReportDocument(username(authentication), medicalReportId));
+		return pdfResponse(portalService.downloadMedicalReportDocument(username(authentication), medicalReportId));
 	}
 
 	@PostMapping("/medical-tests")
@@ -400,7 +392,7 @@ public class ApiController {
 		Authentication authentication,
 		@PathVariable Long medicalTestId
 	) {
-		return clinicalDocumentResponse(portalService.downloadMedicalTestDocument(username(authentication), medicalTestId));
+		return pdfResponse(portalService.downloadMedicalTestDocument(username(authentication), medicalTestId));
 	}
 
 	@PostMapping("/vaccines")
@@ -437,13 +429,6 @@ public class ApiController {
 	private <T> ResponseEntity<T> createdResponse(String resourcePath, T responseBody) {
 		URI location = URI.create("/api/v1" + resourcePath);
 		return ResponseEntity.created(location).body(responseBody);
-	}
-
-	private ResponseEntity<byte[]> clinicalDocumentResponse(DownloadedClinicalDocument download) {
-		return ResponseEntity.ok()
-			.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + download.filename() + "\"")
-			.contentType(MediaType.APPLICATION_PDF)
-			.body(download.content());
 	}
 
 	private <T> PageResponse<T> pageResponse(List<T> allItems, int page, int size) {

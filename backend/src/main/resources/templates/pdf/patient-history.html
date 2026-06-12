@@ -1,0 +1,141 @@
+<html lang="es">
+<head>
+	<meta charset="UTF-8" />
+	<style>
+		@page {
+			size: A4;
+			margin: 28mm 22mm;
+		}
+
+		body {
+			color: #233142;
+			font-family: Arial, Helvetica, sans-serif;
+			font-size: 12px;
+			line-height: 1.45;
+		}
+
+		h1 {
+			color: #153b5c;
+			font-size: 22px;
+			margin: 0;
+		}
+
+		.header {
+			margin-bottom: 18px;
+		}
+
+		.logo {
+			display: block;
+			height: 82px;
+			margin: 0 0 12px;
+			width: auto;
+		}
+
+		h2 {
+			border-bottom: 1px solid #c9d7e2;
+			color: #1e5b7e;
+			font-size: 15px;
+			margin: 22px 0 10px;
+			padding-bottom: 4px;
+		}
+
+		.patient-data {
+			border: 1px solid #d8e2ea;
+			border-collapse: collapse;
+			margin-bottom: 10px;
+			width: 100%;
+		}
+
+		.patient-data th,
+		.patient-data td {
+			border: 1px solid #d8e2ea;
+			padding: 7px 8px;
+			text-align: left;
+			vertical-align: top;
+		}
+
+		.patient-data th {
+			background: #eef4f8;
+			color: #34495e;
+			font-weight: 700;
+			width: 28%;
+		}
+
+		.record {
+			margin: 0 0 12px;
+			page-break-inside: avoid;
+		}
+
+		.record-title {
+			font-weight: 700;
+			margin-bottom: 3px;
+		}
+
+		.record-line,
+		.empty-message {
+			color: #4d6070;
+			margin: 0 0 2px;
+		}
+	</style>
+</head>
+<body>
+	<div class="header">
+		<img class="logo" src="{{logo}}" alt="Medical Manager" />
+		<h1>Información del paciente</h1>
+	</div>
+
+	<table class="patient-data">
+		<tr>
+			<th>Nombre</th>
+			<td>{{patient.fullName}}</td>
+		</tr>
+		<tr>
+			<th>Usuario</th>
+			<td>{{patient.username}}</td>
+		</tr>
+		<tr>
+			<th>Email</th>
+			<td>{{patient.email}}</td>
+		</tr>
+		<tr>
+			<th>DNI/NIE</th>
+			<td>{{patient.documentNumber}}</td>
+		</tr>
+		<tr>
+			<th>Fecha de nacimiento</th>
+			<td>{{patient.dateOfBirth}}</td>
+		</tr>
+		<tr>
+			<th>Seguro</th>
+			<td>{{patient.insuranceNumber}}</td>
+		</tr>
+		<tr>
+			<th>Grupo sanguineo</th>
+			<td>{{patient.bloodType}}</td>
+		</tr>
+		<tr>
+			<th>Alergias</th>
+			<td>{{patient.allergies}}</td>
+		</tr>
+		<tr>
+			<th>Estado</th>
+			<td>{{patient.status}}</td>
+		</tr>
+	</table>
+
+	{{#sections}}
+		<h2>{{title}}</h2>
+		{{#empty}}
+			<p class="empty-message">{{emptyMessage}}</p>
+		{{/empty}}
+		{{#entries}}
+			<div class="record">
+				<p class="record-title">{{title}}</p>
+				{{#lines}}
+					<p class="record-line">{{.}}</p>
+				{{/lines}}
+			</div>
+		{{/entries}}
+	{{/sections}}
+</body>
+</html>

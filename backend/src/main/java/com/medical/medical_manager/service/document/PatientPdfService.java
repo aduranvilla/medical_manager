@@ -1,37 +1,46 @@
 package com.medical.medical_manager.service.document;
 
-import com.medical.medical_manager.service.portal.PortalMapper;
-import com.medical.medical_manager.service.shared.CommonService;
 import com.medical.medical_manager.dto.appointment.AppointmentDto;
 import com.medical.medical_manager.dto.clinical.MedicalReportDto;
 import com.medical.medical_manager.dto.clinical.MedicalTestDto;
 import com.medical.medical_manager.dto.clinical.PrescriptionDto;
 import com.medical.medical_manager.dto.clinical.VaccineDto;
 import com.medical.medical_manager.dto.patient.PatientDetailsDto;
-import com.medical.medical_manager.model.Appointment;
-import com.medical.medical_manager.model.MedicalReport;
-import com.medical.medical_manager.model.MedicalTest;
 import com.medical.medical_manager.model.Patient;
 import com.medical.medical_manager.model.Professional;
-import com.medical.medical_manager.model.Prescription;
 import com.medical.medical_manager.model.Role;
 import com.medical.medical_manager.model.UserAccount;
-import com.medical.medical_manager.model.Vaccine;
 import com.medical.medical_manager.repository.AppointmentRepository;
 import com.medical.medical_manager.repository.MedicalReportRepository;
 import com.medical.medical_manager.repository.MedicalTestRepository;
 import com.medical.medical_manager.repository.PrescriptionRepository;
 import com.medical.medical_manager.repository.VaccineRepository;
+import com.medical.medical_manager.service.portal.PortalMapper;
+import com.medical.medical_manager.service.shared.CommonService;
+import com.samskivert.mustache.Mustache;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.ResourceLoader;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
 @Service
 @Transactional(readOnly = true)
 public class PatientPdfService {
+	private static final String TEMPLATE_LOCATION = "classpath:/templates/pdf/patient-history.html";
+	private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
 	private final AppointmentRepository appointmentRepository;
 	private final PrescriptionRepository prescriptionRepository;
 	private final MedicalReportRepository medicalReportRepository;
@@ -39,6 +48,10 @@ public class PatientPdfService {
 	private final VaccineRepository vaccineRepository;
 	private final CommonService commonService;
 	private final PortalMapper mapper;
+	private final PdfDocumentGenerator pdfDocumentGenerator;
+	private final ResourceLoader resourceLoader;
+	private final Resource logoResource;
+	private final Mustache.Compiler mustacheCompiler;
 
 	PatientPdfService(
 		AppointmentRepository appointmentRepository,
@@ -47,7 +60,11 @@ public class PatientPdfService {
 		MedicalTestRepository medicalTestRepository,
 		VaccineRepository vaccineRepository,
 		CommonService commonService,
-		PortalMapper mapper
+		PortalMapper mapper,
+		PdfDocumentGenerator pdfDocumentGenerator,
+		ResourceLoader resourceLoader,
+		@Value("${medical-manager.frontend.logo-location:file:../frontend/static/img/logo.png}") Resource logoResource,
+		Mustache.Compiler mustacheCompiler
 	) {
 		this.appointmentRepository = appointmentRepository;
 		this.prescriptionRepository = prescriptionRepository;
@@ -56,11 +73,15 @@ public class PatientPdfService {
 		this.vaccineRepository = vaccineRepository;
 		this.commonService = commonService;
 		this.mapper = mapper;
+		this.pdfDocumentGenerator = pdfDocumentGenerator;
+		this.resourceLoader = resourceLoader;
+		this.logoResource = logoResource;
+		this.mustacheCompiler = mustacheCompiler;
 	}
 
-	public byte[] getPatientPdf(String username, Long patientId) {
+	public DownloadedPdfDocument downloadPatientPdf(String username, Long patientId) {
 		UserAccount user = commonService.findUser(username);
-		commonService.requireRole(user, Role.PROFESSIONAL, "Solo un profesional puede descargar informacion de pacientes");
+		commonService.requireRole(user, Role.PROFESSIONAL, "Solo un profesional puede descargar información de pacientes");
 
 		Professional professional = commonService.findProfessional(username);
 		Patient patient = commonService.findPatientById(patientId);
@@ -75,13 +96,7 @@ public class PatientPdfService {
 		);
 	}
 
-	public String getPatientPdfFilename(String username, Long patientId) {
-		UserAccount user = commonService.findUser(username);
-		commonService.requireRole(user, Role.PROFESSIONAL, "Solo un profesional puede descargar informacion de pacientes");
-		return pdfFilename(commonService.findPatientById(patientId).getUserAccount().getDocumentNumber());
-	}
-
-	public byte[] getMyPatientPdf(String username) {
+	public DownloadedPdfDocument downloadMyPatientPdf(String username) {
 		UserAccount user = commonService.findUser(username);
 		commonService.requireRole(user, Role.PATIENT, "Solo un paciente puede descargar su historial clinico");
 
@@ -98,13 +113,7 @@ public class PatientPdfService {
 		);
 	}
 
-	public String getMyPatientPdfFilename(String username) {
-		UserAccount user = commonService.findUser(username);
-		commonService.requireRole(user, Role.PATIENT, "Solo un paciente puede descargar su historial clinico");
-		return pdfFilename(user.getDocumentNumber());
-	}
-
-	private byte[] buildPatientPdf(
+	private DownloadedPdfDocument buildPatientPdf(
 		Patient patient,
 		List<AppointmentDto> appointments,
 		List<PrescriptionDto> prescriptions,
@@ -112,222 +121,181 @@ public class PatientPdfService {
 		List<MedicalReportDto> reports,
 		List<VaccineDto> vaccines
 	) {
-		PdfDocumentGenerator pdf = new PdfDocumentGenerator();
 		PatientDetailsDto details = mapper.mapPatientDetailsDto(patient);
-		pdf.addTitle("Informacion del paciente");
-		pdf.addLine("Nombre: " + details.fullName());
-		pdf.addLine("Usuario: " + details.username());
-		pdf.addLine("Email: " + details.email());
-		pdf.addLine("DNI/NIE: " + formatValue(details.documentNumber()));
-		pdf.addLine("Fecha de nacimiento: " + formatValue(details.dateOfBirth()));
-		pdf.addLine("Seguro: " + formatValue(details.insuranceNumber()));
-		pdf.addLine("Grupo sanguíneo: " + formatValue(details.bloodType()));
-		pdf.addWrappedLine("Alergias: " + formatValue(details.allergies()));
-		String statusText;
-		if (details.enabled()) {
-			statusText = "Activo";
-		} else {
-			statusText = "Inactivo";
-		}
-		pdf.addLine("Estado: " + statusText);
-
-		addAppointments(pdf, appointments);
-		addPrescriptions(pdf, prescriptions);
-		addMedicalTests(pdf, medicalTests);
-		addReports(pdf, reports);
-		addVaccines(pdf, vaccines);
-
-		return pdf.toByteArray();
+		String filename = pdfFilename(details.documentNumber());
+		String html = renderTemplate(Map.of(
+			"logo", logoDataUri(),
+			"patient", patientModel(details),
+			"sections", List.of(
+				new PdfSection("Citas", "No hay citas registradas.", appointmentEntries(appointments)),
+				new PdfSection("Recetas", "No hay recetas registradas.", prescriptionEntries(prescriptions)),
+				new PdfSection("Pruebas médicas", "No hay pruebas médicas registradas.", medicalTestEntries(medicalTests)),
+				new PdfSection("Informes médicos", "No hay informes médicos registrados.", reportEntries(reports)),
+				new PdfSection("Vacunas", "No hay vacunas registradas.", vaccineEntries(vaccines))
+			)
+		));
+		return new DownloadedPdfDocument(filename, pdfDocumentGenerator.generate(html));
 	}
 
-	private void addAppointments(PdfDocumentGenerator pdf, List<AppointmentDto> appointments) {
-		pdf.addSection("Citas");
-		if (appointments.isEmpty()) {
-			pdf.addLine("No hay citas registradas.");
-			return;
-		}
+	private Map<String, Object> patientModel(PatientDetailsDto details) {
+		return Map.of(
+			"fullName", formatValue(details.fullName()),
+			"username", formatValue(details.username()),
+			"email", formatValue(details.email()),
+			"documentNumber", formatValue(details.documentNumber()),
+			"dateOfBirth", formatValue(details.dateOfBirth()),
+			"insuranceNumber", formatValue(details.insuranceNumber()),
+			"bloodType", formatValue(details.bloodType()),
+			"allergies", formatValue(details.allergies()),
+			"status", details.enabled() ? "Activo" : "Inactivo"
+		);
+	}
 
+	private String renderTemplate(Map<String, Object> model) {
+		Resource template = resourceLoader.getResource(TEMPLATE_LOCATION);
+		try {
+			String source = template.getContentAsString(StandardCharsets.UTF_8);
+			return mustacheCompiler.compile(source).execute(model);
+		} catch (IOException exception) {
+			throw new IllegalStateException("Could not read the patient PDF template", exception);
+		}
+	}
+
+	private String logoDataUri() {
+		try {
+			return "data:image/png;base64," + Base64.getEncoder().encodeToString(logoResource.getContentAsByteArray());
+		} catch (IOException exception) {
+			throw new IllegalStateException("Could not read the application logo", exception);
+		}
+	}
+
+	private List<PdfEntry> appointmentEntries(List<AppointmentDto> appointments) {
+		List<PdfEntry> entries = new ArrayList<>();
 		for (AppointmentDto appointment : appointments) {
-			pdf.addLine(formatValue(appointment.scheduledAt()) + " | " + appointment.status() + " | " + appointment.reason());
-			pdf.addLine("Profesional: " + appointment.professionalName());
+			List<String> lines = new ArrayList<>();
+			lines.add("Profesional: " + formatValue(appointment.professionalName()));
 			if (hasText(appointment.notes())) {
-				pdf.addWrappedLine("Notas: " + appointment.notes());
+				lines.add("Notas: " + appointment.notes());
 			}
-			pdf.addBlankLine();
+			entries.add(new PdfEntry(formatValue(appointment.scheduledAt()) + " | " + appointment.status() + " | " + appointment.reason(), lines));
 		}
+		return entries;
 	}
 
-	private void addPrescriptions(PdfDocumentGenerator pdf, List<PrescriptionDto> prescriptions) {
-		pdf.addSection("Recetas");
-		if (prescriptions.isEmpty()) {
-			pdf.addLine("No hay recetas registradas.");
-			return;
-		}
-
+	private List<PdfEntry> prescriptionEntries(List<PrescriptionDto> prescriptions) {
+		List<PdfEntry> entries = new ArrayList<>();
 		for (PrescriptionDto prescription : prescriptions) {
-			String activeText;
-			if (prescription.active()) {
-				activeText = "Activa";
-			} else {
-				activeText = "Inactiva";
-			}
-			pdf.addLine(formatValue(prescription.issuedAt()) + " | " + prescription.medication() + " | " + activeText);
-			pdf.addWrappedLine("Dosis: " + prescription.dosage());
-			pdf.addLine("Profesional: " + prescription.professionalName());
+			List<String> lines = new ArrayList<>();
+			lines.add("Dosis: " + formatValue(prescription.dosage()));
+			lines.add("Profesional: " + formatValue(prescription.professionalName()));
 			if (prescription.expiresAt() != null) {
-				pdf.addLine("Caduca: " + formatValue(prescription.expiresAt()));
+				lines.add("Caduca: " + formatValue(prescription.expiresAt()));
 			}
-			pdf.addWrappedLine("Instrucciones: " + prescription.instructions());
-			pdf.addBlankLine();
+			lines.add("Instrucciones: " + formatValue(prescription.instructions()));
+			entries.add(new PdfEntry(formatValue(prescription.issuedAt()) + " | " + prescription.medication() + " | " + activeText(prescription.active()), lines));
 		}
+		return entries;
 	}
 
-	private void addMedicalTests(PdfDocumentGenerator pdf, List<MedicalTestDto> medicalTests) {
-		pdf.addSection("Pruebas médicas");
-		if (medicalTests.isEmpty()) {
-			pdf.addLine("No hay pruebas médicas registradas.");
-			return;
-		}
-
+	private List<PdfEntry> medicalTestEntries(List<MedicalTestDto> medicalTests) {
+		List<PdfEntry> entries = new ArrayList<>();
 		for (MedicalTestDto medicalTest : medicalTests) {
-			pdf.addLine(formatValue(medicalTest.performedAt()) + " | " + medicalTest.testName());
-			pdf.addWrappedLine("Resultado: " + medicalTest.result());
+			List<String> lines = new ArrayList<>();
+			lines.add("Resultado: " + formatValue(medicalTest.result()));
 			if (hasText(medicalTest.notes())) {
-				pdf.addWrappedLine("Notas: " + medicalTest.notes());
+				lines.add("Notas: " + medicalTest.notes());
 			}
-			pdf.addBlankLine();
+			entries.add(new PdfEntry(formatValue(medicalTest.performedAt()) + " | " + medicalTest.testName(), lines));
 		}
+		return entries;
 	}
 
-	private void addReports(PdfDocumentGenerator pdf, List<MedicalReportDto> reports) {
-		pdf.addSection("Informes médicos");
-		if (reports.isEmpty()) {
-			pdf.addLine("No hay informes médicos registrados.");
-			return;
-		}
-
+	private List<PdfEntry> reportEntries(List<MedicalReportDto> reports) {
+		List<PdfEntry> entries = new ArrayList<>();
 		for (MedicalReportDto report : reports) {
-			pdf.addLine(formatValue(report.createdAt()) + " | " + report.diagnosis());
-			pdf.addWrappedLine("Resumen: " + report.summary());
+			List<String> lines = new ArrayList<>();
+			lines.add("Resumen: " + formatValue(report.summary()));
 			if (hasText(report.treatmentPlan())) {
-				pdf.addWrappedLine("Plan: " + report.treatmentPlan());
+				lines.add("Plan: " + report.treatmentPlan());
 			}
-			pdf.addBlankLine();
+			entries.add(new PdfEntry(formatValue(report.createdAt()) + " | " + report.diagnosis(), lines));
 		}
+		return entries;
 	}
 
-	private void addVaccines(PdfDocumentGenerator pdf, List<VaccineDto> vaccines) {
-		pdf.addSection("Vacunas");
-		if (vaccines.isEmpty()) {
-			pdf.addLine("No hay vacunas registradas.");
-			return;
-		}
-
+	private List<PdfEntry> vaccineEntries(List<VaccineDto> vaccines) {
+		List<PdfEntry> entries = new ArrayList<>();
 		for (VaccineDto vaccine : vaccines) {
-			pdf.addLine(formatValue(vaccine.administeredAt()) + " | " + vaccine.name());
+			List<String> lines = new ArrayList<>();
 			if (hasText(vaccine.dose())) {
-				pdf.addLine("Dosis: " + vaccine.dose());
+				lines.add("Dosis: " + vaccine.dose());
 			}
 			if (hasText(vaccine.notes())) {
-				pdf.addWrappedLine("Notas: " + vaccine.notes());
+				lines.add("Notas: " + vaccine.notes());
 			}
-			pdf.addBlankLine();
+			entries.add(new PdfEntry(formatValue(vaccine.administeredAt()) + " | " + vaccine.name(), lines));
 		}
+		return entries;
 	}
 
 	private List<AppointmentDto> getAppointmentsForProfessionalAndPatient(Long professionalId, Long patientId) {
-		List<AppointmentDto> appointmentDtos = new ArrayList<>();
-		for (Appointment appointment : appointmentRepository.findAppointmentsForProfessionalAndPatient(professionalId, patientId)) {
-			AppointmentDto dto = mapper.mapAppointmentDto(appointment);
-			appointmentDtos.add(dto);
-		}
-		return appointmentDtos;
+		return mapRecords(appointmentRepository.findAppointmentsForProfessionalAndPatient(professionalId, patientId), mapper::mapAppointmentDto);
 	}
 
 	private List<PrescriptionDto> getPrescriptionsForProfessionalAndPatient(Long professionalId, Long patientId) {
-		List<PrescriptionDto> prescriptionDtos = new ArrayList<>();
-		for (Prescription prescription : prescriptionRepository.findPrescriptionsForProfessionalAndPatient(professionalId, patientId)) {
-			PrescriptionDto dto = mapper.mapPrescriptionDto(prescription);
-			prescriptionDtos.add(dto);
-		}
-		return prescriptionDtos;
+		return mapRecords(prescriptionRepository.findPrescriptionsForProfessionalAndPatient(professionalId, patientId), mapper::mapPrescriptionDto);
 	}
 
 	private List<MedicalTestDto> getTestsForProfessionalAndPatient(Long professionalId, Long patientId) {
-		List<MedicalTestDto> medicalTestDtos = new ArrayList<>();
-		for (MedicalTest medicalTest : medicalTestRepository.findTestsForProfessionalAndPatient(professionalId, patientId)) {
-			MedicalTestDto dto = mapper.mapMedicalTestDto(medicalTest);
-			medicalTestDtos.add(dto);
-		}
-		return medicalTestDtos;
+		return mapRecords(medicalTestRepository.findTestsForProfessionalAndPatient(professionalId, patientId), mapper::mapMedicalTestDto);
 	}
 
 	private List<MedicalReportDto> getReportsForProfessionalAndPatient(Long professionalId, Long patientId) {
-		List<MedicalReportDto> reportDtos = new ArrayList<>();
-		for (MedicalReport report : medicalReportRepository.findReportsForProfessionalAndPatient(professionalId, patientId)) {
-			MedicalReportDto dto = mapper.mapMedicalReportDto(report);
-			reportDtos.add(dto);
-		}
-		return reportDtos;
+		return mapRecords(medicalReportRepository.findReportsForProfessionalAndPatient(professionalId, patientId), mapper::mapMedicalReportDto);
 	}
 
 	private List<VaccineDto> getVaccinesForProfessionalAndPatient(Long professionalId, Long patientId) {
-		List<VaccineDto> vaccineDtos = new ArrayList<>();
-		for (Vaccine vaccine : vaccineRepository.findVaccinesForProfessionalAndPatient(professionalId, patientId)) {
-			VaccineDto dto = mapper.mapVaccineDto(vaccine);
-			vaccineDtos.add(dto);
-		}
-		return vaccineDtos;
+		return mapRecords(vaccineRepository.findVaccinesForProfessionalAndPatient(professionalId, patientId), mapper::mapVaccineDto);
 	}
 
 	private List<AppointmentDto> getPatientAppointments(Long patientId) {
-		List<AppointmentDto> appointmentDtos = new ArrayList<>();
-		for (Appointment appointment : appointmentRepository.findByPatientIdOrderByScheduledAtDesc(patientId)) {
-			AppointmentDto dto = mapper.mapAppointmentDto(appointment);
-			appointmentDtos.add(dto);
-		}
-		return appointmentDtos;
+		return mapRecords(appointmentRepository.findByPatientIdOrderByScheduledAtDesc(patientId), mapper::mapAppointmentDto);
 	}
 
 	private List<PrescriptionDto> getPatientPrescriptions(Long patientId) {
-		List<PrescriptionDto> prescriptionDtos = new ArrayList<>();
-		for (Prescription prescription : prescriptionRepository.findByPatientIdOrderByIssuedAtDesc(patientId)) {
-			PrescriptionDto dto = mapper.mapPrescriptionDto(prescription);
-			prescriptionDtos.add(dto);
-		}
-		return prescriptionDtos;
+		return mapRecords(prescriptionRepository.findByPatientIdOrderByIssuedAtDesc(patientId), mapper::mapPrescriptionDto);
 	}
 
 	private List<MedicalTestDto> getPatientMedicalTests(Long patientId) {
-		List<MedicalTestDto> medicalTestDtos = new ArrayList<>();
-		for (MedicalTest medicalTest : medicalTestRepository.findByPatientIdOrderByPerformedAtDesc(patientId)) {
-			MedicalTestDto dto = mapper.mapMedicalTestDto(medicalTest);
-			medicalTestDtos.add(dto);
-		}
-		return medicalTestDtos;
+		return mapRecords(medicalTestRepository.findByPatientIdOrderByPerformedAtDesc(patientId), mapper::mapMedicalTestDto);
 	}
 
 	private List<MedicalReportDto> getPatientReports(Long patientId) {
-		List<MedicalReportDto> reportDtos = new ArrayList<>();
-		for (MedicalReport report : medicalReportRepository.findByPatientIdOrderByCreatedAtDesc(patientId)) {
-			MedicalReportDto dto = mapper.mapMedicalReportDto(report);
-			reportDtos.add(dto);
-		}
-		return reportDtos;
+		return mapRecords(medicalReportRepository.findByPatientIdOrderByCreatedAtDesc(patientId), mapper::mapMedicalReportDto);
 	}
 
 	private List<VaccineDto> getPatientVaccines(Long patientId) {
-		List<VaccineDto> vaccineDtos = new ArrayList<>();
-		for (Vaccine vaccine : vaccineRepository.findByPatientIdOrderByAdministeredAtDesc(patientId)) {
-			VaccineDto dto = mapper.mapVaccineDto(vaccine);
-			vaccineDtos.add(dto);
+		return mapRecords(vaccineRepository.findByPatientIdOrderByAdministeredAtDesc(patientId), mapper::mapVaccineDto);
+	}
+
+	private <T, R> List<R> mapRecords(List<T> records, Function<T, R> mapperFunction) {
+		List<R> mappedRecords = new ArrayList<>();
+		for (T record : records) {
+			mappedRecords.add(mapperFunction.apply(record));
 		}
-		return vaccineDtos;
+		return mappedRecords;
+	}
+
+	private String activeText(boolean active) {
+		return active ? "Activa" : "Inactiva";
 	}
 
 	private String formatValue(Object value) {
 		if (value == null) {
 			return "Sin registrar";
+		}
+		if (value instanceof LocalDateTime dateTime) {
+			return dateTime.format(DATE_TIME_FORMATTER);
 		}
 		return value.toString();
 	}
@@ -345,12 +313,15 @@ public class PatientPdfService {
 	}
 
 	private boolean hasText(String value) {
-		if (value == null) {
-			return false;
+		return value != null && !value.isBlank();
+	}
+
+	private record PdfSection(String title, String emptyMessage, List<PdfEntry> entries) {
+		private boolean empty() {
+			return entries.isEmpty();
 		}
-		if (value.isBlank()) {
-			return false;
-		}
-		return true;
+	}
+
+	private record PdfEntry(String title, List<String> lines) {
 	}
 }

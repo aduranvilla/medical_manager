@@ -5,7 +5,6 @@ import com.medical.medical_manager.service.shared.CommonService;
 import com.medical.medical_manager.service.clinical.ClinicalRecordService;
 import com.medical.medical_manager.service.clinical.CurrentUserContext;
 import com.medical.medical_manager.service.clinical.ClinicalRecordAccessPolicy;
-import com.medical.medical_manager.service.document.ClinicalDocumentFileService;
 import com.medical.medical_manager.dto.clinical.CreateMedicalReportRequest;
 import com.medical.medical_manager.dto.clinical.CreateMedicalTestRequest;
 import com.medical.medical_manager.dto.clinical.CreatePrescriptionRequest;
@@ -19,7 +18,6 @@ import com.medical.medical_manager.model.Prescription;
 import com.medical.medical_manager.model.Professional;
 import com.medical.medical_manager.model.Role;
 import com.medical.medical_manager.model.UserAccount;
-import com.medical.medical_manager.repository.ClinicalDocumentRepository;
 import com.medical.medical_manager.repository.MedicalReportRepository;
 import com.medical.medical_manager.repository.MedicalTestRepository;
 import com.medical.medical_manager.repository.PrescriptionRepository;
@@ -48,9 +46,6 @@ class ClinicalRecordServiceUnitTest {
 	private MedicalReportRepository medicalReportRepository;
 	@Mock
 	private MedicalTestRepository medicalTestRepository;
-	@Mock
-	private ClinicalDocumentRepository documentRepository;
-	@Mock
 	private VaccineRepository vaccineRepository;
 	@Mock
 	private ClinicalRecordAccessPolicy accessPolicy;
@@ -58,9 +53,6 @@ class ClinicalRecordServiceUnitTest {
 	private CommonService commonService;
 	@Mock
 	private PortalMapper mapper;
-	@Mock
-	private ClinicalDocumentFileService documentFileService;
-
 	@InjectMocks
 	private ClinicalRecordService clinicalRecordService;
 
