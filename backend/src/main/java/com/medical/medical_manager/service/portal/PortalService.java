@@ -26,12 +26,13 @@ import com.medical.medical_manager.dto.user.AuthenticatedUserDto;
 import com.medical.medical_manager.dto.user.UpdatePasswordRequest;
 import com.medical.medical_manager.dto.user.UpdateProfileRequest;
 import com.medical.medical_manager.dto.user.UserProfileDto;
-import com.medical.medical_manager.service.document.DownloadedClinicalDocument;
+import com.medical.medical_manager.service.document.DownloadedPdfDocument;
 import com.medical.medical_manager.service.admin.AdminMetricsService;
 import com.medical.medical_manager.service.admin.AdminUserService;
 import com.medical.medical_manager.service.appointment.AppointmentService;
 import com.medical.medical_manager.service.clinical.ClinicalRecordService;
 import com.medical.medical_manager.service.directory.DirectoryService;
+import com.medical.medical_manager.service.document.ClinicalDocumentService;
 import com.medical.medical_manager.service.document.PatientPdfService;
 import com.medical.medical_manager.service.identity.IdentityService;
 import com.medical.medical_manager.service.identity.ProfileService;
@@ -53,6 +54,7 @@ public class PortalService {
 	private final AdminMetricsService adminMetricsService;
 	private final AppointmentService appointmentService;
 	private final ClinicalRecordService clinicalRecordService;
+	private final ClinicalDocumentService clinicalDocumentService;
 	private final MessagingService messagingService;
 	private final AlertService alertService;
 	private final PatientPdfService patientPdfService;
@@ -65,6 +67,7 @@ public class PortalService {
 		AdminMetricsService adminMetricsService,
 		AppointmentService appointmentService,
 		ClinicalRecordService clinicalRecordService,
+		ClinicalDocumentService clinicalDocumentService,
 		MessagingService messagingService,
 		AlertService alertService,
 		PatientPdfService patientPdfService
@@ -76,6 +79,7 @@ public class PortalService {
 		this.adminMetricsService = adminMetricsService;
 		this.appointmentService = appointmentService;
 		this.clinicalRecordService = clinicalRecordService;
+		this.clinicalDocumentService = clinicalDocumentService;
 		this.messagingService = messagingService;
 		this.alertService = alertService;
 		this.patientPdfService = patientPdfService;
@@ -201,11 +205,11 @@ public class PortalService {
 
 	@Transactional
 	public ClinicalDocumentDto uploadMedicalReportDocument(String username, Long medicalReportId, MultipartFile file) {
-		return clinicalRecordService.uploadMedicalReportDocument(username, medicalReportId, file);
+		return clinicalDocumentService.uploadMedicalReportDocument(username, medicalReportId, file);
 	}
 
-	public DownloadedClinicalDocument downloadMedicalReportDocument(String username, Long medicalReportId) {
-		return clinicalRecordService.downloadMedicalReportDocument(username, medicalReportId);
+	public DownloadedPdfDocument downloadMedicalReportDocument(String username, Long medicalReportId) {
+		return clinicalDocumentService.downloadMedicalReportDocument(username, medicalReportId);
 	}
 
 	@Transactional
@@ -215,11 +219,11 @@ public class PortalService {
 
 	@Transactional
 	public ClinicalDocumentDto uploadMedicalTestDocument(String username, Long medicalTestId, MultipartFile file) {
-		return clinicalRecordService.uploadMedicalTestDocument(username, medicalTestId, file);
+		return clinicalDocumentService.uploadMedicalTestDocument(username, medicalTestId, file);
 	}
 
-	public DownloadedClinicalDocument downloadMedicalTestDocument(String username, Long medicalTestId) {
-		return clinicalRecordService.downloadMedicalTestDocument(username, medicalTestId);
+	public DownloadedPdfDocument downloadMedicalTestDocument(String username, Long medicalTestId) {
+		return clinicalDocumentService.downloadMedicalTestDocument(username, medicalTestId);
 	}
 
 	@Transactional
@@ -255,19 +259,11 @@ public class PortalService {
 		return alertService.getPatientAlerts(username);
 	}
 
-	public byte[] getPatientPdf(String username, Long patientId) {
-		return patientPdfService.getPatientPdf(username, patientId);
+	public DownloadedPdfDocument downloadPatientPdf(String username, Long patientId) {
+		return patientPdfService.downloadPatientPdf(username, patientId);
 	}
 
-	public String getPatientPdfFilename(String username, Long patientId) {
-		return patientPdfService.getPatientPdfFilename(username, patientId);
-	}
-
-	public byte[] getMyPatientPdf(String username) {
-		return patientPdfService.getMyPatientPdf(username);
-	}
-
-	public String getMyPatientPdfFilename(String username) {
-		return patientPdfService.getMyPatientPdfFilename(username);
+	public DownloadedPdfDocument downloadMyPatientPdf(String username) {
+		return patientPdfService.downloadMyPatientPdf(username);
 	}
 }
