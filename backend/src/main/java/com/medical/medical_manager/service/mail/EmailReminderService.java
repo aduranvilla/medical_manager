@@ -10,30 +10,38 @@ import com.medical.medical_manager.repository.EmailReminderLogRepository;
 import com.medical.medical_manager.repository.MessageRepository;
 import com.medical.medical_manager.repository.PrescriptionRepository;
 import com.medical.medical_manager.repository.UserAccountRepository;
+import com.samskivert.mustache.Mustache;
 import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
+import org.springframework.core.io.ResourceLoader;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class EmailReminderService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(EmailReminderService.class);
+	private static final String TEMPLATE_LOCATION = "classpath:/templates/email/mail-remainder.html";
 	private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 	private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 	private static final int APPOINTMENT_REMINDER_HOURS = 2;
 	private static final int APPOINTMENT_PLUS_MINUTES = 5;
 	private static final String TIME_ZONE = "Europe/Madrid";
 	private static final String APPOINTMENT_TYPE = "APPOINTMENT";
+	private static final String APPOINTMENT_CONFIRMATION_TYPE = "APPOINTMENT_CONFIRMATION";
 	private static final String PRESCRIPTION_TYPE = "PRESCRIPTION";
 	private static final String UNREAD_MESSAGES_TYPE = "UNREAD_MESSAGES";
 	private static final String APPOINTMENT_CRON = "0 */5 * * * *";
@@ -49,6 +57,8 @@ public class EmailReminderService {
 	private final String fromAddress;
 	private final boolean enabled;
 	private final Resource logoResource;
+	private final ResourceLoader resourceLoader;
+	private final Mustache.Compiler mustacheCompiler;
 
 	public EmailReminderService(
 		AppointmentRepository appointmentRepository,
@@ -59,7 +69,9 @@ public class EmailReminderService {
 		JavaMailSender mailSender,
 		@Value("${medical-manager.reminders.email.from:${spring.mail.username:no-reply@medical-manager.local}}") String fromAddress,
 		@Value("${medical-manager.reminders.email.enabled:true}") boolean enabled,
-		@Value("${medical-manager.frontend.logo-location:file:../frontend/static/img/logo.png}") Resource logoResource
+		@Value("${medical-manager.frontend.logo-location:file:../frontend/static/img/logo.png}") Resource logoResource,
+		ResourceLoader resourceLoader,
+		Mustache.Compiler mustacheCompiler
 	) {
 		this.appointmentRepository = appointmentRepository;
 		this.prescriptionRepository = prescriptionRepository;
@@ -70,6 +82,34 @@ public class EmailReminderService {
 		this.fromAddress = fromAddress;
 		this.enabled = enabled;
 		this.logoResource = logoResource;
+		this.resourceLoader = resourceLoader;
+		this.mustacheCompiler = mustacheCompiler;
+	}
+
+	@Transactional
+	@Async
+	public void sendAppointmentConfirmation(
+		Long appointmentId,
+		String patientName,
+		String patientEmail,
+		String professionalName,
+		LocalDateTime scheduledAt,
+		String reason
+	) {
+		if (!enabled) {
+			return;
+		}
+		sendAppointmentEmail(
+			appointmentId,
+			patientName,
+			patientEmail,
+			professionalName,
+			scheduledAt,
+			reason,
+			APPOINTMENT_CONFIRMATION_TYPE,
+			"Confirmacion de cita medica",
+			"Su cita medica ha sido confirmada correctamente."
+		);
 	}
 
 	@Transactional
@@ -89,27 +129,17 @@ public class EmailReminderService {
 
 		for (Appointment appointment : appointments) {
 			UserAccount patientUser = appointment.getPatient().getUserAccount();
-			String reminderKey = appointmentReminderKey(appointment);
-			String subject = "Recordatorio de cita medica";
-			String body = """
-				Hola %s,
-
-				Le recordamos que tiene una cita medica dentro de 2 horas.
-
-				Profesional: %s
-				Fecha: %s
-				Hora: %s
-				Motivo: %s
-
-				Un saludo.
-				""".formatted(
+			sendAppointmentEmail(
+				appointment.getId(),
 				patientUser.getFullName(),
+				patientUser.getEmail(),
 				appointment.getProfessional().getUserAccount().getFullName(),
-				appointment.getScheduledAt().format(DATE_FORMATTER),
-				appointment.getScheduledAt().format(TIME_FORMATTER),
-				appointment.getReason()
+				appointment.getScheduledAt(),
+				appointment.getReason(),
+				APPOINTMENT_TYPE,
+				"Recordatorio de cita medica",
+				"Le recordamos que tiene una cita medica dentro de 2 horas."
 			);
-			sendUniqueReminder(reminderKey, APPOINTMENT_TYPE, patientUser.getEmail(), subject, body);
 		}
 	}
 
@@ -124,27 +154,19 @@ public class EmailReminderService {
 		List<Prescription> prescriptions = prescriptionRepository.findActivePrescriptionsExpiringOn(tomorrow);
 		for (Prescription prescription : prescriptions) {
 			UserAccount patientUser = prescription.getPatient().getUserAccount();
-			String reminderKey = prescriptionReminderKey(prescription);
 			String subject = "Recordatorio de caducidad de receta";
-			String body = """
-				Hola %s,
-
-				Le recordamos que tiene una receta activa que caduca manana.
-
-				Medicamento: %s
-				Dosis: %s
-				Caducidad: %s
-				Profesional: %s
-
-				Un saludo.
-				""".formatted(
+			String body = buildBody(
 				patientUser.getFullName(),
-				prescription.getMedication(),
-				prescription.getDosage(),
-				prescription.getExpiresAt().format(DATE_FORMATTER),
-				prescription.getProfessional().getUserAccount().getFullName()
+				"Le recordamos que tiene una receta activa que caduca manana.",
+				List.of(
+					"Medicamento: " + prescription.getMedication(),
+					"Dosis: " + prescription.getDosage(),
+					"Caducidad: " + prescription.getExpiresAt().format(DATE_FORMATTER),
+					"Profesional: " + prescription.getProfessional().getUserAccount().getFullName()
+				),
+				null
 			);
-			sendUniqueReminder(reminderKey, PRESCRIPTION_TYPE, patientUser.getEmail(), subject, body);
+			sendUniqueReminder(reminderKey(PRESCRIPTION_TYPE, prescription.getId()), PRESCRIPTION_TYPE, patientUser.getEmail(), subject, body);
 		}
 	}
 
@@ -164,17 +186,39 @@ public class EmailReminderService {
 
 			String reminderKey = unreadMessagesReminderKey(user, today);
 			String subject = "Tienes mensajes pendientes de leer";
-			String body = """
-				Hola %s,
-
-				Tiene %d mensaje(s) pendiente(s) de leer en su portal medico.
-
-				Acceda a la seccion de mensajeria para revisarlos.
-
-				Un saludo.
-				""".formatted(user.getFullName(), unreadCount);
+			String body = buildBody(
+				user.getFullName(),
+				"Tiene " + unreadCount + " mensaje(s) pendiente(s) de leer en su portal medico.",
+				List.of(),
+				"Acceda a la seccion de mensajeria para revisarlos."
+			);
 			sendUniqueReminder(reminderKey, UNREAD_MESSAGES_TYPE, user.getEmail(), subject, body);
 		}
+	}
+
+	private void sendAppointmentEmail(
+		Long appointmentId,
+		String patientName,
+		String patientEmail,
+		String professionalName,
+		LocalDateTime scheduledAt,
+		String reason,
+		String type,
+		String subject,
+		String intro
+	) {
+		String body = buildBody(
+			patientName,
+			intro,
+			List.of(
+				"Profesional: " + professionalName,
+				"Fecha: " + scheduledAt.format(DATE_FORMATTER),
+				"Hora: " + scheduledAt.format(TIME_FORMATTER),
+				"Motivo: " + reason
+			),
+			null
+		);
+		sendUniqueReminder(reminderKey(type, appointmentId), type, patientEmail, subject, body);
 	}
 
 	private void sendUniqueReminder(String reminderKey, String type, String recipientEmail, String subject, String body) {
@@ -193,12 +237,25 @@ public class EmailReminderService {
 		emailReminderLogRepository.save(log);
 	}
 
-	private String appointmentReminderKey(Appointment appointment) {
-		return APPOINTMENT_TYPE + ":" + appointment.getId();
+	private String buildBody(String recipientName, String intro, List<String> details, String extraLine) {
+		StringBuilder body = new StringBuilder();
+		body.append("Hola ").append(recipientName).append(",\n\n");
+		body.append(intro).append("\n\n");
+		for (String detail : details) {
+			body.append(detail).append("\n");
+		}
+		if (!details.isEmpty()) {
+			body.append("\n");
+		}
+		if (extraLine != null) {
+			body.append(extraLine).append("\n\n");
+		}
+		body.append("Un saludo.\n");
+		return body.toString();
 	}
 
-	private String prescriptionReminderKey(Prescription prescription) {
-		return PRESCRIPTION_TYPE + ":" + prescription.getId();
+	private String reminderKey(String type, Long id) {
+		return type + ":" + id;
 	}
 
 	private String unreadMessagesReminderKey(UserAccount user, LocalDate date) {
@@ -212,8 +269,13 @@ public class EmailReminderService {
 			helper.setFrom(fromAddress);
 			helper.setTo(recipientEmail);
 			helper.setSubject(subject);
-			helper.setText(toHtmlEmail(body, logoResource.exists()), true);
-			if (logoResource.exists()) {
+			boolean includeLogo = logoResource.exists();
+			helper.setText(renderTemplate(Map.of(
+				"body", body,
+				"includeLogo", includeLogo,
+				"logoContentId", LOGO_CONTENT_ID
+			)), true);
+			if (includeLogo) {
 				helper.addInline(LOGO_CONTENT_ID, logoResource);
 			}
 			mailSender.send(message);
@@ -223,47 +285,13 @@ public class EmailReminderService {
 		}
 	}
 
-	private String toHtmlEmail(String body, boolean includeLogo) {
-		String logoHtml;
-		if (includeLogo) {
-			logoHtml = "<img src=\"cid:" + LOGO_CONTENT_ID + "\" alt=\"Medical Manager\" style=\"width:96px;height:auto;margin-bottom:20px;\">";
-		} else {
-			logoHtml = "";
+	private String renderTemplate(Map<String, Object> model) {
+		Resource template = resourceLoader.getResource(TEMPLATE_LOCATION);
+		try {
+			String source = template.getContentAsString(StandardCharsets.UTF_8);
+			return mustacheCompiler.compile(source).execute(model);
+		} catch (IOException exception) {
+			throw new IllegalStateException("No se pudo leer la plantilla del email", exception);
 		}
-		return """
-			<!doctype html>
-			<html lang="es">
-			<body style="margin:0;padding:0;background:#f4f7fb;font-family:Arial,sans-serif;color:#1f2937;">
-				<table role="presentation" width="100%%" cellspacing="0" cellpadding="0" style="background:#f4f7fb;padding:24px 0;">
-					<tr>
-						<td align="center">
-							<table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%%;background:#ffffff;border-radius:8px;padding:28px;border:1px solid #e5e7eb;">
-								<tr>
-									<td>
-										%s
-										<div style="font-size:15px;line-height:1.6;white-space:pre-line;">%s</div>
-									</td>
-								</tr>
-							</table>
-						</td>
-					</tr>
-				</table>
-			</body>
-			</html>
-			""".formatted(logoHtml, escapeHtml(body));
-	}
-
-	private String escapeHtml(String text) {
-		String escapedText;
-		if (text == null) {
-			escapedText = "";
-		} else {
-			escapedText = text;
-		}
-		return escapedText
-			.replace("&", "&amp;")
-			.replace("<", "&lt;")
-			.replace(">", "&gt;")
-			.replace("\"", "&quot;");
 	}
 }

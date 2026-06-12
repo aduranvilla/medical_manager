@@ -2,6 +2,7 @@ package com.medical.medical_manager.service.appointment;
 
 import com.medical.medical_manager.service.portal.PortalMapper;
 import com.medical.medical_manager.service.shared.CommonService;
+import com.medical.medical_manager.service.mail.EmailReminderService;
 import com.medical.medical_manager.dto.appointment.AppointmentDto;
 import com.medical.medical_manager.dto.appointment.CreateAppointmentRequest;
 import com.medical.medical_manager.exception.ResourceNotFoundException;
@@ -35,15 +36,18 @@ public class AppointmentService {
 	private final AppointmentRepository appointmentRepository;
 	private final CommonService commonService;
 	private final PortalMapper mapper;
+	private final EmailReminderService emailReminderService;
 
 	AppointmentService(
 		AppointmentRepository appointmentRepository,
 		CommonService commonService,
-		PortalMapper mapper
+		PortalMapper mapper,
+		EmailReminderService emailReminderService
 	) {
 		this.appointmentRepository = appointmentRepository;
 		this.commonService = commonService;
 		this.mapper = mapper;
+		this.emailReminderService = emailReminderService;
 	}
 
 	public List<AppointmentDto> getAppointments(String username, Long patientId) {
@@ -132,7 +136,16 @@ public class AppointmentService {
 		appointment.setNotes(commonService.trimToNull(request.notes()));
 		appointment.setStatus(AppointmentStatus.SCHEDULED);
 
-		return mapper.mapAppointmentDto(appointmentRepository.save(appointment));
+		Appointment savedAppointment = appointmentRepository.save(appointment);
+		emailReminderService.sendAppointmentConfirmation(
+			savedAppointment.getId(),
+			patient.getUserAccount().getFullName(),
+			patient.getUserAccount().getEmail(),
+			professional.getUserAccount().getFullName(),
+			savedAppointment.getScheduledAt(),
+			savedAppointment.getReason()
+		);
+		return mapper.mapAppointmentDto(savedAppointment);
 	}
 
 	@Transactional

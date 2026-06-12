@@ -40,7 +40,7 @@ const {
   isProfessional
 } = usePortal();
 
-const calendarRoot = ref(null);
+const currentCalendarDate = ref(new Date());
 
 const selectedAppointments = computed(function () {
   return selectedCalendarAppointments();
@@ -81,10 +81,14 @@ function calendarDateKey(date) {
 }
 
 function formatCalendarTitle(date) {
-  const month = date.toLocaleDateString("es-ES", { month: "long" });
-  const capitalizedMonth = month.charAt(0).toUpperCase() + month.slice(1);
-  return `${capitalizedMonth} ${date.getFullYear()}`;
+	const month = date.toLocaleDateString("es-ES", { month: "long" });
+	const capitalizedMonth = month.charAt(0).toUpperCase() + month.slice(1);
+	return `${capitalizedMonth} ${date.getFullYear()}`;
 }
+
+const calendarTitle = computed(function () {
+  return formatCalendarTitle(currentCalendarDate.value);
+});
 
 const calendarEvents = computed(function () {
   const events = [];
@@ -118,15 +122,12 @@ const calendarOptions = computed(function () {
     },
     headerToolbar: {
       left: "prev",
-      center: "title",
+      center: "",
       right: "next"
     },
     events: calendarEvents.value,
     datesSet(info) {
-      const title = calendarRoot.value?.querySelector(".fc-toolbar-title");
-      if (title) {
-        title.textContent = formatCalendarTitle(info.view.currentStart);
-      }
+      currentCalendarDate.value = info.view.currentStart;
     },
     dayCellDidMount(info) {
       info.el.addEventListener("click", function () {
@@ -143,7 +144,10 @@ const calendarOptions = computed(function () {
 
 <template>
   <article class="card" :class="props.cardClass">
-    <div ref="calendarRoot">
+    <div class="calendar-heading">
+      <h2>{{ calendarTitle }}</h2>
+    </div>
+    <div>
       <FullCalendar class="appointment-full-calendar" :options="calendarOptions" />
     </div>
     <div class="calendar-appointments" v-if="showProfessionalAppointments">

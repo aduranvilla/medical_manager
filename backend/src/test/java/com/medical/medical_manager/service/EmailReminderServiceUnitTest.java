@@ -14,6 +14,7 @@ import com.medical.medical_manager.repository.EmailReminderLogRepository;
 import com.medical.medical_manager.repository.MessageRepository;
 import com.medical.medical_manager.repository.PrescriptionRepository;
 import com.medical.medical_manager.repository.UserAccountRepository;
+import com.samskivert.mustache.Mustache;
 import jakarta.mail.Session;
 import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.Test;
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import java.time.LocalDate;
@@ -58,6 +60,42 @@ class EmailReminderServiceUnitTest {
 		verifyNoInteractions(messageRepository);
 		verifyNoInteractions(mailSender);
 		verifyNoInteractions(emailReminderLogRepository);
+	}
+
+	@Test
+	void shouldSendAppointmentConfirmation() {
+		EmailReminderService service = reminderService(true);
+		UserAccount patientUser = ServiceTestData.user(10L, "patient", "Paciente", Role.PATIENT);
+		UserAccount professionalUser = ServiceTestData.user(20L, "doctor", "Doctor", Role.PROFESSIONAL);
+		Patient patient = ServiceTestData.patient(30L, patientUser);
+		Professional professional = ServiceTestData.professional(40L, professionalUser);
+		Appointment appointment = new Appointment();
+		appointment.setId(50L);
+		appointment.setPatient(patient);
+		appointment.setProfessional(professional);
+		appointment.setStatus(AppointmentStatus.SCHEDULED);
+		appointment.setScheduledAt(LocalDateTime.now().plusDays(3).withHour(9).withMinute(30));
+		appointment.setReason("Revision");
+		when(emailReminderLogRepository.existsByReminderKey(any())).thenReturn(false);
+		when(mailSender.createMimeMessage()).thenReturn(new MimeMessage((Session) null));
+
+		service.sendAppointmentConfirmation(
+			appointment.getId(),
+			patientUser.getFullName(),
+			patientUser.getEmail(),
+			professionalUser.getFullName(),
+			appointment.getScheduledAt(),
+			appointment.getReason()
+		);
+
+		verify(mailSender).send(any(MimeMessage.class));
+		ArgumentCaptor<EmailReminderLog> logCaptor = ArgumentCaptor.forClass(EmailReminderLog.class);
+		verify(emailReminderLogRepository).save(logCaptor.capture());
+		EmailReminderLog savedLog = logCaptor.getValue();
+		assertThat(savedLog.getType()).isEqualTo("APPOINTMENT_CONFIRMATION");
+		assertThat(savedLog.getRecipientEmail()).isEqualTo(patientUser.getEmail());
+		assertThat(savedLog.getSubject()).isEqualTo("Confirmacion de cita medica");
+		assertThat(savedLog.getReminderKey()).isEqualTo("APPOINTMENT_CONFIRMATION:50");
 	}
 
 	@Test
@@ -221,7 +259,9 @@ class EmailReminderServiceUnitTest {
 			mailSender,
 			"no-reply@medical-manager.local",
 			enabled,
-			new FileSystemResource("missing-logo.png")
+			new FileSystemResource("missing-logo.png"),
+			new DefaultResourceLoader(),
+			Mustache.compiler()
 		);
 	}
 }

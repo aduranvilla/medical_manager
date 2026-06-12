@@ -15,7 +15,7 @@ public class PdfDocumentGenerator {
 			builder.run();
 			return output.toByteArray();
 		} catch (Exception exception) {
-			throw new IllegalStateException("Could not generate the PDF", exception);
+			throw new IllegalStateException("No se pudo generar el PDF", exception);
 		}
 	}
 }
