@@ -99,17 +99,21 @@ public class EmailReminderService {
 		if (!enabled) {
 			return;
 		}
-		sendAppointmentEmail(
-			appointmentId,
-			patientName,
-			patientEmail,
-			professionalName,
-			scheduledAt,
-			reason,
-			APPOINTMENT_CONFIRMATION_TYPE,
-			"Confirmacion de cita medica",
-			"Su cita medica ha sido confirmada correctamente."
-		);
+		try {
+			sendAppointmentEmail(
+				appointmentId,
+				patientName,
+				patientEmail,
+				professionalName,
+				scheduledAt,
+				reason,
+				APPOINTMENT_CONFIRMATION_TYPE,
+				"Confirmacion de cita medica",
+				"Su cita medica ha sido confirmada correctamente."
+			);
+		} catch (IllegalStateException exception) {
+			LOGGER.warn("No se pudo enviar el email de confirmacion de cita {} a {}", appointmentId, patientEmail, exception);
+		}
 	}
 
 	@Transactional
@@ -280,7 +284,6 @@ public class EmailReminderService {
 			}
 			mailSender.send(message);
 		} catch (Exception exception) {
-			LOGGER.warn("No se pudo enviar el recordatorio por email a {}", recipientEmail, exception);
 			throw new IllegalStateException("No se pudo enviar el recordatorio por email", exception);
 		}
 	}
