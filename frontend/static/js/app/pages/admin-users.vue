@@ -5,8 +5,10 @@ import { usePortal } from "../composables/use-portal.js";
 
 const {
   PAGES,
+  ROUTES,
   state,
   formatRole,
+  setPage,
   loadAdminPanel,
   orderedAdminUsers,
   visibleItems,
@@ -16,6 +18,10 @@ const {
   removeAdminUser,
   submitAdminUserCreate
 } = usePortal();
+
+const pageIsVisible = computed(function () {
+  return !state.loading && !state.error && state.currentPage === PAGES.adminUsers;
+});
 
 const adminUsers = computed(function () {
   return orderedAdminUsers();
@@ -58,11 +64,16 @@ function canDeleteUser(user) {
   }
   return user.username !== state.me.username;
 }
+
+function backToAdminPortal() {
+  cancelAdminUserEdit();
+  setPage(PAGES.adminUsers, ROUTES.adminUsers);
+}
 </script>
 
 <template>
   <section
-      v-if="!state.loading && !state.error && state.currentPage === PAGES.adminUsers"
+      v-if="pageIsVisible"
       class="grid admin-users-grid"
       :class="{ 'admin-user-selected': state.selectedAdminUser }"
   >
@@ -233,7 +244,17 @@ function canDeleteUser(user) {
       </p>
     </article>
     <article class="card admin-user-edit-card">
-      <h2>{{ state.selectedAdminUser ? "Editar usuario" : "Seleccione un usuario" }}</h2>
+      <div class="card-heading">
+        <h2>{{ state.selectedAdminUser ? "Editar usuario" : "Seleccione un usuario" }}</h2>
+        <p-button
+            class="button secondary-button small-button"
+            type="button"
+            @click="backToAdminPortal"
+            unstyled
+        >
+          Volver al portal
+        </p-button>
+      </div>
       <p class="empty" v-if="!state.selectedAdminUser">
         Elija un usuario de la lista para modificar sus datos o habilitar/deshabilitar su acceso.
       </p>

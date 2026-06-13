@@ -252,6 +252,21 @@ export function updateProfile(payload) {
 	return put(apiPath("/profiles/me"), payload);
 }
 
+export function profileImageUrl(version = "") {
+	if (version) {
+		return apiPath(`/profiles/me/image?v=${version}`);
+	}
+	return apiPath("/profiles/me/image");
+}
+
+export function uploadProfileImage(file) {
+	return postFile(apiPath("/profiles/me/image"), file);
+}
+
+export function deleteProfileImage() {
+	return deleteRequest(apiPath("/profiles/me/image"));
+}
+
 export function updatePassword(payload) {
 	return put(apiPath("/profiles/me/passwords"), payload);
 }

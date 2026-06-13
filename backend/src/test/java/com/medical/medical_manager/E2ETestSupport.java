@@ -30,6 +30,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Map;
+import java.nio.charset.StandardCharsets;
 import static io.restassured.RestAssured.given;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -252,14 +253,13 @@ abstract class E2ETestSupport {
 	}
 
 	protected byte[] samplePdfFile() {
-		String pdfContent = """
-			%PDF-1.4
-			1 0 obj
-			<<>>
-			endobj
-			%%EOF
-			""";
+		String pdfContent = "%PDF Archivo PDF de prueba\n"
+			+ "Contenido usado para comprobar la subida y descarga.\n";
 		return pdfContent.getBytes();
+	}
+
+	protected byte[] samplePngFile() {
+		return "imagen de perfil de prueba".getBytes(StandardCharsets.UTF_8);
 	}
 
 	protected record InitialTestData(

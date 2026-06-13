@@ -23,6 +23,7 @@ export function createInitialState(currentPage) {
 		selectedAdminUser: null,
 		cancelingAppointmentId: null,
 		profileEditing: false,
+		profileImageVersion: "",
 		me: null,
 		alerts: [],
 		appointments: [],
@@ -71,7 +72,9 @@ export function createInitialState(currentPage) {
 			bloodType: "",
 			allergies: "",
 			speciality: "",
-			licenseNumber: ""
+			licenseNumber: "",
+			hasProfileImage: false,
+			imageFile: null
 		},
 		adminUserForm: {
 			id: "",

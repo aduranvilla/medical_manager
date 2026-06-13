@@ -1,6 +1,8 @@
 <script setup>
 import { computed } from "vue";
 import { usePortal } from "../composables/use-portal.js";
+import { profileImageUrl } from "../services/api.js";
+import { formatInitials } from "../utils/formatters.js";
 
 const {
   PAGES,
@@ -11,9 +13,12 @@ const {
   setPage,
   isPatient,
   isProfessional,
+  isAdmin,
   editProfile,
   cancelProfileEdit,
   submitProfile,
+  submitProfileImage,
+  removeProfileImage,
   submitPassword
 } = usePortal();
 
@@ -35,6 +40,21 @@ const savingProfile = computed(function () {
 
 const savingPassword = computed(function () {
   return state.submitting && state.actionTarget === "password";
+});
+
+const savingProfileImage = computed(function () {
+  return state.submitting && state.actionTarget === "profile-image";
+});
+
+const profileInitials = computed(function () {
+  return formatInitials(state.profileForm.fullName || state.profileForm.username);
+});
+
+const profileImageSrc = computed(function () {
+  if (!state.profileForm.hasProfileImage) {
+    return "";
+  }
+  return profileImageUrl(state.profileImageVersion);
 });
 
 const profileSubmitLabel = computed(function () {
@@ -72,14 +92,61 @@ function dateOfBirthLabel() {
   }
   return "No registrada";
 }
+
+function profileImageSubmitLabel() {
+  if (savingProfileImage.value) {
+    return "Subiendo...";
+  }
+  return "Subir foto";
+}
+
+function onProfileImageChange(event) {
+  const files = event.target.files;
+  if (files && files.length > 0) {
+    state.profileForm.imageFile = files[0];
+  } else {
+    state.profileForm.imageFile = null;
+  }
+}
+
+function clearProfileImagePicker(event) {
+  event.target.value = "";
+  state.profileForm.imageFile = null;
+}
+
+function backToPortal() {
+  if (isAdmin()) {
+    setPage(PAGES.adminUsers, ROUTES.adminUsers);
+    return;
+  }
+  setPage(PAGES.dashboard, ROUTES.dashboard);
+}
 </script>
 <template>
-  <PageBackButton v-if="pageIsVisible" @back="setPage(PAGES.dashboard, ROUTES.dashboard)" />
+  <PageBackButton v-if="pageIsVisible" @back="backToPortal" />
   <section class="grid profile-page-grid" v-if="pageIsVisible">
     <article class="card">
       <div class="card-heading">
         <h2>Perfil</h2>
         <p-button class="button secondary-button small-button" label="Editar" unstyled type="button" v-if="!state.profileEditing" @click="editProfile"></p-button>
+      </div>
+      <div class="profile-image-panel">
+        <div class="user-avatar profile-avatar">
+          <img :src="profileImageSrc" :alt="`Foto de ${state.profileForm.fullName}`" v-if="state.profileForm.hasProfileImage">
+          <span v-else>{{ profileInitials }}</span>
+        </div>
+        <form class="profile-image-form" @submit.prevent="submitProfileImage">
+          <label>
+            <span>Foto de perfil</span>
+            <input type="file" accept="image/jpeg,image/png" @click="clearProfileImagePicker" @change="onProfileImageChange" :disabled="state.submitting">
+          </label>
+          <div class="profile-image-actions">
+            <p-button class="button small-button" :label="profileImageSubmitLabel()" unstyled type="submit" :disabled="state.submitting || !state.profileForm.imageFile"></p-button>
+            <p-button class="button secondary-button small-button" label="Eliminar" unstyled type="button" @click="removeProfileImage" :disabled="state.submitting || !state.profileForm.hasProfileImage"></p-button>
+          </div>
+          <div class="form-feedback" v-if="actionSuccess('profile-image')">{{ state.actionSuccess }}</div>
+          <div class="form-feedback error" v-if="actionError('profile-image')">{{ state.actionError }}</div>
+        </form>
       </div>
       <div class="profile-details" v-if="!state.profileEditing">
         <div class="profile-detail">
@@ -155,7 +222,7 @@ function dateOfBirthLabel() {
         </label>
         <label class="profile-allergies-field" v-if="userIsPatient">
           <span>Alergias</span>
-          <textarea v-model="state.profileForm.allergies" rows="3" maxlength="1200"></textarea>
+          <textarea v-model="state.profileForm.allergies" rows="1" maxlength="1200"></textarea>
         </label>
         <label v-if="userIsProfessional">
           <span>Especialidad</span>
