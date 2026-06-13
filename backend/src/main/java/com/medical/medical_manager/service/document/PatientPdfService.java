@@ -230,6 +230,9 @@ public class PatientPdfService {
 			if (hasText(vaccine.dose())) {
 				lines.add("Dosis: " + vaccine.dose());
 			}
+			if (vaccine.nextDoseAt() != null) {
+				lines.add("Próxima dosis: " + formatValue(vaccine.nextDoseAt()));
+			}
 			if (hasText(vaccine.notes())) {
 				lines.add("Notas: " + vaccine.notes());
 			}

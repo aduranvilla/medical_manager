@@ -129,6 +129,7 @@ public class PortalMapper {
 			vaccine.getName(),
 			vaccine.getDose(),
 			vaccine.getAdministeredAt(),
+			vaccine.getNextDoseAt(),
 			vaccine.getNotes(),
 			vaccine.getCreatedAt()
 		);

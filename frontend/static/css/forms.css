@@ -60,7 +60,7 @@
 	padding: 10px 12px;
 	border: 1px solid var(--border);
 	border-radius: 10px;
-	background: #eef3f8;
+	background: var(--badge-neutral-bg);
 	color: var(--text);
 	font: inherit;
 	line-height: 1.25;
@@ -74,8 +74,10 @@
 	min-height: 96px;
 }
 
-.form input:disabled {
-	background: #eef3f8;
+.form input:disabled,
+.form select:disabled,
+.form textarea:disabled {
+	background: var(--badge-neutral-bg);
 	color: var(--muted);
 }
 
@@ -184,6 +186,7 @@
 .medical-test-name-field,
 .medical-test-result-field,
 .medical-test-notes-field,
+.vaccine-single-dose-field,
 .vaccine-dose-field,
 .vaccine-name-field,
 .vaccine-notes-field,

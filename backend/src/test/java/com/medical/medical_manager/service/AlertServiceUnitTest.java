@@ -81,11 +81,12 @@ class AlertServiceUnitTest {
 		canceledAppointment.setReason("Cancelada");
 		canceledAppointment.setScheduledAt(LocalDateTime.now().plusDays(4));
 
-		Vaccine vaccine = new Vaccine();
-		vaccine.setPatient(patient);
-		vaccine.setProfessional(professional);
-		vaccine.setName("Gripe");
-		vaccine.setAdministeredAt(LocalDate.now());
+		Vaccine upcomingVaccine = new Vaccine();
+		upcomingVaccine.setPatient(patient);
+		upcomingVaccine.setProfessional(professional);
+		upcomingVaccine.setName("COVID-19");
+		upcomingVaccine.setAdministeredAt(LocalDate.now().minusMonths(6));
+		upcomingVaccine.setNextDoseAt(LocalDate.now().plusDays(5));
 
 		MedicalTest medicalTest = new MedicalTest();
 		medicalTest.setPatient(patient);
@@ -110,9 +111,9 @@ class AlertServiceUnitTest {
 		when(appointmentRepository.findUpcomingPatientAppointments(
 			eq(10L), eq(AppointmentStatus.CANCELED), any(LocalDateTime.class)
 		)).thenReturn(List.of(canceledAppointment));
-		when(vaccineRepository.findPatientVaccinesAdministeredBetween(
+		when(vaccineRepository.findPatientVaccinesWithNextDoseBetween(
 			eq(10L), any(LocalDate.class), any(LocalDate.class)
-		)).thenReturn(List.of(vaccine));
+		)).thenReturn(List.of(upcomingVaccine));
 		when(medicalTestRepository.findPatientTestsPerformedBetween(
 			eq(10L), any(LocalDateTime.class), any(LocalDateTime.class)
 		)).thenReturn(List.of(medicalTest));
@@ -128,8 +129,8 @@ class AlertServiceUnitTest {
 			alertTypes.add(alert.type());
 			alertDescriptions.add(alert.description());
 		}
-		assertThat(alertTypes).containsExactly("CITA", "RECETA", "CANCELADA", "PRUEBA", "INFORME", "VACUNA");
-		assertThat(alertDescriptions).containsExactly("Revision", "Ibuprofeno", "Cancelada", "Analitica", "Diagnostico", "Gripe");
+		assertThat(alertTypes).containsExactly("CITA", "RECETA", "VACUNA", "PRUEBA", "INFORME", "CANCELADA");
+		assertThat(alertDescriptions).containsExactly("Revision", "Ibuprofeno", "COVID-19", "Analitica", "Diagnostico", "Cancelada");
 	}
 
 	@Test
@@ -152,7 +153,7 @@ class AlertServiceUnitTest {
 		when(appointmentRepository.findUpcomingPatientAppointments(
 			eq(10L), eq(AppointmentStatus.CANCELED), any(LocalDateTime.class)
 		)).thenReturn(List.of());
-		when(vaccineRepository.findPatientVaccinesAdministeredBetween(
+		when(vaccineRepository.findPatientVaccinesWithNextDoseBetween(
 			eq(10L), any(LocalDate.class), any(LocalDate.class)
 		)).thenReturn(List.of());
 		when(medicalTestRepository.findPatientTestsPerformedBetween(

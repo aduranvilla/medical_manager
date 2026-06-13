@@ -13,6 +13,7 @@ class VaccinesApiE2ETest extends E2ETestSupport {
 	void shouldManageVaccines() {
 		InitialTestData initialTestData = createInitialTestData(nextSuffix("vaccine"));
 		String vaccineName = "Vacuna E2E " + initialTestData.suffix();
+		String nextDoseAt = LocalDate.now().plusMonths(6).toString();
 
 		Integer vaccineId = authenticated(initialTestData.professionalUser().getUsername())
 				.body(Map.of(
@@ -20,6 +21,7 @@ class VaccinesApiE2ETest extends E2ETestSupport {
 					"name", vaccineName,
 					"dose", "Dosis unica",
 					"administeredAt", LocalDate.now().toString(),
+					"nextDoseAt", nextDoseAt,
 					"notes", "Administrada correctamente"
 				))
 		.when()
@@ -28,6 +30,7 @@ class VaccinesApiE2ETest extends E2ETestSupport {
 				.statusCode(201)
 				.body("id", notNullValue())
 				.body("name", is(vaccineName))
+				.body("nextDoseAt", is(nextDoseAt))
 				.extract()
 				.path("id");
 
@@ -36,7 +39,8 @@ class VaccinesApiE2ETest extends E2ETestSupport {
 				.get("/api/v1/vaccines/{vaccineId}", vaccineId.longValue())
 		.then()
 				.statusCode(200)
-				.body("name", is(vaccineName));
+				.body("name", is(vaccineName))
+				.body("nextDoseAt", is(nextDoseAt));
 
 		authenticated(initialTestData.patientUser().getUsername())
 		.when()
@@ -44,5 +48,22 @@ class VaccinesApiE2ETest extends E2ETestSupport {
 		.then()
 				.statusCode(200)
 				.body("content.name", hasItem(vaccineName));
+	}
+
+	@Test
+	void shouldRejectFutureAdministeredDate() {
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("vaccine-future"));
+
+		authenticated(initialTestData.professionalUser().getUsername())
+				.body(Map.of(
+					"patientId", initialTestData.patient().getId(),
+					"name", "Vacuna futura " + initialTestData.suffix(),
+					"dose", "Primera dosis",
+					"administeredAt", LocalDate.now().plusDays(1).toString()
+				))
+		.when()
+				.post("/api/v1/vaccines")
+		.then()
+				.statusCode(400);
 	}
 }
