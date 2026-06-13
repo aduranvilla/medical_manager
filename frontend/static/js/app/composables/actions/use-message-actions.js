@@ -30,37 +30,16 @@ export function useMessageActions(state, {
 		}
 	}
 
-	function conversationMatches(conversation, patientId, professionalId) {
-		return String(conversation.patientId || "") === String(patientId || "")
-			&& String(conversation.professionalId || "") === String(professionalId || "");
-	}
-
-	function findConversation(patientId, professionalId) {
-		for (const conversation of state.messageConversations) {
-			if (conversationMatches(conversation, patientId, professionalId)) {
-				return conversation;
-			}
-		}
-		return null;
-	}
-
-	function createEmptyConversation(patientId, professionalId) {
-		return {
+	function selectConversation(patientId, professionalId) {
+		state.selectedMessageConversation = state.messageConversations.find(function (conversation) {
+			return String(conversation.patientId || "") === String(patientId || "")
+				&& String(conversation.professionalId || "") === String(professionalId || "");
+		}) || {
 			patientId,
 			patientName: selectedPatientName(String(patientId)),
 			professionalId,
 			professionalName: selectedProfessionalName(String(professionalId))
 		};
-	}
-
-	function selectConversation(patientId, professionalId) {
-		const conversation = findConversation(patientId, professionalId);
-
-		if (conversation) {
-			state.selectedMessageConversation = conversation;
-		} else {
-			state.selectedMessageConversation = createEmptyConversation(patientId, professionalId);
-		}
 	}
 
 	async function loadMessages(patientId, professionalId) {
@@ -91,17 +70,8 @@ export function useMessageActions(state, {
 		state.loadingMessages = true;
 		selectConversation(patientId, professionalId);
 
-		if (patientId) {
-			state.messageForm.patientId = String(patientId);
-		} else {
-			state.messageForm.patientId = "";
-		}
-
-		if (professionalId) {
-			state.messageForm.professionalId = String(professionalId);
-		} else {
-			state.messageForm.professionalId = "";
-		}
+		state.messageForm.patientId = patientId ? String(patientId) : "";
+		state.messageForm.professionalId = professionalId ? String(professionalId) : "";
 
 		try {
 			await loadMessages(patientId, professionalId);
@@ -116,42 +86,33 @@ export function useMessageActions(state, {
 
 	async function openSelectedConversation() {
 		if (isPatient() && state.messageForm.professionalId) {
-			await openConversation(null, state.messageForm.professionalId);
+			await openConversation(null, Number(state.messageForm.professionalId));
 			return;
 		}
 
 		if (isProfessional() && state.messageForm.patientId) {
-			await openConversation(state.messageForm.patientId, null);
+			await openConversation(Number(state.messageForm.patientId), null);
 			return;
 		}
 
 		clearConversation();
 	}
 
-	function messageRequest() {
+	async function submitMessage() {
+		if (state.submitting || state.messageForm.content.trim().length === 0) {
+			return;
+		}
+
 		const request = {
-			patientId: null,
-			professionalId: null,
+			patientId: state.selectedMessageConversation.patientId,
+			professionalId: state.selectedMessageConversation.professionalId,
 			content: state.messageForm.content
 		};
 
-		if (isProfessional()) {
-			request.patientId = Number(state.messageForm.patientId);
-		}
-
-		if (isPatient()) {
-			request.professionalId = Number(state.messageForm.professionalId);
-		}
-
-		return request;
-	}
-
-	async function submitMessage() {
 		await runSubmit("message", async function () {
-			const message = await createMessage(messageRequest());
+			const message = await createMessage(request);
 
 			state.messageForm.content = "";
-			await loadMessageConversations();
 			await openConversation(message.patientId, message.professionalId);
 		});
 	}

@@ -155,8 +155,16 @@ function conversationName(item) {
       <form class="form message-compose-form" v-if="state.selectedMessageConversation" @submit.prevent="submitMessage">
         <label>
           <span>Mensaje</span>
-          <textarea v-model="state.messageForm.content" rows="4" maxlength="2000" required></textarea>
+          <textarea
+              v-model="state.messageForm.content"
+              rows="4"
+              maxlength="2000"
+              required
+          ></textarea>
         </label>
+        <div class="message-compose-meta">
+          <span>{{ state.messageForm.content.length }}/2000</span>
+        </div>
         <div class="form-feedback error" v-if="state.actionTarget === 'message' && state.actionError">{{ state.actionError }}</div>
         <p-button class="button" type="submit" :disabled="!canSendMessage" unstyled>
           {{ sendingMessage ? 'Enviando...' : 'Enviar mensaje' }}
