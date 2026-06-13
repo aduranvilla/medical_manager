@@ -18,7 +18,7 @@ import {
 	normalizeStatus
 } from "./utils/formatters.js";
 import { resetPageSelections as resetPortalPageSelections } from "./utils/form-helpers.js";
-import { getPageFromPath } from "./core/navigation.js";
+import { getPageFromPath, getPatientHistoryId, patientHistoryPath } from "./core/navigation.js";
 import { createInitialState } from "./core/state.js";
 import { usePortalActions } from "./composables/use-portal-actions.js";
 import { usePortalDisplay } from "./composables/use-portal-display.js";
@@ -88,8 +88,7 @@ export function usePortal() {
 	}
 
 	async function openPatientHistory(patientId) {
-		setPage(PAGES.patients, ROUTES.patients);
-		state.hidePatientSearchCard = true;
+		setPage(PAGES.patientHistory, patientHistoryPath(patientId));
 		await loaders.loadPatientSummary(patientId);
 	}
 
@@ -107,15 +106,23 @@ export function usePortal() {
 		}
 	}
 
-	function handleBrowserBack() {
+	async function handleBrowserBack() {
 		session.resetActionMessages();
 		resetPageSelections();
 		state.currentPage = getPageFromPath();
+		const patientHistoryId = getPatientHistoryId();
+		if (patientHistoryId) {
+			await loaders.loadPatientSummary(patientHistoryId);
+		}
 	}
 
 	async function loadInitialPortalData() {
 		try {
 			await loaders.loadPortalData();
+			const patientHistoryId = getPatientHistoryId();
+			if (patientHistoryId) {
+				await loaders.loadPatientSummary(patientHistoryId);
+			}
 			actions.loadQuickNotes();
 		} catch (error) {
 			state.error = error.message;

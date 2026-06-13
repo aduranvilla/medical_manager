@@ -32,6 +32,13 @@ function pageTotalElements(page) {
 	return Number(pageResponse(page).length);
 }
 
+function getTotalPages(page) {
+	if (page && page.totalPages != null) {
+		return Number(page.totalPages);
+	}
+	return 1;
+}
+
 function hasAnyFilter(filters) {
 	for (const value of Object.values(filters)) {
 		if (value) {
@@ -65,6 +72,25 @@ export function usePortalLoaders(state, {
 			return;
 		}
 		await loadList(listStateKey, errorStateKey, filters, listFetcher);
+	}
+
+	async function loadAllPages(method, filters = {}) {
+		const firstPage = await method({
+			...filters,
+			page: 0
+		});
+		const records = [...pageResponse(firstPage)];
+		const totalPages = getTotalPages(firstPage);
+
+		for (let pageIndex = 1; pageIndex < totalPages; pageIndex += 1) {
+			const nextPage = await method({
+				...filters,
+				page: pageIndex
+			});
+			records.push(...pageResponse(nextPage));
+		}
+
+		return records;
 	}
 
 	async function loadAdminUsers() {
@@ -269,20 +295,19 @@ export function usePortalLoaders(state, {
 	async function loadPatientPortalData() {
 		const prescriptions = await getPrescriptionsPage();
 		const reports = await getReportsPage();
-		const professionals = await getProfessionalsPage({ size: DIRECTORY_PAGE_SIZE });
+		const professionals = await loadAllPages(getProfessionalsPage, { size: DIRECTORY_PAGE_SIZE });
 		const medicalTests = await getMedicalTestsPage();
 		const vaccines = await getVaccinesPage();
 
 		state.prescriptions = pageResponse(prescriptions);
 		state.reports = pageResponse(reports);
-		state.professionals = pageResponse(professionals);
+		state.professionals = professionals;
 		state.dashboardMedicalTests = pageResponse(medicalTests);
 		state.vaccineResults = pageResponse(vaccines);
 	}
 
 	async function loadProfessionalPortalData() {
-		const patients = await getPatientsPage({ size: DIRECTORY_PAGE_SIZE });
-		state.patients = pageResponse(patients);
+		state.patients = await loadAllPages(getPatientsPage, { size: DIRECTORY_PAGE_SIZE });
 	}
 
 	function fillPatientMedicalResults() {

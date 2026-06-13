@@ -170,6 +170,8 @@
 
 .patient-clinical-card {
 	height: 100%;
+	display: flex;
+	flex-direction: column;
 }
 
 .patient-records-grid {
@@ -186,6 +188,20 @@
 
 .patient-records-grid .patient-records-bottom-card {
 	grid-column: span 3;
+}
+
+.patient-record-list {
+	flex: 1;
+	align-content: start;
+}
+
+.patient-records-bottom-card .patient-record-list li {
+	min-height: 128px;
+}
+
+.patient-clinical-card .book-pagination {
+	margin-top: auto;
+	padding-top: 12px;
 }
 
 .messages-page-grid {

@@ -47,7 +47,7 @@ class PortalUiE2ETest extends E2ETestSupport {
 		waitForText(initialTestData.adminUser().getFullName());
 		waitForTextInPagedList(initialTestData.professionalUser().getFullName());
 		waitForTextInPagedList(initialTestData.patientUser().getFullName());
-		assertThat(driver.getCurrentUrl()).endsWith("/administracion-usuarios");
+		assertThat(driver.getCurrentUrl()).endsWith("/admin");
 	}
 
 	@Test
@@ -87,7 +87,7 @@ class PortalUiE2ETest extends E2ETestSupport {
 		selectFirstOptionContaining(initialTestData.patientUser().getFullName());
 		waitForText(clinicalData.vaccineName());
 
-		openPortalPage("/mensajeria");
+		openPortalPage("/mensajes");
 		waitForText(clinicalData.messageContent());
 	}
 
@@ -126,14 +126,14 @@ class PortalUiE2ETest extends E2ETestSupport {
 		openPortalPage("/vacunas");
 		waitForText(clinicalData.vaccineName());
 
-		openPortalPage("/mensajeria");
+		openPortalPage("/mensajes");
 		waitForText(clinicalData.messageContent());
 
 		openPortalPage("/perfil");
 		waitForText(initialTestData.patient().getInsuranceNumber());
 		waitForText(initialTestData.patient().getBloodType());
 
-		openPortalPage("/avisos");
+		openPortalPage("/alertas");
 		waitForText(clinicalData.medication());
 		waitForText(clinicalData.testName());
 		waitForText(clinicalData.vaccineName());

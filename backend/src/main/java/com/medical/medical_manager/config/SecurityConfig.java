@@ -20,13 +20,15 @@ public class SecurityConfig {
 					.requestMatchers(
 						"/",
 						"/portal",
-						"/administracion-usuarios",
+						"/admin",
+						"/alertas",
 						"/citas",
 						"/recetas",
 						"/resultados-medicos",
 						"/vacunas",
-						"/mensajeria",
+						"/mensajes",
 						"/pacientes",
+						"/pacientes/*/historial",
 						"/perfil",
 						"/api/**"
 					).authenticated()
@@ -37,7 +39,7 @@ public class SecurityConfig {
 					.successHandler((request, response, authentication) -> {
 						String nextPage = "/portal";
 						if (isAdmin(authentication)) {
-							nextPage = "/administracion-usuarios";
+							nextPage = "/admin";
 						}
 						response.sendRedirect(nextPage);
 					})
