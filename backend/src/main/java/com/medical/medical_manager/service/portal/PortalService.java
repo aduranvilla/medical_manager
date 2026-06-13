@@ -22,6 +22,9 @@ import com.medical.medical_manager.dto.alert.AlertDto;
 import com.medical.medical_manager.dto.patient.PatientDetailsDto;
 import com.medical.medical_manager.dto.patient.PatientSummaryDto;
 import com.medical.medical_manager.dto.professional.ProfessionalSummaryDto;
+import com.medical.medical_manager.dto.quicknote.CreateQuickNoteRequest;
+import com.medical.medical_manager.dto.quicknote.QuickNoteDto;
+import com.medical.medical_manager.dto.quicknote.UpdateQuickNoteDoneRequest;
 import com.medical.medical_manager.dto.user.AuthenticatedUserDto;
 import com.medical.medical_manager.dto.user.UpdatePasswordRequest;
 import com.medical.medical_manager.dto.user.UpdateProfileRequest;
@@ -38,6 +41,7 @@ import com.medical.medical_manager.service.identity.IdentityService;
 import com.medical.medical_manager.service.identity.ProfileService;
 import com.medical.medical_manager.service.message.MessagingService;
 import com.medical.medical_manager.service.alert.AlertService;
+import com.medical.medical_manager.service.quicknote.QuickNoteService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -58,6 +62,7 @@ public class PortalService {
 	private final MessagingService messagingService;
 	private final AlertService alertService;
 	private final PatientPdfService patientPdfService;
+	private final QuickNoteService quickNoteService;
 
 	public PortalService(
 		IdentityService identityService,
@@ -70,7 +75,8 @@ public class PortalService {
 		ClinicalDocumentService clinicalDocumentService,
 		MessagingService messagingService,
 		AlertService alertService,
-		PatientPdfService patientPdfService
+		PatientPdfService patientPdfService,
+		QuickNoteService quickNoteService
 	) {
 		this.identityService = identityService;
 		this.profileService = profileService;
@@ -83,6 +89,7 @@ public class PortalService {
 		this.messagingService = messagingService;
 		this.alertService = alertService;
 		this.patientPdfService = patientPdfService;
+		this.quickNoteService = quickNoteService;
 	}
 
 	@Transactional
@@ -257,6 +264,25 @@ public class PortalService {
 
 	public List<AlertDto> getPatientAlerts(String username) {
 		return alertService.getPatientAlerts(username);
+	}
+
+	public List<QuickNoteDto> getQuickNotes(String username) {
+		return quickNoteService.getQuickNotes(username);
+	}
+
+	@Transactional
+	public QuickNoteDto createQuickNote(String username, CreateQuickNoteRequest request) {
+		return quickNoteService.createQuickNote(username, request);
+	}
+
+	@Transactional
+	public QuickNoteDto updateQuickNoteDone(String username, Long quickNoteId, UpdateQuickNoteDoneRequest request) {
+		return quickNoteService.updateQuickNoteDone(username, quickNoteId, request);
+	}
+
+	@Transactional
+	public void deleteQuickNote(String username, Long quickNoteId) {
+		quickNoteService.deleteQuickNote(username, quickNoteId);
 	}
 
 	public DownloadedPdfDocument downloadPatientPdf(String username, Long patientId) {

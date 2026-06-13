@@ -131,6 +131,10 @@ export function getAlertsPage(filters = {}) {
 	return get(apiPath("/alerts"), filters);
 }
 
+export function getQuickNotesPage(filters = {}) {
+	return get(apiPath("/quick-notes"), filters);
+}
+
 export function getAppointmentsPage(filters = {}) {
 	return get(apiPath("/appointments"), filters);
 }
@@ -226,6 +230,18 @@ export function createVaccine(payload) {
 
 export function createMessage(payload) {
 	return post(apiPath("/messages"), payload);
+}
+
+export function createQuickNote(payload) {
+	return post(apiPath("/quick-notes"), payload);
+}
+
+export function updateQuickNoteDone(quickNoteId, payload) {
+	return put(apiPath(`/quick-notes/${quickNoteId}/done`), payload);
+}
+
+export function deleteQuickNote(quickNoteId) {
+	return deleteRequest(apiPath(`/quick-notes/${quickNoteId}`));
 }
 
 export function markMessageConversationAsRead(filters = {}) {

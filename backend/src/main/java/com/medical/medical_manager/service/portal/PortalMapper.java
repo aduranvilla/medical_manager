@@ -9,6 +9,7 @@ import com.medical.medical_manager.dto.clinical.PrescriptionDto;
 import com.medical.medical_manager.dto.clinical.VaccineDto;
 import com.medical.medical_manager.dto.message.MessageDto;
 import com.medical.medical_manager.dto.patient.PatientDetailsDto;
+import com.medical.medical_manager.dto.quicknote.QuickNoteDto;
 import com.medical.medical_manager.model.Appointment;
 import com.medical.medical_manager.model.ClinicalDocument;
 import com.medical.medical_manager.model.MedicalReport;
@@ -16,6 +17,7 @@ import com.medical.medical_manager.model.MedicalTest;
 import com.medical.medical_manager.model.Message;
 import com.medical.medical_manager.model.Patient;
 import com.medical.medical_manager.model.Prescription;
+import com.medical.medical_manager.model.QuickNote;
 import com.medical.medical_manager.model.UserAccount;
 import com.medical.medical_manager.model.Vaccine;
 import org.springframework.stereotype.Component;
@@ -169,6 +171,15 @@ public class PortalMapper {
 			message.getSentAt(),
 			message.getReadAt(),
 			sender.getId().equals(currentUser.getId())
+		);
+	}
+
+	public QuickNoteDto mapQuickNoteDto(QuickNote note) {
+		return new QuickNoteDto(
+			note.getId(),
+			note.getContent(),
+			note.getCreatedAt(),
+			note.isDone()
 		);
 	}
 }

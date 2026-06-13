@@ -15,6 +15,7 @@ import com.medical.medical_manager.repository.MessageRepository;
 import com.medical.medical_manager.repository.PatientRepository;
 import com.medical.medical_manager.repository.PrescriptionRepository;
 import com.medical.medical_manager.repository.ProfessionalRepository;
+import com.medical.medical_manager.repository.QuickNoteRepository;
 import com.medical.medical_manager.repository.UserAccountRepository;
 import com.medical.medical_manager.repository.VaccineRepository;
 import org.junit.jupiter.api.Test;
@@ -50,6 +51,8 @@ class AdminUserServiceUnitTest {
 	private PrescriptionRepository prescriptionRepository;
 	@Mock
 	private VaccineRepository vaccineRepository;
+	@Mock
+	private QuickNoteRepository quickNoteRepository;
 	@Mock
 	private PasswordEncoder passwordEncoder;
 	@Mock
