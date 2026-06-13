@@ -11,8 +11,10 @@ vi.mock("../../static/js/app/services/api.js", () => ({
 	createMedicalReport: vi.fn(),
 	createMedicalTest: vi.fn(),
 	createPrescription: vi.fn(),
+	createQuickNote: vi.fn(),
 	createVaccine: vi.fn(),
 	deleteAdminUser: vi.fn(),
+	deleteQuickNote: vi.fn(),
 	getAlertsPage: vi.fn(),
 	getAdminMetrics: vi.fn(),
 	getAdminUsersPage: vi.fn(),
@@ -27,10 +29,12 @@ vi.mock("../../static/js/app/services/api.js", () => ({
 	getPrescriptionsPage: vi.fn(),
 	getProfile: vi.fn(),
 	getProfessionalsPage: vi.fn(),
+	getQuickNotesPage: vi.fn(),
 	getReportsPage: vi.fn(),
 	getVaccinesPage: vi.fn(),
 	updateAdminUser: vi.fn(),
 	updatePassword: vi.fn(),
+	updateQuickNoteDone: vi.fn(),
 	updateProfile: vi.fn()
 }));
 
@@ -155,6 +159,16 @@ function vaccine(overrides = {}) {
 	};
 }
 
+function quickNote(overrides = {}) {
+	return {
+		id: 61,
+		content: "Nota rápida",
+		createdAt: "2026-06-13T10:00:00",
+		done: false,
+		...overrides
+	};
+}
+
 function page(content = []) {
 	return {
 		content,
@@ -191,6 +205,7 @@ function resetApiMocks() {
 	api.getPatientsPage.mockResolvedValue(page());
 	api.getMessagesPage.mockResolvedValue(page());
 	api.getAppointmentSlotsPage.mockResolvedValue(page());
+	api.getQuickNotesPage.mockResolvedValue(page());
 }
 
 function mockCurrentUser(profileOverrides = {}) {
@@ -659,12 +674,24 @@ describe("portal Vue app unit tests", () => {
 		expect(container.textContent).toContain("Medicamento 01");
 	});
 
-	test("shouldStoreProfessionalQuickNotesInLocalStorageWithPagedNavigation", async () => {
+	test("shouldStoreProfessionalQuickNotesInDatabaseWithPagedNavigation", async () => {
 		mockProfessionalSession();
+		let nextQuickNoteId = 1;
+		api.createQuickNote.mockImplementation((payload) => Promise.resolve(quickNote({
+			id: nextQuickNoteId++,
+			content: payload.content,
+			createdAt: `2026-06-13T10:0${nextQuickNoteId}:00`
+		})));
+		api.updateQuickNoteDone.mockImplementation((noteId, payload) => Promise.resolve(quickNote({
+			id: noteId,
+			done: payload.done
+		})));
+		api.deleteQuickNote.mockResolvedValue(null);
 
 		const { container } = mountPortal("/portal");
 		await waitContent(container, "Notas rápidas");
 		expect(container.textContent).toContain("0/280");
+		expect(api.getQuickNotesPage).toHaveBeenCalledWith({ size: 100 });
 
 		const form = container.querySelector(".quick-notes-form");
 		const textarea = form.querySelector("textarea");
@@ -679,11 +706,10 @@ describe("portal Vue app unit tests", () => {
 		expect(container.textContent).toContain("Nota 3");
 		expect(container.textContent).toContain("Nota 2");
 		expect(container.textContent).not.toContain("Nota 1");
-		expect(JSON.parse(localStorage.getItem("medical-manager:quick-notes:doctor"))).toHaveLength(4);
+		expect(api.createQuickNote).toHaveBeenCalledTimes(4);
 
 		clickButtonContaining(container, "Marcar hecha");
-		await flushPortal();
-		expect(JSON.parse(localStorage.getItem("medical-manager:quick-notes:doctor"))[0].done).toBe(true);
+		await waitExpectation(() => expect(api.updateQuickNoteDone).toHaveBeenCalledWith(4, { done: true }));
 
 		clickButtonContaining(container, "Mostrar anteriores");
 		await flushPortal();

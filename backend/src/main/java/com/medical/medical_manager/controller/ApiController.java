@@ -23,6 +23,9 @@ import com.medical.medical_manager.dto.alert.AlertDto;
 import com.medical.medical_manager.dto.patient.PatientDetailsDto;
 import com.medical.medical_manager.dto.patient.PatientSummaryDto;
 import com.medical.medical_manager.dto.professional.ProfessionalSummaryDto;
+import com.medical.medical_manager.dto.quicknote.CreateQuickNoteRequest;
+import com.medical.medical_manager.dto.quicknote.QuickNoteDto;
+import com.medical.medical_manager.dto.quicknote.UpdateQuickNoteDoneRequest;
 import com.medical.medical_manager.dto.user.AuthenticatedUserDto;
 import com.medical.medical_manager.dto.user.UpdatePasswordRequest;
 import com.medical.medical_manager.dto.user.UpdateProfileRequest;
@@ -85,6 +88,15 @@ public class ApiController {
 		@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
 	) {
 		return pageResponse(portalService.getPatientAlerts(username(authentication)), page, size);
+	}
+
+	@GetMapping("/quick-notes")
+	public PageResponse<QuickNoteDto> quickNotes(
+		Authentication authentication,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE) int page,
+		@RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
+	) {
+		return pageResponse(portalService.getQuickNotes(username(authentication)), page, size);
 	}
 
 	@PutMapping("/profiles/me")
@@ -411,6 +423,32 @@ public class ApiController {
 	) {
 		MessageDto message = portalService.createMessage(username(authentication), request);
 		return createdResponse("/messages/" + message.id(), message);
+	}
+
+	@PostMapping("/quick-notes")
+	public ResponseEntity<QuickNoteDto> createQuickNote(
+		Authentication authentication,
+		@Valid @RequestBody CreateQuickNoteRequest request
+	) {
+		QuickNoteDto note = portalService.createQuickNote(username(authentication), request);
+		return createdResponse("/quick-notes/" + note.id(), note);
+	}
+
+	@PutMapping("/quick-notes/{quickNoteId}/done")
+	public QuickNoteDto updateQuickNoteDone(
+		Authentication authentication,
+		@PathVariable Long quickNoteId,
+		@Valid @RequestBody UpdateQuickNoteDoneRequest request
+	) {
+		return portalService.updateQuickNoteDone(username(authentication), quickNoteId, request);
+	}
+
+	@DeleteMapping("/quick-notes/{quickNoteId}")
+	public void deleteQuickNote(
+		Authentication authentication,
+		@PathVariable Long quickNoteId
+	) {
+		portalService.deleteQuickNote(username(authentication), quickNoteId);
 	}
 
 	@PutMapping("/messages/read-status")

@@ -27,7 +27,7 @@ const {
   unreadMessageConversationCount,
   submitQuickNote,
   removeQuickNote,
-  toggleQuickNoteAsDone,
+  setQuickNoteAsDone,
   showOlderQuickNotes,
   showNewerQuickNotes
 } = usePortal();
@@ -249,7 +249,7 @@ function alertClass(item) {
               <div class="line">
                 <strong class="quick-note-date">{{ formatShortDateTime(note.createdAt) }}</strong>
                 <div class="quick-note-actions">
-                  <p-button class="button secondary-button small-button quick-note-done-button" type="button" @click="toggleQuickNoteAsDone(note.id)" unstyled>
+                  <p-button class="button secondary-button small-button quick-note-done-button" type="button" @click="setQuickNoteAsDone(note.id)" unstyled>
                     {{ note.done ? "Reabrir" : "Marcar hecha" }}
                   </p-button>
                   <p-button class="button secondary-button danger-button small-button" type="button" @click="removeQuickNote(note.id)" unstyled>
