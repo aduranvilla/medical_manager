@@ -100,6 +100,10 @@ function actionSuccess(target) {
 function actionError(target) {
   return state.actionTarget === target && state.actionError;
 }
+
+function resetFileInput(event) {
+  event.target.value = "";
+}
 </script>
 
 <template>
@@ -183,7 +187,7 @@ function actionError(target) {
             <span>Documento PDF</span>
             <span class="file-picker-button">
 									Adjuntar PDF
-									<input id="medical-test-document" type="file" accept="application/pdf" @change="selectMedicalTestDocument">
+									<input id="medical-test-document" type="file" accept="application/pdf" @click="resetFileInput" @change="selectMedicalTestDocument">
 								</span>
             <div class="file-selection-row">
               <small class="file-picker-name">
@@ -261,7 +265,7 @@ function actionError(target) {
             <span>Documento PDF</span>
             <span class="file-picker-button">
 									Adjuntar PDF
-									<input id="medical-report-document" type="file" accept="application/pdf" @change="selectMedicalReportDocument">
+									<input id="medical-report-document" type="file" accept="application/pdf" @click="resetFileInput" @change="selectMedicalReportDocument">
 								</span>
             <div class="file-selection-row">
               <small class="file-picker-name">

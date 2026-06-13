@@ -13,6 +13,7 @@ public record UserProfileDto(
 	String bloodType,
 	String allergies,
 	String speciality,
-	String licenseNumber
+	String licenseNumber,
+	boolean hasProfileImage
 ) {
 }

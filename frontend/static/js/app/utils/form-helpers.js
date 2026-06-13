@@ -34,6 +34,7 @@ export function fillProfileForm(form, profile) {
 		"speciality",
 		"licenseNumber"
 	]);
+	form.hasProfileImage = Boolean(profile.hasProfileImage);
 }
 
 export function fillAdminUserForm(form, user) {

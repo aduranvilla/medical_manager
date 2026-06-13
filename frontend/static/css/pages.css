@@ -122,6 +122,38 @@
 	gap: 10px;
 }
 
+.profile-image-panel {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 16px;
+	align-items: center;
+	margin-bottom: 16px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var(--border);
+}
+
+.profile-avatar {
+	width: 104px;
+	height: 104px;
+	font-size: 1.75rem;
+}
+
+.profile-image-form {
+	display: grid;
+	gap: 10px;
+}
+
+.profile-image-form label {
+	display: grid;
+	gap: 6px;
+}
+
+.profile-image-actions {
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
 .patient-overview-grid {
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	align-items: start;

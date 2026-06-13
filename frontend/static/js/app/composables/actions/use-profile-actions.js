@@ -1,7 +1,9 @@
 import { resetFields } from "../../utils/form-helpers.js";
 import {
 	updatePassword,
-	updateProfile
+	updateProfile,
+	deleteProfileImage,
+	uploadProfileImage
 } from "../../services/api.js";
 
 export function useProfileActions(state, {
@@ -43,6 +45,10 @@ export function useProfileActions(state, {
 		]);
 	}
 
+	function resetProfileImageFile() {
+		state.profileForm.imageFile = null;
+	}
+
 	async function submitProfile() {
 		await runSubmit("profile", async function () {
 			const profile = await updateProfile(profilePayload());
@@ -63,8 +69,35 @@ export function useProfileActions(state, {
 		});
 	}
 
+	async function submitProfileImage() {
+		if (!state.profileForm.imageFile) {
+			return;
+		}
+		await runSubmit("profile-image", async function () {
+			await uploadProfileImage(state.profileForm.imageFile);
+
+			resetProfileImageFile();
+			state.profileForm.hasProfileImage = true;
+			state.profileImageVersion = String(Date.now());
+			state.actionSuccess = "Tu foto de perfil se ha actualizado correctamente.";
+		});
+	}
+
+	async function removeProfileImage() {
+		await runSubmit("profile-image", async function () {
+			await deleteProfileImage();
+
+			resetProfileImageFile();
+			state.profileForm.hasProfileImage = false;
+			state.profileImageVersion = String(Date.now());
+			state.actionSuccess = "Tu foto de perfil se ha eliminado correctamente.";
+		});
+	}
+
 	return {
 		submitProfile,
-		submitPassword
+		submitPassword,
+		submitProfileImage,
+		removeProfileImage
 	};
 }

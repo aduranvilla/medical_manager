@@ -7,6 +7,7 @@ import java.util.Map;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 class IdentityAndAdminApiE2ETest extends E2ETestSupport {
 
@@ -64,6 +65,63 @@ class IdentityAndAdminApiE2ETest extends E2ETestSupport {
 				.statusCode(200);
 
 		login(initialTestData.patientUser().getUsername(), newPassword);
+	}
+
+	@Test
+	void shouldManageProfileImagesForAllUserRoles() {
+		InitialTestData initialTestData = createInitialTestData(nextSuffix("profile-image"));
+
+		for (String username : new String[] {
+			initialTestData.patientUser().getUsername(),
+			initialTestData.professionalUser().getUsername(),
+			initialTestData.adminUser().getUsername()
+		}) {
+			authenticated(username)
+			.when()
+					.get("/api/v1/profiles/me")
+			.then()
+					.statusCode(200)
+					.body("hasProfileImage", is(false));
+
+			authenticatedFileUpload(username)
+					.multiPart("file", "avatar.png", samplePngFile(), "image/png")
+			.when()
+					.post("/api/v1/profiles/me/image")
+			.then()
+					.statusCode(201)
+					.body("filename", is("foto-perfil.png"))
+					.body("contentType", is("image/png"));
+
+			authenticated(username)
+			.when()
+					.get("/api/v1/profiles/me")
+			.then()
+					.statusCode(200)
+					.body("hasProfileImage", is(true));
+
+			byte[] downloadedImage = authenticatedFileDownload(username)
+			.when()
+					.get("/api/v1/profiles/me/image")
+			.then()
+					.statusCode(200)
+					.contentType("image/png")
+					.extract()
+					.asByteArray();
+			assertArrayEquals(samplePngFile(), downloadedImage);
+
+			authenticated(username)
+			.when()
+					.delete("/api/v1/profiles/me/image")
+			.then()
+					.statusCode(200);
+
+			authenticated(username)
+			.when()
+					.get("/api/v1/profiles/me")
+			.then()
+					.statusCode(200)
+					.body("hasProfileImage", is(false));
+		}
 	}
 
 	@Test

@@ -9,6 +9,7 @@ import com.medical.medical_manager.model.Professional;
 import com.medical.medical_manager.model.Role;
 import com.medical.medical_manager.model.UserAccount;
 import com.medical.medical_manager.repository.UserAccountRepository;
+import com.medical.medical_manager.repository.UserProfileImageRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,15 +21,18 @@ import static org.springframework.http.HttpStatus.BAD_REQUEST;
 @Transactional(readOnly = true)
 public class ProfileService {
 	private final UserAccountRepository userAccountRepository;
+	private final UserProfileImageRepository profileImageRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final CommonService commonService;
 
 	ProfileService(
 		UserAccountRepository userAccountRepository,
+		UserProfileImageRepository profileImageRepository,
 		PasswordEncoder passwordEncoder,
 		CommonService commonService
 	) {
 		this.userAccountRepository = userAccountRepository;
+		this.profileImageRepository = profileImageRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.commonService = commonService;
 	}
@@ -155,7 +159,8 @@ public class ProfileService {
 			bloodType,
 			allergies,
 			speciality,
-			licenseNumber
+			licenseNumber,
+			profileImageRepository.existsByUserAccountUsername(user.getUsername())
 		);
 	}
 }

@@ -32,6 +32,18 @@ export function formatRole(value) {
 	return value;
 }
 
+export function formatInitials(value, fallback = "US") {
+	const parts = valueOrEmpty(value).trim().split(/\s+/);
+	if (!parts[0]) {
+		return fallback;
+	}
+	let initials = parts[0][0];
+	if (parts.length > 1) {
+		initials += parts[1][0];
+	}
+	return initials.toUpperCase();
+}
+
 export function formatInsurance(value) {
 	return valueOrDefault(value, "Sin seguro registrado");
 }

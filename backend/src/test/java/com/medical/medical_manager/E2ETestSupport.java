@@ -30,6 +30,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Map;
+import java.nio.charset.StandardCharsets;
 import static io.restassured.RestAssured.given;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -258,8 +259,12 @@ abstract class E2ETestSupport {
 			<<>>
 			endobj
 			%%EOF
-			""";
+		""";
 		return pdfContent.getBytes();
+	}
+
+	protected byte[] samplePngFile() {
+		return "imagen de perfil de prueba".getBytes(StandardCharsets.UTF_8);
 	}
 
 	protected record InitialTestData(

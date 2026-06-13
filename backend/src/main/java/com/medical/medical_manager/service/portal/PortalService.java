@@ -26,9 +26,11 @@ import com.medical.medical_manager.dto.quicknote.CreateQuickNoteRequest;
 import com.medical.medical_manager.dto.quicknote.QuickNoteDto;
 import com.medical.medical_manager.dto.quicknote.UpdateQuickNoteDoneRequest;
 import com.medical.medical_manager.dto.user.AuthenticatedUserDto;
+import com.medical.medical_manager.dto.user.ProfileImageDto;
 import com.medical.medical_manager.dto.user.UpdatePasswordRequest;
 import com.medical.medical_manager.dto.user.UpdateProfileRequest;
 import com.medical.medical_manager.dto.user.UserProfileDto;
+import com.medical.medical_manager.service.document.DownloadedProfileImage;
 import com.medical.medical_manager.service.document.DownloadedPdfDocument;
 import com.medical.medical_manager.service.admin.AdminMetricsService;
 import com.medical.medical_manager.service.admin.AdminUserService;
@@ -37,6 +39,7 @@ import com.medical.medical_manager.service.clinical.ClinicalRecordService;
 import com.medical.medical_manager.service.directory.DirectoryService;
 import com.medical.medical_manager.service.document.ClinicalDocumentService;
 import com.medical.medical_manager.service.document.PatientPdfService;
+import com.medical.medical_manager.service.document.ProfileImageService;
 import com.medical.medical_manager.service.identity.IdentityService;
 import com.medical.medical_manager.service.identity.ProfileService;
 import com.medical.medical_manager.service.message.MessagingService;
@@ -59,6 +62,7 @@ public class PortalService {
 	private final AppointmentService appointmentService;
 	private final ClinicalRecordService clinicalRecordService;
 	private final ClinicalDocumentService clinicalDocumentService;
+	private final ProfileImageService profileImageService;
 	private final MessagingService messagingService;
 	private final AlertService alertService;
 	private final PatientPdfService patientPdfService;
@@ -73,6 +77,7 @@ public class PortalService {
 		AppointmentService appointmentService,
 		ClinicalRecordService clinicalRecordService,
 		ClinicalDocumentService clinicalDocumentService,
+		ProfileImageService profileImageService,
 		MessagingService messagingService,
 		AlertService alertService,
 		PatientPdfService patientPdfService,
@@ -86,6 +91,7 @@ public class PortalService {
 		this.appointmentService = appointmentService;
 		this.clinicalRecordService = clinicalRecordService;
 		this.clinicalDocumentService = clinicalDocumentService;
+		this.profileImageService = profileImageService;
 		this.messagingService = messagingService;
 		this.alertService = alertService;
 		this.patientPdfService = patientPdfService;
@@ -109,6 +115,20 @@ public class PortalService {
 	@Transactional
 	public void updatePassword(String username, UpdatePasswordRequest request) {
 		profileService.updatePassword(username, request);
+	}
+
+	@Transactional
+	public ProfileImageDto uploadProfileImage(String username, MultipartFile file) {
+		return profileImageService.uploadProfileImage(username, file);
+	}
+
+	public DownloadedProfileImage downloadProfileImage(String username) {
+		return profileImageService.downloadProfileImage(username);
+	}
+
+	@Transactional
+	public void deleteProfileImage(String username) {
+		profileImageService.deleteProfileImage(username);
 	}
 
 	public List<AdminUserDto> getAdminUsers(String username) {
