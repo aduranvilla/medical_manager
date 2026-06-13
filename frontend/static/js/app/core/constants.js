@@ -6,6 +6,7 @@ export const PAGES = {
 	prescriptions: "prescriptions",
 	medicalResults: "medicalResults",
 	patients: "patients",
+	patientHistory: "patientHistory",
 	patientStatus: "patientStatus",
 	profile: "profile",
 	vaccines: "vaccines",
@@ -13,17 +14,18 @@ export const PAGES = {
 };
 
 export const ROUTES = {
-	adminUsers: "/administracion-usuarios",
+	adminUsers: "/admin",
 	dashboard: "/portal",
-	alerts: "/avisos",
+	alerts: "/alertas",
 	appointments: "/citas",
 	prescriptions: "/recetas",
 	medicalResults: "/resultados-medicos",
 	patients: "/pacientes",
+	patientHistory: "/pacientes/:patientId/historial",
 	patientStatus: "/historial",
 	profile: "/perfil",
 	vaccines: "/vacunas",
-	messages: "/mensajeria"
+	messages: "/mensajes"
 };
 
 export const APPOINTMENT_STATUS_TEXT = {

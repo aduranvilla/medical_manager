@@ -48,7 +48,6 @@ export function createInitialState(currentPage) {
 		quickNotePage: 0,
 		visibleListPages: {},
 		patientSearchQuery: "",
-		hidePatientSearchCard: false,
 		selectedPatientDetails: null,
 		selectedMessageConversation: null,
 		patientOverviewAppointments: [],

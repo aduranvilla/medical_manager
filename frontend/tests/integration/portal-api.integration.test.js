@@ -4,7 +4,13 @@ const apiBase = process.env.FRONTEND_API_BASE;
 const username = process.env.FRONTEND_TEST_USERNAME || "admin";
 const password = process.env.FRONTEND_TEST_PASSWORD || "admin";
 
-const describeWhenApiIsAvailable = apiBase ? describe : describe.skip;
+function describeWithRealApi(name, suite) {
+	if (!apiBase) {
+		describe.skip(name, suite);
+		return;
+	}
+	describe(name, suite);
+}
 
 async function loginAndCaptureSessionCookie() {
 	const loginUrl = new URL("/login", apiBase);
@@ -19,12 +25,12 @@ async function loginAndCaptureSessionCookie() {
 	const setCookie = response.headers.get("set-cookie");
 	const sessionCookie = setCookie?.split(";")[0];
 	if (!sessionCookie) {
-		throw new Error("No se ha recibido la cookie de sesion al iniciar sesion en la API real");
+		throw new Error("No se ha recibido la cookie de sesión al iniciar sesión en la API real");
 	}
 	return sessionCookie;
 }
 
-describeWhenApiIsAvailable("portal API service integration tests", () => {
+describeWithRealApi("portal API service integration tests", () => {
 	let service;
 
 	beforeAll(async () => {
