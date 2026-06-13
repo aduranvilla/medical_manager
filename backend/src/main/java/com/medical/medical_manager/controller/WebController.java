@@ -3,6 +3,7 @@ package com.medical.medical_manager.controller;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
@@ -26,18 +27,23 @@ public class WebController {
 
 	@GetMapping({
 		"/portal",
-		"/administracion-usuarios",
-		"/avisos",
+		"/admin",
+		"/alertas",
 		"/citas",
 		"/recetas",
 		"/resultados-medicos",
 		"/vacunas",
-		"/mensajeria",
+		"/mensajes",
 		"/pacientes",
 		"/historial",
 		"/perfil"
 	})
 	public String portal() {
+		return "portal";
+	}
+
+	@GetMapping("/pacientes/{patientId}/historial")
+	public String patientHistory(@PathVariable Long patientId) {
 		return "portal";
 	}
 }

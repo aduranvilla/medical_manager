@@ -27,7 +27,7 @@ const {
   unreadMessageConversationCount,
   submitQuickNote,
   removeQuickNote,
-  toggleQuickNoteAsDone,
+  setQuickNoteAsDone,
   showOlderQuickNotes,
   showNewerQuickNotes
 } = usePortal();
@@ -76,7 +76,7 @@ function alertClass(item) {
   const severity = item.severity ? item.severity.toLowerCase() : "";
   return [
     severity,
-    { "message-status": item.type === "MENSAJE" }
+    `alert-${item.type.toLowerCase()}`
   ];
 }
 
@@ -249,7 +249,7 @@ function alertClass(item) {
               <div class="line">
                 <strong class="quick-note-date">{{ formatShortDateTime(note.createdAt) }}</strong>
                 <div class="quick-note-actions">
-                  <p-button class="button secondary-button small-button quick-note-done-button" type="button" @click="toggleQuickNoteAsDone(note.id)" unstyled>
+                  <p-button class="button secondary-button small-button quick-note-done-button" type="button" @click="setQuickNoteAsDone(note.id)" unstyled>
                     {{ note.done ? "Reabrir" : "Marcar hecha" }}
                   </p-button>
                   <p-button class="button secondary-button danger-button small-button" type="button" @click="removeQuickNote(note.id)" unstyled>
@@ -298,15 +298,15 @@ function alertClass(item) {
     </div>
     <article class="card card-wide patient-alerts-card" v-if="userIsPatient">
       <div class="card-heading">
-        <h2>Mis avisos</h2>
+        <h2>Mis alertas</h2>
         <div class="patient-detail-actions">
           <p-button class="button secondary-button small-button" type="button" @click="setPage(PAGES.alerts, ROUTES.alerts)" unstyled>
-            Ver todos
+            Ver todas
           </p-button>
           <div class="info-tooltip">
-            <p-button class="info-button" type="button" aria-label="Información sobre Mis avisos" unstyled>i</p-button>
+            <p-button class="info-button" type="button" aria-label="Información sobre Mis alertas" unstyled>i</p-button>
             <div class="tooltip-content" role="tooltip">
-              En esta tarjeta se mostrarán mensajes no leídos, recetas que caducan en los próximos 10 días, citas programadas, futuras citas canceladas y vacunas, pruebas e informes de los últimos 10 días.
+              En esta tarjeta se muestran mensajes no leídos, citas programadas, recetas próximas a caducar, próximas dosis de vacunas, pruebas e informes recientes y citas canceladas.
             </div>
           </div>
         </div>
@@ -322,7 +322,7 @@ function alertClass(item) {
           <div class="meta" v-if="item.professionalName">Doctor: {{ item.professionalName }}</div>
         </li>
       </ul>
-      <p class="empty" v-else>No hay avisos importantes.</p>
+      <p class="empty" v-else>No hay alertas importantes.</p>
     </article>
   </section>
 </template>

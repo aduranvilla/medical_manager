@@ -16,6 +16,17 @@
 	--field-bg: #fbfdff;
 	--focus-ring: rgba(13, 110, 110, 0.12);
 	--shadow-sm: 0 8px 24px rgba(18, 45, 77, 0.05);
+	--badge-neutral-bg: #eef3f8;
+	--badge-neutral-text: #33506e;
+	--success-bg: #e5f8ea;
+	--success-text: #2f7a45;
+	--warning-bg: #fff4d6;
+	--warning-text: #8a5a00;
+	--danger-bg: #ffe8e8;
+	--info-bg: #e7f0ff;
+	--info-text: #245c9f;
+	--alert-message-bg: #efe7ff;
+	--alert-message-text: #6d3ab8;
 }
 
 * {

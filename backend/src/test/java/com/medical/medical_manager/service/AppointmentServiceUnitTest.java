@@ -3,6 +3,7 @@ package com.medical.medical_manager.service;
 import com.medical.medical_manager.service.portal.PortalMapper;
 import com.medical.medical_manager.service.shared.CommonService;
 import com.medical.medical_manager.service.appointment.AppointmentService;
+import com.medical.medical_manager.service.mail.EmailReminderService;
 import com.medical.medical_manager.dto.appointment.AppointmentDto;
 import com.medical.medical_manager.dto.appointment.CreateAppointmentRequest;
 import com.medical.medical_manager.model.Appointment;
@@ -25,7 +26,9 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -37,6 +40,8 @@ class AppointmentServiceUnitTest {
 	private CommonService commonService;
 	@Mock
 	private PortalMapper mapper;
+	@Mock
+	private EmailReminderService emailReminderService;
 
 	@InjectMocks
 	private AppointmentService appointmentService;
@@ -54,7 +59,11 @@ class AppointmentServiceUnitTest {
 		when(commonService.findProfessionalById(20L)).thenReturn(professional);
 		when(appointmentRepository.findPatientAppointmentsInRange(any(), any(), any(), any())).thenReturn(List.of());
 		when(appointmentRepository.findProfessionalAppointmentsInRange(any(), any(), any(), any())).thenReturn(List.of());
-		when(appointmentRepository.save(any(Appointment.class))).thenAnswer(saveCall -> saveCall.getArgument(0));
+		when(appointmentRepository.save(any(Appointment.class))).thenAnswer(saveCall -> {
+			Appointment savedAppointment = saveCall.getArgument(0);
+			savedAppointment.setId(99L);
+			return savedAppointment;
+		});
 		when(mapper.mapAppointmentDto(any(Appointment.class))).thenReturn(expected);
 
 		AppointmentDto result = appointmentService.requestAppointment("patient", new CreateAppointmentRequest(20L, scheduledAt, " Revision ", "   "));
@@ -68,6 +77,14 @@ class AppointmentServiceUnitTest {
 		assertThat(saved.getReason()).isEqualTo("Revision");
 		assertThat(saved.getNotes()).isNull();
 		assertThat(saved.getStatus()).isEqualTo(AppointmentStatus.SCHEDULED);
+		verify(emailReminderService).sendAppointmentConfirmation(
+			eq(99L),
+			eq("Paciente"),
+			eq(patientUser.getEmail()),
+			eq("Doctor"),
+			eq(scheduledAt),
+			eq("Revision")
+		);
 	}
 
 	@Test
@@ -91,6 +108,7 @@ class AppointmentServiceUnitTest {
 		))
 				.isInstanceOf(ResponseStatusException.class)
 				.hasMessageContaining("El profesional ya tiene una cita activa");
+		verify(emailReminderService, never()).sendAppointmentConfirmation(any(), any(), any(), any(), any(), any());
 	}
 
 	@Test
@@ -113,6 +131,7 @@ class AppointmentServiceUnitTest {
 		))
 				.isInstanceOf(ResponseStatusException.class)
 				.hasMessageContaining("No puedes tener más de una cita activa el mismo día");
+		verify(emailReminderService, never()).sendAppointmentConfirmation(any(), any(), any(), any(), any(), any());
 	}
 
 	@Test

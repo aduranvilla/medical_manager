@@ -12,12 +12,10 @@ class AlertsApiE2ETest extends E2ETestSupport {
 		InitialTestData initialTestData = createInitialTestData(nextSuffix("alerts"));
 		String medication = "Amoxicilina " + initialTestData.suffix();
 		String testName = "Radiografia " + initialTestData.suffix();
-		String vaccineName = "Tetano " + initialTestData.suffix();
 		createAppointment(initialTestData, LocalDate.now().atTime(10, 0), "Revision " + initialTestData.suffix(), AppointmentStatus.SCHEDULED);
 		createPrescription(initialTestData, medication);
 		createMedicalReport(initialTestData, "Diagnostico " + initialTestData.suffix());
 		createMedicalTest(initialTestData, testName);
-		createVaccine(initialTestData, vaccineName);
 
 		authenticated(initialTestData.patientUser().getUsername())
 		.when()
@@ -25,7 +23,6 @@ class AlertsApiE2ETest extends E2ETestSupport {
 		.then()
 				.statusCode(200)
 				.body("content.description", hasItem(medication))
-				.body("content.description", hasItem(testName))
-				.body("content.description", hasItem(vaccineName));
+				.body("content.description", hasItem(testName));
 	}
 }

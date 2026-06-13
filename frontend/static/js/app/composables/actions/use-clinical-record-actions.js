@@ -244,10 +244,28 @@ export function useClinicalRecordActions(state, {
 		return {
 			patientId: Number(state.vaccineFilters.patientId),
 			name: state.vaccineForm.name,
-			dose: state.vaccineForm.dose,
+			dose: vaccineDose(),
 			administeredAt: state.vaccineForm.administeredAt,
+			nextDoseAt: vaccineNextDoseAt(),
 			notes: state.vaccineForm.notes
 		};
+	}
+
+	function vaccineDose() {
+		if (state.vaccineForm.singleDose) {
+			return "Dosis única";
+		}
+		if (state.vaccineForm.doseType === "Otra") {
+			return state.vaccineForm.customDose;
+		}
+		return state.vaccineForm.doseType;
+	}
+
+	function vaccineNextDoseAt() {
+		if (state.vaccineForm.singleDose) {
+			return null;
+		}
+		return state.vaccineForm.nextDoseAt || null;
 	}
 
 	async function submitVaccine() {
@@ -256,7 +274,7 @@ export function useClinicalRecordActions(state, {
 			createRecord: createVaccine,
 			buildRequest: vaccineRequest,
 			form: state.vaccineForm,
-			fields: ["name", "dose", "administeredAt", "notes"],
+			fields: ["name", "singleDose", "doseType", "customDose", "administeredAt", "nextDoseAt", "notes"],
 			reload: loadVaccines,
 			successMessage: "La vacuna se ha registrado correctamente."
 		});

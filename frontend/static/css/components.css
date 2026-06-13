@@ -9,6 +9,7 @@
 .card h2 {
 	margin: 0 0 12px;
 	font-size: 1.05rem;
+	overflow-wrap: anywhere;
 }
 
 .card-heading {
@@ -33,10 +34,6 @@
 .portal-action-card .button {
 	width: 190px;
 	min-height: 44px;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	text-align: center;
 }
 
 .professional-dashboard-grid {
@@ -50,40 +47,33 @@
 	row-gap: 10px;
 }
 
-.professional-actions-column {
-	grid-column: 1;
-	grid-row: 1;
+.professional-actions-column,
+.patient-actions-column,
+.professional-side-column,
+.patient-side-column {
 	display: grid;
 	gap: 16px;
 	align-self: start;
 }
 
+.professional-actions-column,
 .patient-actions-column {
 	grid-column: 1;
+	grid-row: 1;
+}
+
+.patient-actions-column {
 	grid-row: 1 / span 2;
-	display: grid;
-	gap: 16px;
-	align-self: start;
 }
 
 .professional-action-card {
 	grid-column: auto;
 }
 
-.professional-side-column {
+.professional-side-column,
+.patient-side-column {
 	grid-column: 2;
 	grid-row: 1;
-	display: grid;
-	gap: 16px;
-	align-self: start;
-}
-
-.professional-calendar-card {
-	align-self: start;
-}
-
-.professional-upcoming-card {
-	align-self: start;
 }
 
 .professional-quick-notes-card {
@@ -108,9 +98,6 @@
 .form.quick-notes-form .button {
 	min-width: 132px;
 	padding: 9px 14px;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
 }
 
 .quick-note-submit-area {
@@ -158,14 +145,14 @@
 	align-items: center;
 	padding: 4px 8px;
 	border-radius: 999px;
-	background: #eef3f8;
-	color: #33506e;
+	background: var(--badge-neutral-bg);
+	color: var(--badge-neutral-text);
 	font-size: 0.8rem;
 }
 
 .quick-note-done-button {
-	border-color: #2f7a45;
-	color: #2f7a45;
+	border-color: var(--success-text);
+	color: var(--success-text);
 }
 
 .quick-note-done {
@@ -195,14 +182,8 @@
 	flex-wrap: wrap;
 }
 
-.patient-side-column {
-	grid-column: 2;
-	grid-row: 1;
-	display: grid;
-	gap: 16px;
-	align-self: start;
-}
-
+.professional-calendar-card,
+.professional-upcoming-card,
 .patient-calendar-card,
 .patient-upcoming-card {
 	align-self: start;
@@ -276,6 +257,21 @@
 	--fc-event-border-color: var(--primary);
 	--fc-event-text-color: #ffffff;
 	font-size: 0.84rem;
+}
+
+.calendar-heading {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 26px;
+	margin-bottom: 8px;
+}
+
+.calendar-heading h2 {
+	margin: 0;
+	color: var(--primary);
+	font-size: 1.05rem;
+	font-weight: 900;
 }
 
 .appointment-full-calendar .fc-toolbar {
@@ -366,7 +362,7 @@
 	border: 1px solid var(--border);
 	border-radius: 10px;
 	padding: 10px 12px;
-	background: #fbfdff;
+	background: var(--field-bg);
 }
 
 .line {
@@ -376,10 +372,16 @@
 	font-size: 0.92rem;
 }
 
+.line strong {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
 .meta {
 	font-size: 0.82rem;
 	color: var(--muted);
 	margin-top: 6px;
+	overflow-wrap: anywhere;
 }
 
 .list-actions {
@@ -406,7 +408,7 @@
 	padding: 3px;
 	border: 1px solid var(--border);
 	border-radius: 10px;
-	background: #eef3f8;
+	background: var(--badge-neutral-bg);
 }
 
 .book-pagination-page {
@@ -435,32 +437,33 @@
 }
 
 .status {
+	flex: 0 0 auto;
 	font-size: 0.75rem;
 	padding: 3px 8px;
 	border-radius: 999px;
-	background: #eef3f8;
-	color: #33506e;
+	background: var(--badge-neutral-bg);
+	color: var(--badge-neutral-text);
 	font-weight: 700;
 }
 
-.status.canceled {
-	background: #ffe8e8;
+.status.canceled,
+.status.danger,
+.status.alert-cancelada,
+.status.prescription-expired {
+	background: var(--danger-bg);
 	color: var(--danger);
 }
 
-.status.completed {
-	background: #e5f8ea;
-	color: #2f7a45;
+.status.completed,
+.status.prescription-current {
+	background: var(--success-bg);
+	color: var(--success-text);
 }
 
-.status.warning {
-	background: #fff4d6;
-	color: #8a5a00;
-}
-
-.status.danger {
-	background: #ffe8e8;
-	color: var(--danger);
+.status.warning,
+.status.alert-receta {
+	background: var(--warning-bg);
+	color: var(--warning-text);
 }
 
 .status.info {
@@ -468,24 +471,34 @@
 	color: var(--primary);
 }
 
-.status.message-status {
-	background: #efe7ff;
-	color: #6d3ab8;
+.status.alert-mensaje {
+	background: var(--alert-message-bg);
+	color: var(--alert-message-text);
 }
 
-.status.prescription-current {
-	background: #e5f8ea;
-	color: #2f7a45;
+.status.alert-cita {
+	background: #e1f3f1;
+	color: #17645d;
+}
+
+.status.alert-vacuna {
+	background: var(--info-bg);
+	color: var(--info-text);
+}
+
+.status.alert-prueba {
+	background: #eaf7df;
+	color: #3f6f1f;
+}
+
+.status.alert-informe {
+	background: #f4e8dd;
+	color: #80532d;
 }
 
 .status.prescription-chronic {
-	background: #e7f0ff;
-	color: #245c9f;
-}
-
-.status.prescription-expired {
-	background: #ffe8e8;
-	color: var(--danger);
+	background: var(--info-bg);
+	color: var(--info-text);
 }
 
 .button {
@@ -494,9 +507,15 @@
 	padding: 12px 16px;
 	background: var(--primary);
 	color: #ffffff;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
 	font: inherit;
 	font-weight: 700;
+	text-align: center;
 	cursor: pointer;
+	max-width: 100%;
 }
 
 .button:disabled {
@@ -544,19 +563,19 @@
 .form-feedback {
 	padding: 10px 12px;
 	border-radius: 10px;
-	background: #e5f8ea;
-	color: #2f7a45;
+	background: var(--success-bg);
+	color: var(--success-text);
 	font-size: 0.9rem;
 }
 
 .form-feedback.error {
-	background: #ffe8e8;
+	background: var(--danger-bg);
 	color: var(--danger);
 }
 
 .form-feedback.warning {
-	background: #fff4d6;
-	color: #8a5a00;
+	background: var(--warning-bg);
+	color: var(--warning-text);
 }
 
 .confirm-backdrop {
@@ -594,7 +613,7 @@
 }
 
 .confirm-dialog-danger .confirm-icon {
-	background: #ffe8e8;
+	background: var(--danger-bg);
 	color: var(--danger);
 }
 

@@ -10,6 +10,7 @@ public record VaccineDto(
 	String name,
 	String dose,
 	LocalDate administeredAt,
+	LocalDate nextDoseAt,
 	String notes,
 	LocalDateTime createdAt
 ) {

@@ -2,7 +2,6 @@ package com.medical.medical_manager.service.clinical;
 
 import com.medical.medical_manager.service.portal.PortalMapper;
 import com.medical.medical_manager.service.shared.CommonService;
-import com.medical.medical_manager.dto.clinical.ClinicalDocumentDto;
 import com.medical.medical_manager.dto.clinical.CreateMedicalReportRequest;
 import com.medical.medical_manager.dto.clinical.CreateMedicalTestRequest;
 import com.medical.medical_manager.dto.clinical.CreatePrescriptionRequest;
@@ -12,24 +11,18 @@ import com.medical.medical_manager.dto.clinical.MedicalTestDto;
 import com.medical.medical_manager.dto.clinical.PrescriptionDto;
 import com.medical.medical_manager.dto.clinical.VaccineDto;
 import com.medical.medical_manager.exception.ResourceNotFoundException;
-import com.medical.medical_manager.model.ClinicalDocument;
 import com.medical.medical_manager.model.MedicalReport;
 import com.medical.medical_manager.model.MedicalTest;
 import com.medical.medical_manager.model.Patient;
 import com.medical.medical_manager.model.Professional;
 import com.medical.medical_manager.model.Prescription;
 import com.medical.medical_manager.model.Vaccine;
-import com.medical.medical_manager.repository.ClinicalDocumentRepository;
 import com.medical.medical_manager.repository.MedicalReportRepository;
 import com.medical.medical_manager.repository.MedicalTestRepository;
 import com.medical.medical_manager.repository.PrescriptionRepository;
 import com.medical.medical_manager.repository.VaccineRepository;
-import com.medical.medical_manager.service.document.DownloadedClinicalDocument;
-import com.medical.medical_manager.service.document.ClinicalDocumentFileService;
-import com.medical.medical_manager.service.document.ClinicalDocumentFileService.UploadedClinicalDocument;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -44,33 +37,27 @@ public class ClinicalRecordService {
 	private final PrescriptionRepository prescriptionRepository;
 	private final MedicalReportRepository medicalReportRepository;
 	private final MedicalTestRepository medicalTestRepository;
-	private final ClinicalDocumentRepository documentRepository;
 	private final VaccineRepository vaccineRepository;
 	private final ClinicalRecordAccessPolicy accessPolicy;
 	private final CommonService commonService;
 	private final PortalMapper mapper;
-	private final ClinicalDocumentFileService documentFileService;
 
 	ClinicalRecordService(
 		PrescriptionRepository prescriptionRepository,
 		MedicalReportRepository medicalReportRepository,
 		MedicalTestRepository medicalTestRepository,
-		ClinicalDocumentRepository documentRepository,
 		VaccineRepository vaccineRepository,
 		ClinicalRecordAccessPolicy accessPolicy,
 		CommonService commonService,
-		PortalMapper mapper,
-		ClinicalDocumentFileService documentFileService
+		PortalMapper mapper
 	) {
 		this.prescriptionRepository = prescriptionRepository;
 		this.medicalReportRepository = medicalReportRepository;
 		this.medicalTestRepository = medicalTestRepository;
-		this.documentRepository = documentRepository;
 		this.vaccineRepository = vaccineRepository;
 		this.accessPolicy = accessPolicy;
 		this.commonService = commonService;
 		this.mapper = mapper;
-		this.documentFileService = documentFileService;
 	}
 
 	public List<PrescriptionDto> getPrescriptions(String username, Long patientId) {
@@ -119,66 +106,6 @@ public class ClinicalRecordService {
 		MedicalTest medicalTest = findMedicalTestById(medicalTestId);
 		accessPolicy.checkCanAccessClinicalRecord(accessPolicy.currentUser(username), medicalTest.getPatient().getId(), medicalTest.getProfessional().getId(), "consultar una prueba médica");
 		return mapper.mapMedicalTestDto(medicalTest);
-	}
-
-	@Transactional
-	public ClinicalDocumentDto uploadMedicalReportDocument(String username, Long medicalReportId, MultipartFile file) {
-		CurrentUserContext currentUser = accessPolicy.currentUser(username);
-		accessPolicy.checkIsProfessional(currentUser, "Solo un profesional puede adjuntar documentos a informes médicos");
-		MedicalReport report = findMedicalReportById(medicalReportId);
-		accessPolicy.checkCanAccessClinicalRecord(currentUser, report.getPatient().getId(), report.getProfessional().getId(), "adjuntar documentos a un informe médico");
-		if (documentRepository.existsByMedicalReportId(medicalReportId)) {
-			throw new ResponseStatusException(BAD_REQUEST, "El informe médico ya tiene un documento adjunto");
-		}
-		UploadedClinicalDocument uploadedDocument = documentFileService.preparePdf(file);
-
-		ClinicalDocument document = new ClinicalDocument();
-		document.setMedicalReport(report);
-		document.setUploadedBy(currentUser.user());
-		document.setOriginalFilename(uploadedDocument.originalFilename());
-		document.setContentType(uploadedDocument.contentType());
-		document.setSizeBytes(uploadedDocument.sizeBytes());
-		document.setContent(uploadedDocument.content());
-		document.setUploadedAt(LocalDateTime.now());
-		return mapClinicalDocumentDto(documentRepository.save(document));
-	}
-
-	@Transactional
-	public ClinicalDocumentDto uploadMedicalTestDocument(String username, Long medicalTestId, MultipartFile file) {
-		CurrentUserContext currentUser = accessPolicy.currentUser(username);
-		accessPolicy.checkIsProfessional(currentUser, "Solo un profesional puede adjuntar documentos a pruebas médicas");
-		MedicalTest medicalTest = findMedicalTestById(medicalTestId);
-		accessPolicy.checkCanAccessClinicalRecord(currentUser, medicalTest.getPatient().getId(), medicalTest.getProfessional().getId(), "adjuntar documentos a una prueba médica");
-		if (documentRepository.existsByMedicalTestId(medicalTestId)) {
-			throw new ResponseStatusException(BAD_REQUEST, "La prueba médica ya tiene un documento adjunto");
-		}
-		UploadedClinicalDocument uploadedDocument = documentFileService.preparePdf(file);
-
-		ClinicalDocument document = new ClinicalDocument();
-		document.setMedicalTest(medicalTest);
-		document.setUploadedBy(currentUser.user());
-		document.setOriginalFilename(uploadedDocument.originalFilename());
-		document.setContentType(uploadedDocument.contentType());
-		document.setSizeBytes(uploadedDocument.sizeBytes());
-		document.setContent(uploadedDocument.content());
-		document.setUploadedAt(LocalDateTime.now());
-		return mapClinicalDocumentDto(documentRepository.save(document));
-	}
-
-	public DownloadedClinicalDocument downloadMedicalReportDocument(String username, Long medicalReportId) {
-		CurrentUserContext currentUser = accessPolicy.currentUser(username);
-		MedicalReport report = findMedicalReportById(medicalReportId);
-		accessPolicy.checkCanAccessClinicalRecord(currentUser, report.getPatient().getId(), report.getProfessional().getId(), "descargar el documento de un informe médico");
-		ClinicalDocument document = findDocumentByMedicalReportId(medicalReportId);
-		return new DownloadedClinicalDocument(document.getOriginalFilename(), documentFileService.readContent(document));
-	}
-
-	public DownloadedClinicalDocument downloadMedicalTestDocument(String username, Long medicalTestId) {
-		CurrentUserContext currentUser = accessPolicy.currentUser(username);
-		MedicalTest medicalTest = findMedicalTestById(medicalTestId);
-		accessPolicy.checkCanAccessClinicalRecord(currentUser, medicalTest.getPatient().getId(), medicalTest.getProfessional().getId(), "descargar el documento de una prueba médica");
-		ClinicalDocument document = findDocumentByMedicalTestId(medicalTestId);
-		return new DownloadedClinicalDocument(document.getOriginalFilename(), documentFileService.readContent(document));
 	}
 
 	public List<VaccineDto> getVaccines(String username, Long patientId) {
@@ -280,6 +207,9 @@ public class ClinicalRecordService {
 		CurrentUserContext currentUser = accessPolicy.currentUser(username);
 		Professional professional = accessPolicy.checkIsProfessional(currentUser, "Solo un profesional puede registrar vacunas");
 		Patient patient = accessPolicy.findPatientById(request.patientId());
+		if (request.nextDoseAt() != null && !request.nextDoseAt().isAfter(request.administeredAt())) {
+			throw new ResponseStatusException(BAD_REQUEST, "La próxima dosis debe ser posterior a la fecha de administración");
+		}
 
 		Vaccine vaccine = new Vaccine();
 		vaccine.setPatient(patient);
@@ -287,6 +217,7 @@ public class ClinicalRecordService {
 		vaccine.setName(request.name().trim());
 		vaccine.setDose(commonService.trimToNull(request.dose()));
 		vaccine.setAdministeredAt(request.administeredAt());
+		vaccine.setNextDoseAt(request.nextDoseAt());
 		vaccine.setNotes(commonService.trimToNull(request.notes()));
 		vaccine.setCreatedAt(LocalDateTime.now());
 
@@ -357,22 +288,6 @@ public class ClinicalRecordService {
 		return List.of();
 	}
 
-	private ClinicalDocument findDocumentByMedicalReportId(Long medicalReportId) {
-		Optional<ClinicalDocument> document = documentRepository.findByMedicalReportId(medicalReportId);
-		if (document.isEmpty()) {
-			throw new ResourceNotFoundException("Documento adjunto no encontrado para informe médico: " + medicalReportId);
-		}
-		return document.get();
-	}
-
-	private ClinicalDocument findDocumentByMedicalTestId(Long medicalTestId) {
-		Optional<ClinicalDocument> document = documentRepository.findByMedicalTestId(medicalTestId);
-		if (document.isEmpty()) {
-			throw new ResourceNotFoundException("Documento adjunto no encontrado para prueba médica: " + medicalTestId);
-		}
-		return document.get();
-	}
-
 	private Prescription findPrescriptionById(Long prescriptionId) {
 		Optional<Prescription> prescription = prescriptionRepository.findById(prescriptionId);
 		if (prescription.isEmpty()) {
@@ -403,15 +318,6 @@ public class ClinicalRecordService {
 			throw new ResourceNotFoundException("Vacuna no encontrada: " + vaccineId);
 		}
 		return vaccine.get();
-	}
-
-	private ClinicalDocumentDto mapClinicalDocumentDto(ClinicalDocument document) {
-		return new ClinicalDocumentDto(
-			document.getId(),
-			document.getOriginalFilename(),
-			document.getSizeBytes(),
-			document.getUploadedAt()
-		);
 	}
 
 }

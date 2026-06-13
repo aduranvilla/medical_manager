@@ -1,6 +1,6 @@
 package com.medical.medical_manager.service.document;
 
-public record DownloadedClinicalDocument(
+public record DownloadedPdfDocument(
 	String filename,
 	byte[] content
 ) {

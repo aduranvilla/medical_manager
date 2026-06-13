@@ -17,6 +17,7 @@ import com.medical.medical_manager.repository.MessageRepository;
 import com.medical.medical_manager.repository.PatientRepository;
 import com.medical.medical_manager.repository.PrescriptionRepository;
 import com.medical.medical_manager.repository.ProfessionalRepository;
+import com.medical.medical_manager.repository.QuickNoteRepository;
 import com.medical.medical_manager.repository.UserAccountRepository;
 import com.medical.medical_manager.repository.VaccineRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -40,6 +41,7 @@ public class AdminUserService {
 	private final MessageRepository messageRepository;
 	private final PrescriptionRepository prescriptionRepository;
 	private final VaccineRepository vaccineRepository;
+	private final QuickNoteRepository quickNoteRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final CommonService commonService;
 	private final PortalMapper mapper;
@@ -54,6 +56,7 @@ public class AdminUserService {
 		MessageRepository messageRepository,
 		PrescriptionRepository prescriptionRepository,
 		VaccineRepository vaccineRepository,
+		QuickNoteRepository quickNoteRepository,
 		PasswordEncoder passwordEncoder,
 		CommonService commonService,
 		PortalMapper mapper
@@ -67,6 +70,7 @@ public class AdminUserService {
 		this.messageRepository = messageRepository;
 		this.prescriptionRepository = prescriptionRepository;
 		this.vaccineRepository = vaccineRepository;
+		this.quickNoteRepository = quickNoteRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.commonService = commonService;
 		this.mapper = mapper;
@@ -228,6 +232,7 @@ public class AdminUserService {
 		medicalReportRepository.deleteByProfessionalId(professionalId);
 		medicalTestRepository.deleteByProfessionalId(professionalId);
 		vaccineRepository.deleteByProfessionalId(professionalId);
+		quickNoteRepository.deleteByProfessionalId(professionalId);
 		professionalRepository.delete(professional);
 	}
 

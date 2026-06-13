@@ -131,7 +131,6 @@ function resetMessageState(state) {
 
 function resetPatientOverviewState(state) {
 	state.patientSearchQuery = "";
-	state.hidePatientSearchCard = false;
 	state.selectedPatientDetails = null;
 	state.patientOverviewAppointments = [];
 	state.patientOverviewPrescriptions = [];

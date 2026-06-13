@@ -48,7 +48,6 @@ export function createInitialState(currentPage) {
 		quickNotePage: 0,
 		visibleListPages: {},
 		patientSearchQuery: "",
-		hidePatientSearchCard: false,
 		selectedPatientDetails: null,
 		selectedMessageConversation: null,
 		patientOverviewAppointments: [],
@@ -139,8 +138,11 @@ export function createInitialState(currentPage) {
 		medicalResultActiveTab: "tests",
 		vaccineForm: {
 			name: "",
-			dose: "",
+			singleDose: false,
+			doseType: "",
+			customDose: "",
 			administeredAt: "",
+			nextDoseAt: "",
 			notes: ""
 		},
 		vaccineFilters: {

@@ -111,13 +111,14 @@ class PortalServiceIntegrationTest {
 		);
 		VaccineDto vaccine = portalService.createVaccine(
 			initialTestData.professionalUser().getUsername(),
-			new CreateVaccineRequest(initialTestData.patient().getId(), vaccineName, "Primera dosis", LocalDate.now(), "Sin incidencias")
+			new CreateVaccineRequest(initialTestData.patient().getId(), vaccineName, "Primera dosis", LocalDate.now(), LocalDate.now().plusMonths(6), "Sin incidencias")
 		);
 
 		assertThat(prescription.medication()).isEqualTo(medication);
 		assertThat(report.diagnosis()).isEqualTo(diagnosis);
 		assertThat(medicalTest.testName()).isEqualTo(testName);
 		assertThat(vaccine.name()).isEqualTo(vaccineName);
+		assertThat(vaccine.nextDoseAt()).isEqualTo(LocalDate.now().plusMonths(6));
 		List<PrescriptionDto> prescriptions = portalService.getPrescriptions(initialTestData.patientUser().getUsername(), null);
 		List<String> prescriptionMedications = new ArrayList<>();
 		for (PrescriptionDto savedPrescription : prescriptions) {

@@ -37,6 +37,9 @@ public class Vaccine {
 	@Column(name = "administered_at", nullable = false)
 	private LocalDate administeredAt;
 
+	@Column(name = "next_dose_at")
+	private LocalDate nextDoseAt;
+
 	@Column(length = 1200)
 	private String notes;
 
@@ -89,6 +92,14 @@ public class Vaccine {
 
 	public void setAdministeredAt(LocalDate administeredAt) {
 		this.administeredAt = administeredAt;
+	}
+
+	public LocalDate getNextDoseAt() {
+		return nextDoseAt;
+	}
+
+	public void setNextDoseAt(LocalDate nextDoseAt) {
+		this.nextDoseAt = nextDoseAt;
 	}
 
 	public String getNotes() {
