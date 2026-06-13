@@ -21,7 +21,7 @@ const visibleAlerts = computed(function () {
   return visibleItems("alerts", state.alerts);
 });
 
-const alertHelpText = "En esta tarjeta se muestran los mensajes no leídos, recetas próximas a caducar, citas programadas, citas canceladas y actividad clínica reciente.";
+const alertHelpText = "En esta tarjeta se muestran mensajes no leídos, citas programadas, recetas próximas a caducar, próximas dosis de vacunas, pruebas e informes recientes y citas canceladas.";
 
 function alertKey(item) {
   return item.type + item.date + item.title;
@@ -30,7 +30,7 @@ function alertKey(item) {
 function alertClass(item) {
   return [
     item.severity.toLowerCase(),
-    { "message-status": item.type === "MENSAJE" }
+    `alert-${item.type.toLowerCase()}`
   ];
 }
 
@@ -41,9 +41,9 @@ function alertClass(item) {
   <section class="grid profile-page-grid" v-if="pageIsVisible">
     <article class="card">
       <div class="card-heading">
-        <h2>Mis avisos</h2>
+        <h2>Mis alertas</h2>
         <div class="info-tooltip">
-          <p-button class="info-button" type="button" aria-label="Información sobre Mis avisos" unstyled>i</p-button>
+          <p-button class="info-button" type="button" aria-label="Información sobre Mis alertas" unstyled>i</p-button>
           <div class="tooltip-content" role="tooltip">{{ alertHelpText }}</div>
         </div>
       </div>
@@ -59,7 +59,7 @@ function alertClass(item) {
         </li>
       </ul>
       <MoreResultsButton list-key="alerts" :records="state.alerts" />
-      <p class="empty" v-if="!state.alerts.length">No hay avisos importantes.</p>
+      <p class="empty" v-if="!state.alerts.length">No hay alertas importantes.</p>
     </article>
   </section>
 </template>

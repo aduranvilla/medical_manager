@@ -20,9 +20,9 @@ public interface VaccineRepository extends JpaRepository<Vaccine, Long> {
 	);
 
 	@Query("select vaccine from Vaccine vaccine "
-		+ "where vaccine.patient.id = :patientId and vaccine.administeredAt between :start and :end "
-		+ "order by vaccine.administeredAt desc")
-	List<Vaccine> findPatientVaccinesAdministeredBetween(
+		+ "where vaccine.patient.id = :patientId and vaccine.nextDoseAt between :start and :end "
+		+ "order by vaccine.nextDoseAt asc")
+	List<Vaccine> findPatientVaccinesWithNextDoseBetween(
 		@Param("patientId") Long patientId,
 		@Param("start") LocalDate start,
 		@Param("end") LocalDate end

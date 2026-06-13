@@ -61,14 +61,10 @@
 	padding: 4px;
 	border: 1px solid var(--border);
 	border-radius: 10px;
-	background: #eef3f8;
+	background: var(--badge-neutral-bg);
 }
 
-.medical-results-selection-message {
-	grid-column: 1 / -1;
-	margin: 0;
-}
-
+.medical-results-selection-message,
 .professional-selection-message {
 	grid-column: 1 / -1;
 	margin: 0;
@@ -149,17 +145,6 @@
 	gap: 10px;
 }
 
-.patient-metrics-card,
-.patient-chart-card {
-	grid-column: 1 / -1;
-}
-
-.patient-metric-strip {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 12px;
-}
-
 .patient-detail-actions {
 	display: flex;
 	align-items: center;
@@ -214,15 +199,26 @@
 	align-items: start;
 }
 
+.patient-metrics-card,
+.patient-chart-card,
 .admin-metrics-card,
-.admin-metrics-error {
+.admin-metrics-error,
+.admin-user-create-card {
 	grid-column: 1 / -1;
 }
 
+.patient-metric-strip,
 .admin-metric-strip {
 	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
 	gap: 12px;
+}
+
+.patient-metric-strip {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.admin-metric-strip {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .admin-metric-tile {
@@ -261,10 +257,6 @@
 
 .admin-chart-frame {
 	height: 250px;
-}
-
-.admin-user-create-card {
-	grid-column: 1 / -1;
 }
 
 .admin-user-create-form {
@@ -341,9 +333,6 @@
 	gap: 5px 8px;
 	width: 100%;
 	padding: 10px 12px;
-	border: 1px solid var(--border);
-	border-radius: 10px;
-	background: #fbfdff;
 	color: var(--text);
 	font: inherit;
 	text-align: left;
@@ -385,25 +374,27 @@
 	margin-bottom: 14px;
 	padding: 12px;
 	overflow-y: auto;
-	border: 1px solid var(--border);
-	border-radius: 10px;
-	background: #fbfdff;
 }
 
 .message-loading {
 	margin-bottom: 14px;
 	padding: 12px;
+	color: var(--muted);
+}
+
+.message-conversation-button,
+.message-list,
+.message-loading,
+.message-bubble,
+.profile-detail {
 	border: 1px solid var(--border);
 	border-radius: 10px;
-	color: var(--muted);
-	background: #fbfdff;
+	background: var(--field-bg);
 }
 
 .message-bubble {
 	width: min(82%, 560px);
 	padding: 10px 12px;
-	border: 1px solid var(--border);
-	border-radius: 10px;
 	background: var(--surface);
 }
 
@@ -441,10 +432,7 @@
 .profile-detail {
 	display: grid;
 	gap: 4px;
-	border: 1px solid var(--border);
-	border-radius: 10px;
 	padding: 10px 12px;
-	background: #fbfdff;
 }
 
 .profile-detail span {

@@ -72,13 +72,13 @@
 	margin-bottom: 12px;
 	padding: 10px 12px;
 	border-radius: 10px;
-	background: #e5f8ea;
-	color: #2f7a45;
+	background: var(--success-bg);
+	color: var(--success-text);
 	font-size: 0.9rem;
 }
 
 .login-message.error {
-	background: #ffe8e8;
+	background: var(--danger-bg);
 	color: var(--danger);
 }
 
@@ -112,9 +112,6 @@
 }
 
 .error-actions .button {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
 	text-decoration: none;
 }
 

@@ -136,7 +136,6 @@ class PortalUiE2ETest extends E2ETestSupport {
 		openPortalPage("/alertas");
 		waitForText(clinicalData.medication());
 		waitForText(clinicalData.testName());
-		waitForText(clinicalData.vaccineName());
 	}
 
 	private UiClinicalData createUiClinicalData(InitialTestData initialTestData, String label, UserAccount messageSender, UserAccount messageRecipient) {

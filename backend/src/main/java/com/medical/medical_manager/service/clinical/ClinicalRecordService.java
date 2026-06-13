@@ -207,6 +207,9 @@ public class ClinicalRecordService {
 		CurrentUserContext currentUser = accessPolicy.currentUser(username);
 		Professional professional = accessPolicy.checkIsProfessional(currentUser, "Solo un profesional puede registrar vacunas");
 		Patient patient = accessPolicy.findPatientById(request.patientId());
+		if (request.nextDoseAt() != null && !request.nextDoseAt().isAfter(request.administeredAt())) {
+			throw new ResponseStatusException(BAD_REQUEST, "La proxima dosis debe ser posterior a la fecha de administracion");
+		}
 
 		Vaccine vaccine = new Vaccine();
 		vaccine.setPatient(patient);
@@ -214,6 +217,7 @@ public class ClinicalRecordService {
 		vaccine.setName(request.name().trim());
 		vaccine.setDose(commonService.trimToNull(request.dose()));
 		vaccine.setAdministeredAt(request.administeredAt());
+		vaccine.setNextDoseAt(request.nextDoseAt());
 		vaccine.setNotes(commonService.trimToNull(request.notes()));
 		vaccine.setCreatedAt(LocalDateTime.now());
 

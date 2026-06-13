@@ -138,8 +138,11 @@ export function createInitialState(currentPage) {
 		medicalResultActiveTab: "tests",
 		vaccineForm: {
 			name: "",
-			dose: "",
+			singleDose: false,
+			doseType: "",
+			customDose: "",
 			administeredAt: "",
+			nextDoseAt: "",
 			notes: ""
 		},
 		vaccineFilters: {

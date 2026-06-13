@@ -39,6 +39,7 @@ public class AlertService {
 	private static final String ALERT_TYPE_VACCINE = "VACUNA";
 	private static final int PRESCRIPTION_EXPIRING_DAYS = 10;
 	private static final int RECENT_ALERT_DAYS = 10;
+	private static final int NEXT_DOSE_ALERT_DAYS = 10;
 
 	private final AppointmentRepository appointmentRepository;
 	private final PrescriptionRepository prescriptionRepository;
@@ -183,20 +184,20 @@ public class AlertService {
 	}
 
 	private void addPatientVaccineAlerts(List<AlertDto> alerts, Long patientId, LocalDate today) {
-		List<Vaccine> vaccines = vaccineRepository.findPatientVaccinesAdministeredBetween(
+		List<Vaccine> nextVaccines = vaccineRepository.findPatientVaccinesWithNextDoseBetween(
 			patientId,
-			today.minusDays(RECENT_ALERT_DAYS),
-			today
+			today,
+			today.plusDays(NEXT_DOSE_ALERT_DAYS)
 		);
-		for (Vaccine vaccine : vaccines) {
+		for (Vaccine vaccine : nextVaccines) {
 			alerts.add(new AlertDto(
 				ALERT_TYPE_VACCINE,
-				"Vacuna suministrada",
+				"Próxima dosis",
 				vaccine.getName(),
 				vaccine.getProfessional().getUserAccount().getFullName(),
 				null,
-				vaccine.getAdministeredAt().atStartOfDay(),
-				"INFO"
+				vaccine.getNextDoseAt().atStartOfDay(),
+				"WARNING"
 			));
 		}
 	}
@@ -268,7 +269,7 @@ public class AlertService {
 		if (ALERT_TYPE_PRESCRIPTION.equals(type)) {
 			return 2;
 		}
-		if (ALERT_TYPE_CANCELED.equals(type)) {
+		if (ALERT_TYPE_VACCINE.equals(type)) {
 			return 3;
 		}
 		if (ALERT_TYPE_TEST.equals(type)) {
@@ -277,7 +278,7 @@ public class AlertService {
 		if (ALERT_TYPE_REPORT.equals(type)) {
 			return 5;
 		}
-		if (ALERT_TYPE_VACCINE.equals(type)) {
+		if (ALERT_TYPE_CANCELED.equals(type)) {
 			return 6;
 		}
 		return 7;

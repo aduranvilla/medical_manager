@@ -379,6 +379,7 @@ const emptyAccessTitle = computed(function () {
             </div>
             <div class="meta">Fecha: {{ formatDate(item.administeredAt) }}</div>
             <div class="meta" v-if="item.dose">Dosis: {{ item.dose }}</div>
+            <div class="meta" v-if="item.nextDoseAt">Próxima dosis: {{ formatDate(item.nextDoseAt) }}</div>
             <div class="meta" v-if="item.notes">{{ item.notes }}</div>
             <div class="meta" v-if="patientHistoryView && item.professionalName">Profesional: {{ item.professionalName }}</div>
           </li>
