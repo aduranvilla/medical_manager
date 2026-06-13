@@ -253,13 +253,8 @@ abstract class E2ETestSupport {
 	}
 
 	protected byte[] samplePdfFile() {
-		String pdfContent = """
-			%PDF-1.4
-			1 0 obj
-			<<>>
-			endobj
-			%%EOF
-		""";
+		String pdfContent = "%PDF Archivo PDF de prueba\n"
+			+ "Contenido usado para comprobar la subida y descarga.\n";
 		return pdfContent.getBytes();
 	}
 
