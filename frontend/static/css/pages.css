@@ -429,6 +429,14 @@
 	grid-template-columns: 1fr;
 }
 
+.message-compose-meta {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: -6px;
+	color: var(--muted);
+	font-size: 0.78rem;
+}
+
 .profile-detail {
 	display: grid;
 	gap: 4px;
