@@ -155,14 +155,6 @@ const summaryCounts = computed(function () {
   };
 });
 
-const backPage = computed(function () {
-  return PAGES.dashboard;
-});
-
-const backRoute = computed(function () {
-  return ROUTES.dashboard;
-});
-
 const historyTitle = computed(function () {
   if (patientOverviewView.value && selectedPatient.value) {
     return selectedPatient.value.fullName;
@@ -180,7 +172,7 @@ const emptyAccessTitle = computed(function () {
 
 <template>
   <div class="page-actions" v-if="pageIsVisible">
-    <p-button class="button secondary-button" type="button" @click="setPage(backPage, backRoute)" unstyled>
+    <p-button class="button secondary-button" type="button" @click="setPage(PAGES.dashboard, ROUTES.dashboard)" unstyled>
       Volver al portal
     </p-button>
     <p-button

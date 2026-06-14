@@ -9,6 +9,10 @@ const {
   formatPatientSummary,
   formatProfessionalSummary,
   formatDate,
+  currentInputDateTime,
+  actionSuccess,
+  actionError,
+  isSubmittingAction,
   setPage,
   isPatient,
   isProfessional,
@@ -72,11 +76,11 @@ const visibleMedicalReports = computed(function () {
 });
 
 const savingMedicalTest = computed(function () {
-  return state.submitting && state.actionTarget === "medicalTest";
+  return isSubmittingAction("medicalTest");
 });
 
 const savingMedicalReport = computed(function () {
-  return state.submitting && state.actionTarget === "medicalReport";
+  return isSubmittingAction("medicalReport");
 });
 
 const medicalTestSubmitLabel = computed(function () {
@@ -92,20 +96,6 @@ const medicalReportSubmitLabel = computed(function () {
   }
   return "Crear informe médico";
 });
-
-const currentDateTime = computed(function () {
-  const now = new Date();
-  const timezoneOffset = now.getTimezoneOffset() * 60000;
-  return new Date(now.getTime() - timezoneOffset).toISOString().slice(0, 16);
-});
-
-function actionSuccess(target) {
-  return state.actionTarget === target && state.actionSuccess;
-}
-
-function actionError(target) {
-  return state.actionTarget === target && state.actionError;
-}
 
 function resetFileInput(event) {
   event.target.value = "";
@@ -175,7 +165,7 @@ function resetFileInput(event) {
           </label>
           <label>
             <span>Fecha y hora</span>
-            <input v-model="state.medicalTestForm.performedAt" type="datetime-local" :max="currentDateTime" required>
+            <input v-model="state.medicalTestForm.performedAt" type="datetime-local" :max="currentInputDateTime()" required>
           </label>
           <label class="medical-test-name-field">
             <span>Nombre de la prueba</span>

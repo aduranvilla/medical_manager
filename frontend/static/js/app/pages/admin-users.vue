@@ -10,6 +10,9 @@ const {
   loadAdminPanel,
   orderedAdminUsers,
   visibleItems,
+  actionSuccess,
+  actionError,
+  isSubmittingAction,
   editAdminUser,
   cancelAdminUserEdit,
   submitAdminUserUpdate,
@@ -30,11 +33,11 @@ const visibleAdminUsers = computed(function () {
 });
 
 const creatingUser = computed(function () {
-  return state.submitting && state.actionTarget === "adminUserCreate";
+  return isSubmittingAction("adminUserCreate");
 });
 
 const savingUser = computed(function () {
-  return state.submitting && state.actionTarget === "adminUserUpdate";
+  return isSubmittingAction("adminUserUpdate");
 });
 
 const createFormIsProfessional = computed(function () {
@@ -52,14 +55,6 @@ const editFormIsProfessional = computed(function () {
 const editFormIsPatient = computed(function () {
   return state.adminUserForm.role === "PATIENT";
 });
-
-function actionSuccess(target) {
-  return state.actionTarget === target && state.actionSuccess;
-}
-
-function actionError(target) {
-  return state.actionTarget === target && state.actionError;
-}
 
 function canManageUser(user) {
   if (!state.me) {

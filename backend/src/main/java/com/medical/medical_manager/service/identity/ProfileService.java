@@ -14,7 +14,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import java.time.LocalDate;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
 @Service
@@ -105,55 +104,15 @@ public class ProfileService {
 
 	private UserProfileDto mapUserProfileDto(UserAccount user) {
 		if (user.getRole() == Role.PATIENT) {
-			Patient patient = commonService.findPatient(user.getUsername());
-			return userProfileDto(
-				user,
-				patient.getDateOfBirth(),
-				patient.getInsuranceNumber(),
-				patient.getBloodType(),
-				patient.getAllergies(),
-				patient.getAddress(),
-				null,
-				null
-			);
+			return patientProfileDto(user, commonService.findPatient(user.getUsername()));
 		}
-
-		if (user.getRole() == Role.ADMIN) {
-			return userProfileDto(
-				user,
-				null,
-				null,
-				null,
-				null,
-				null,
-				null,
-				null
-			);
+		if (user.getRole() == Role.PROFESSIONAL) {
+			return professionalProfileDto(user, commonService.findProfessional(user.getUsername()));
 		}
-
-		Professional professional = commonService.findProfessional(user.getUsername());
-		return userProfileDto(
-			user,
-			null,
-			null,
-			null,
-			null,
-			null,
-			professional.getSpeciality(),
-			professional.getLicenseNumber()
-		);
+		return adminProfileDto(user);
 	}
 
-	private UserProfileDto userProfileDto(
-		UserAccount user,
-		LocalDate dateOfBirth,
-		String insuranceNumber,
-		String bloodType,
-		String allergies,
-		String address,
-		String speciality,
-		String licenseNumber
-	) {
+	private UserProfileDto patientProfileDto(UserAccount user, Patient patient) {
 		return new UserProfileDto(
 			user.getUsername(),
 			user.getFullName(),
@@ -161,14 +120,56 @@ public class ProfileService {
 			user.getDocumentNumber(),
 			user.getPhoneNumber(),
 			user.getRole().name(),
-			dateOfBirth,
-			insuranceNumber,
-			bloodType,
-			allergies,
-			address,
-			speciality,
-			licenseNumber,
-			profileImageRepository.existsByUserAccountUsername(user.getUsername())
+			patient.getDateOfBirth(),
+			patient.getInsuranceNumber(),
+			patient.getBloodType(),
+			patient.getAllergies(),
+			patient.getAddress(),
+			null,
+			null,
+			hasProfileImage(user)
 		);
+	}
+
+	private UserProfileDto professionalProfileDto(UserAccount user, Professional professional) {
+		return new UserProfileDto(
+			user.getUsername(),
+			user.getFullName(),
+			user.getEmail(),
+			user.getDocumentNumber(),
+			user.getPhoneNumber(),
+			user.getRole().name(),
+			null,
+			null,
+			null,
+			null,
+			null,
+			professional.getSpeciality(),
+			professional.getLicenseNumber(),
+			hasProfileImage(user)
+		);
+	}
+
+	private UserProfileDto adminProfileDto(UserAccount user) {
+		return new UserProfileDto(
+			user.getUsername(),
+			user.getFullName(),
+			user.getEmail(),
+			user.getDocumentNumber(),
+			user.getPhoneNumber(),
+			user.getRole().name(),
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			hasProfileImage(user)
+		);
+	}
+
+	private boolean hasProfileImage(UserAccount user) {
+		return profileImageRepository.existsByUserAccountUsername(user.getUsername());
 	}
 }

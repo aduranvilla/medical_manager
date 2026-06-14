@@ -190,11 +190,12 @@ public class PatientPdfService {
 	}
 
 	private String formatAppointmentStatus(String status) {
-		return switch (formatValue(status)) {
+		String normalizedStatus = formatValue(status);
+		return switch (normalizedStatus) {
 			case "SCHEDULED" -> "PROGRAMADA";
 			case "COMPLETED" -> "COMPLETADA";
 			case "CANCELED" -> "CANCELADA";
-			default -> formatValue(status);
+			default -> normalizedStatus;
 		};
 	}
 

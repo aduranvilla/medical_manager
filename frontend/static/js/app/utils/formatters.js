@@ -137,6 +137,19 @@ export function toDateKey(date) {
 	return `${year}-${month}-${day}`;
 }
 
+function localInputDate(date = new Date()) {
+	const timezoneOffset = date.getTimezoneOffset() * 60000;
+	return new Date(date.getTime() - timezoneOffset).toISOString();
+}
+
+export function todayInputDate() {
+	return localInputDate().slice(0, 10);
+}
+
+export function currentInputDateTime() {
+	return localInputDate().slice(0, 16);
+}
+
 function dateSortValue(value) {
 	if (value) {
 		return value;

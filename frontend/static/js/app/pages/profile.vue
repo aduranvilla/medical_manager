@@ -10,6 +10,9 @@ const {
   state,
   formatDocumentNumber,
   formatDate,
+  actionSuccess,
+  actionError,
+  isSubmittingAction,
   setPage,
   isPatient,
   isProfessional,
@@ -35,15 +38,15 @@ const userIsProfessional = computed(function () {
 });
 
 const savingProfile = computed(function () {
-  return state.submitting && state.actionTarget === "profile";
+  return isSubmittingAction("profile");
 });
 
 const savingPassword = computed(function () {
-  return state.submitting && state.actionTarget === "password";
+  return isSubmittingAction("password");
 });
 
 const savingProfileImage = computed(function () {
-  return state.submitting && state.actionTarget === "profile-image";
+  return isSubmittingAction("profile-image");
 });
 
 const profileInitials = computed(function () {
@@ -70,14 +73,6 @@ const passwordSubmitLabel = computed(function () {
   }
   return "Cambiar contraseña";
 });
-
-function actionSuccess(target) {
-  return state.actionTarget === target && state.actionSuccess;
-}
-
-function actionError(target) {
-  return state.actionTarget === target && state.actionError;
-}
 
 function profileFieldValue(value, emptyText) {
   if (value) {

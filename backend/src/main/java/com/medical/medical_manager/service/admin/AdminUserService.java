@@ -174,8 +174,9 @@ public class AdminUserService {
 		user.setEmail(email);
 		user.setDocumentNumber(documentNumber);
 		user.setPhoneNumber(phoneNumber);
-		if (hasText(request.password())) {
-			user.setPassword(passwordEncoder.encode(request.password().trim()));
+		String password = commonService.trimToNull(request.password());
+		if (password != null) {
+			user.setPassword(passwordEncoder.encode(password));
 		}
 		user.setEnabled(request.enabled());
 		updateRoleProfile(user, request);
@@ -243,7 +244,7 @@ public class AdminUserService {
 
 	private AdminUserDto mapAdminUserDto(UserAccount user) {
 		Optional<Patient> patient = patientRepository.findByUserAccountId(user.getId());
-		if (patient != null && patient.isPresent()) {
+		if (patient.isPresent()) {
 			return new AdminUserDto(
 				user.getId(),
 				user.getUsername(),
@@ -260,7 +261,7 @@ public class AdminUserService {
 			);
 		}
 		Optional<Professional> professional = professionalRepository.findByUserAccountId(user.getId());
-		if (professional != null && professional.isPresent()) {
+		if (professional.isPresent()) {
 			return new AdminUserDto(
 				user.getId(),
 				user.getUsername(),
@@ -310,10 +311,6 @@ public class AdminUserService {
 			throw new ResponseStatusException(BAD_REQUEST, message);
 		}
 		return value.trim();
-	}
-
-	private boolean hasText(String value) {
-		return value != null && !value.trim().isEmpty();
 	}
 
 	private LocalDate requiredDate(LocalDate value, String message) {

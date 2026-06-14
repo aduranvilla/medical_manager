@@ -11,6 +11,10 @@ const {
   formatProfessionalSummary,
   formatDate,
   formatTime,
+  todayInputDate,
+  actionSuccess,
+  actionError,
+  isSubmittingAction,
   setPage,
   openPatientHistory,
   isPatient,
@@ -62,7 +66,7 @@ const noAvailableSlots = computed(function () {
 });
 
 const submittingAppointment = computed(function () {
-  return state.submitting && state.actionTarget === "appointment";
+  return isSubmittingAction("appointment");
 });
 
 const appointmentFormIsReady = computed(function () {
@@ -75,20 +79,6 @@ const appointmentTitle = computed(function () {
   }
   return "Todas las citas";
 });
-
-const todayDate = computed(function () {
-  const now = new Date();
-  const timezoneOffset = now.getTimezoneOffset() * 60000;
-  return new Date(now.getTime() - timezoneOffset).toISOString().slice(0, 10);
-});
-
-function actionSuccess(target) {
-  return state.actionTarget === target && state.actionSuccess;
-}
-
-function actionError(target) {
-  return state.actionTarget === target && state.actionError;
-}
 
 function canCancelAppointment(item) {
   return item.status === "SCHEDULED";
@@ -119,7 +109,7 @@ function cancelButtonLabel(item) {
         </label>
         <label class="appointment-date-field">
           <span>Fecha</span>
-          <input v-model="state.appointmentForm.date" type="date" :min="todayDate" @change="loadAppointmentSlots" required>
+          <input v-model="state.appointmentForm.date" type="date" :min="todayInputDate()" @change="loadAppointmentSlots" required>
         </label>
         <label class="appointment-time-field">
           <span>Hora</span>
