@@ -22,10 +22,12 @@ export function useProfileActions(state, {
 			fullName: state.profileForm.fullName,
 			email: state.profileForm.email,
 			documentNumber: state.profileForm.documentNumber,
+			phoneNumber: state.profileForm.phoneNumber,
 			dateOfBirth: profileDateOfBirth(),
 			insuranceNumber: state.profileForm.insuranceNumber,
 			bloodType: state.profileForm.bloodType,
 			allergies: state.profileForm.allergies,
+			address: state.profileForm.address,
 			speciality: state.profileForm.speciality,
 			licenseNumber: state.profileForm.licenseNumber
 		};

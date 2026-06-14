@@ -33,7 +33,12 @@ public class PortalMapper {
 			user.getFullName(),
 			user.getEmail(),
 			user.getDocumentNumber(),
+			user.getPhoneNumber(),
 			user.getRole().name(),
+			null,
+			null,
+			null,
+			null,
 			user.isEnabled()
 		);
 	}
@@ -149,6 +154,7 @@ public class PortalMapper {
 			patient.getInsuranceNumber(),
 			patient.getBloodType(),
 			patient.getAllergies(),
+			patient.getAddress(),
 			user.isEnabled()
 		);
 	}

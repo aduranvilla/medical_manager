@@ -177,7 +177,9 @@ class PortalServiceIntegrationTest {
 	@Test
 	void adminUserIntegrationTest() {
 		InitialTestData initialTestData = createInitialTestData("admin");
-		String username = "created." + initialTestData.suffix();
+		String username = "created." + initialTestData.id();
+		String createdInsuranceNumber = "SEGC" + initialTestData.id();
+		LocalDate createdDateOfBirth = LocalDate.of(1994, 4, 14);
 
 		portalService.createAdminUser(
 			initialTestData.adminUser().getUsername(),
@@ -186,8 +188,11 @@ class PortalServiceIntegrationTest {
 				"test123",
 				"Paciente creado " + initialTestData.suffix(),
 				username + "@medical.es",
-				"NEW-" + initialTestData.id(),
+				documentNumber("N", initialTestData.id()),
+				"600123123",
 				Role.PATIENT,
+				createdDateOfBirth,
+				createdInsuranceNumber,
 				null,
 				null,
 				true
@@ -200,24 +205,30 @@ class PortalServiceIntegrationTest {
 			usernames.add(user.username());
 		}
 		assertThat(usernames).contains(username);
-		assertThat(patientRepository.findByUserAccountUsername(username)).isPresent();
+		assertThat(patientRepository.findByUserAccountUsername(username))
+			.isPresent()
+			.get()
+			.satisfies(patient -> {
+				assertThat(patient.getDateOfBirth()).isEqualTo(createdDateOfBirth);
+				assertThat(patient.getInsuranceNumber()).isEqualTo(createdInsuranceNumber);
+			});
 	}
 
 	private InitialTestData createInitialTestData(String prefix) {
 		String id = String.valueOf(System.currentTimeMillis() % 1000000000);
 		String suffix = prefix + "-" + id;
-		UserAccount adminUser = createUser("admin." + suffix, "Admin " + suffix, "admin." + suffix + "@medical.es", "ADM-" + id, Role.ADMIN);
-		UserAccount professionalUser = createUser("doctor." + suffix, "Doctor " + suffix, "doctor." + suffix + "@medical.es", "PRO-" + id, Role.PROFESSIONAL);
+		UserAccount adminUser = createUser("admin." + id, "Admin " + suffix, "admin." + suffix + "@medical.es", documentNumber("A", id), Role.ADMIN);
+		UserAccount professionalUser = createUser("doctor." + id, "Doctor " + suffix, "doctor." + suffix + "@medical.es", documentNumber("D", id), Role.PROFESSIONAL);
 		Professional professional = new Professional();
 		professional.setUserAccount(professionalUser);
 		professional.setSpeciality("Medicina interna");
 		professional.setLicenseNumber("COL-" + id);
 		professional = professionalRepository.save(professional);
-		UserAccount patientUser = createUser("patient." + suffix, "Paciente " + suffix, "patient." + suffix + "@medical.es", "PAT-" + id, Role.PATIENT);
+		UserAccount patientUser = createUser("patient." + id, "Paciente " + suffix, "patient." + suffix + "@medical.es", documentNumber("P", id), Role.PATIENT);
 		Patient patient = new Patient();
 		patient.setUserAccount(patientUser);
 		patient.setDateOfBirth(LocalDate.of(1990, 1, 1));
-		patient.setInsuranceNumber("SEG-" + id);
+		patient.setInsuranceNumber("SEG" + id);
 		patient.setBloodType("A+");
 		patient = patientRepository.save(patient);
 		return new InitialTestData(id, suffix, adminUser, professionalUser, professional, patientUser, patient);
@@ -233,6 +244,10 @@ class PortalServiceIntegrationTest {
 		user.setRole(role);
 		user.setEnabled(true);
 		return userAccountRepository.save(user);
+	}
+
+	private String documentNumber(String prefix, String id) {
+		return prefix + id.substring(0, 8);
 	}
 
 	private record InitialTestData(

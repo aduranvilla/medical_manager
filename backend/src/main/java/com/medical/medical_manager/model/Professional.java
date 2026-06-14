@@ -22,10 +22,10 @@ public class Professional {
 	@JoinColumn(name = "user_account_id", nullable = false, unique = true)
 	private UserAccount userAccount;
 
-	@Column(nullable = false, name = "speciality", length = 120)
+	@Column(nullable = false, name = "speciality", length = 50)
 	private String speciality;
 
-	@Column(nullable = false, name = "license_number", length = 60)
+	@Column(nullable = false, name = "license_number", length = 20)
 	private String licenseNumber;
 
 	public Long getId() {

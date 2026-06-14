@@ -10,6 +10,9 @@ const {
   state,
   formatDocumentNumber,
   formatDate,
+  actionSuccess,
+  actionError,
+  isSubmittingAction,
   setPage,
   isPatient,
   isProfessional,
@@ -35,15 +38,15 @@ const userIsProfessional = computed(function () {
 });
 
 const savingProfile = computed(function () {
-  return state.submitting && state.actionTarget === "profile";
+  return isSubmittingAction("profile");
 });
 
 const savingPassword = computed(function () {
-  return state.submitting && state.actionTarget === "password";
+  return isSubmittingAction("password");
 });
 
 const savingProfileImage = computed(function () {
-  return state.submitting && state.actionTarget === "profile-image";
+  return isSubmittingAction("profile-image");
 });
 
 const profileInitials = computed(function () {
@@ -70,14 +73,6 @@ const passwordSubmitLabel = computed(function () {
   }
   return "Cambiar contraseña";
 });
-
-function actionSuccess(target) {
-  return state.actionTarget === target && state.actionSuccess;
-}
-
-function actionError(target) {
-  return state.actionTarget === target && state.actionError;
-}
 
 function profileFieldValue(value, emptyText) {
   if (value) {
@@ -135,7 +130,7 @@ function backToPortal() {
           <img :src="profileImageSrc" :alt="`Foto de ${state.profileForm.fullName}`" v-if="state.profileForm.hasProfileImage">
           <span v-else>{{ profileInitials }}</span>
         </div>
-        <form class="profile-image-form" @submit.prevent="submitProfileImage">
+        <form class="profile-image-form" v-if="state.profileEditing" @submit.prevent="submitProfileImage">
           <label>
             <span>Foto de perfil</span>
             <input type="file" accept="image/jpeg,image/png" @click="clearProfileImagePicker" @change="onProfileImageChange" :disabled="state.submitting">
@@ -165,9 +160,17 @@ function backToPortal() {
           <span>DNI/NIE</span>
           <strong>{{ formatDocumentNumber(state.profileForm.documentNumber) }}</strong>
         </div>
+        <div class="profile-detail">
+          <span>Teléfono</span>
+          <strong>{{ profileFieldValue(state.profileForm.phoneNumber, "No registrado") }}</strong>
+        </div>
         <div class="profile-detail" v-if="userIsPatient">
           <span>Fecha de nacimiento</span>
           <strong>{{ dateOfBirthLabel() }}</strong>
+        </div>
+        <div class="profile-detail" v-if="userIsPatient">
+          <span>Dirección</span>
+          <strong>{{ profileFieldValue(state.profileForm.address, "No registrada") }}</strong>
         </div>
         <div class="profile-detail" v-if="userIsPatient">
           <span>Grupo sanguíneo</span>
@@ -198,39 +201,47 @@ function backToPortal() {
         </label>
         <label class="profile-email-field">
           <span>Email</span>
-          <p-input-text class="prime-portal-input" v-model="state.profileForm.email" type="email" maxlength="120" required></p-input-text>
+          <p-input-text class="prime-portal-input" v-model="state.profileForm.email" type="email" maxlength="50" required></p-input-text>
         </label>
         <label class="profile-full-name-field">
           <span>Nombre completo</span>
-          <p-input-text class="prime-portal-input" v-model="state.profileForm.fullName" maxlength="120" required></p-input-text>
+          <p-input-text class="prime-portal-input" v-model="state.profileForm.fullName" maxlength="50" required></p-input-text>
         </label>
         <label class="profile-document-number-field">
           <span>DNI/NIE</span>
-          <input v-model="state.profileForm.documentNumber" type="text" maxlength="20" required>
+          <input v-model="state.profileForm.documentNumber" type="text" maxlength="9" required>
+        </label>
+        <label>
+          <span>Número de teléfono</span>
+          <input v-model="state.profileForm.phoneNumber" type="text" maxlength="12">
         </label>
         <label class="profile-date-of-birth-field" v-if="userIsPatient">
           <span>Fecha de nacimiento</span>
           <input v-model="state.profileForm.dateOfBirth" type="date">
         </label>
+        <label class="profile-address-field" v-if="userIsPatient">
+          <span>Dirección</span>
+          <input v-model="state.profileForm.address" type="text" maxlength="120">
+        </label>
         <label class="profile-blood-type-field" v-if="userIsPatient">
           <span>Grupo sanguíneo</span>
-          <input v-model="state.profileForm.bloodType" type="text" maxlength="8">
+          <input v-model="state.profileForm.bloodType" type="text" maxlength="3">
         </label>
         <label class="profile-full-name-field" v-if="userIsPatient">
           <span>Número de seguro</span>
-          <input v-model="state.profileForm.insuranceNumber" type="text" maxlength="60">
+          <input v-model="state.profileForm.insuranceNumber" type="text" maxlength="20">
         </label>
         <label class="profile-allergies-field" v-if="userIsPatient">
           <span>Alergias</span>
-          <textarea v-model="state.profileForm.allergies" rows="1" maxlength="1200"></textarea>
+          <textarea v-model="state.profileForm.allergies" rows="1" maxlength="50"></textarea>
         </label>
         <label v-if="userIsProfessional">
           <span>Especialidad</span>
-          <input v-model="state.profileForm.speciality" type="text" maxlength="120" required>
+          <input v-model="state.profileForm.speciality" type="text" maxlength="50" required>
         </label>
         <label v-if="userIsProfessional">
           <span>Número de licencia</span>
-          <input v-model="state.profileForm.licenseNumber" type="text" maxlength="60" required>
+          <input v-model="state.profileForm.licenseNumber" type="text" maxlength="20" required>
         </label>
         <div class="form-feedback" v-if="actionSuccess('profile')">{{ state.actionSuccess }}</div>
         <div class="form-feedback error" v-if="actionError('profile')">{{ state.actionError }}</div>

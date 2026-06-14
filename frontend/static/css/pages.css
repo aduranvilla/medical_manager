@@ -291,6 +291,16 @@
 	height: 250px;
 }
 
+.patient-chart-card {
+	min-height: auto;
+}
+
+.patient-chart-card .empty {
+	margin: 0;
+	padding: 4px 0;
+	font-size: 0.82rem;
+}
+
 .admin-user-create-form {
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -299,14 +309,21 @@
 	grid-column: auto;
 }
 
+.admin-user-edit-form {
+	grid-template-columns: minmax(0, 1fr);
+}
+
 .admin-users-grid.admin-user-selected {
 	grid-auto-rows: auto;
 }
 
-.admin-users-grid.admin-user-selected .admin-users-list-card,
-.admin-users-grid.admin-user-selected .admin-user-edit-card {
-	height: 100%;
+.admin-users-grid.admin-user-selected .admin-users-list-card {
 	min-height: 420px;
+}
+
+.admin-users-grid.admin-user-selected .admin-user-edit-card {
+	align-self: start;
+	height: auto;
 }
 
 .admin-user-list li.selected {

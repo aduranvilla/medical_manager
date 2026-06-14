@@ -7,11 +7,13 @@ public record UserProfileDto(
 	String fullName,
 	String email,
 	String documentNumber,
+	String phoneNumber,
 	String role,
 	LocalDate dateOfBirth,
 	String insuranceNumber,
 	String bloodType,
 	String allergies,
+	String address,
 	String speciality,
 	String licenseNumber,
 	boolean hasProfileImage

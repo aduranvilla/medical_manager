@@ -15,9 +15,15 @@ export function useAdminUserActions(state, {
 	function adminUserUpdatePayload() {
 		return {
 			username: state.adminUserForm.username,
+			password: state.adminUserForm.password || null,
 			fullName: state.adminUserForm.fullName,
 			email: state.adminUserForm.email,
 			documentNumber: state.adminUserForm.documentNumber,
+			phoneNumber: state.adminUserForm.phoneNumber,
+			dateOfBirth: state.adminUserForm.dateOfBirth || null,
+			insuranceNumber: state.adminUserForm.insuranceNumber,
+			speciality: state.adminUserForm.speciality,
+			licenseNumber: state.adminUserForm.licenseNumber,
 			enabled: state.adminUserForm.enabled
 		};
 	}
@@ -29,7 +35,10 @@ export function useAdminUserActions(state, {
 			fullName: state.adminUserCreateForm.fullName,
 			email: state.adminUserCreateForm.email,
 			documentNumber: state.adminUserCreateForm.documentNumber,
+			phoneNumber: state.adminUserCreateForm.phoneNumber,
 			role: state.adminUserCreateForm.role,
+			dateOfBirth: state.adminUserCreateForm.dateOfBirth || null,
+			insuranceNumber: state.adminUserCreateForm.insuranceNumber,
 			speciality: state.adminUserCreateForm.speciality,
 			licenseNumber: state.adminUserCreateForm.licenseNumber,
 			enabled: state.adminUserCreateForm.enabled

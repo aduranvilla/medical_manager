@@ -9,14 +9,16 @@ const vaccineDoseOptions = [
   "Refuerzo",
   "Otra"
 ];
-const todayDate = new Date().toISOString().slice(0, 10);
-
 const {
   PAGES,
   ROUTES,
   state,
   formatPatientSummary,
   formatDate,
+  todayInputDate,
+  actionSuccess,
+  actionError,
+  isSubmittingAction,
   setPage,
   isPatient,
   isProfessional,
@@ -48,7 +50,7 @@ const visibleVaccines = computed(function () {
 });
 
 const savingVaccine = computed(function () {
-  return state.submitting && state.actionTarget === "vaccine";
+  return isSubmittingAction("vaccine");
 });
 
 const vaccineSubmitLabel = computed(function () {
@@ -120,7 +122,7 @@ function updateSingleDose() {
         </label>
         <label>
           <span>Fecha</span>
-          <input v-model="state.vaccineForm.administeredAt" type="date" :max="todayDate" required>
+          <input v-model="state.vaccineForm.administeredAt" type="date" :max="todayInputDate()" required>
         </label>
         <label class="vaccine-name-field">
           <span>Vacuna</span>
@@ -151,8 +153,8 @@ function updateSingleDose() {
           <span>Notas</span>
           <textarea v-model="state.vaccineForm.notes" rows="3" maxlength="1200"></textarea>
         </label>
-        <div class="form-feedback" v-if="state.actionTarget === 'vaccine' && state.actionSuccess">{{ state.actionSuccess }}</div>
-        <div class="form-feedback error" v-if="state.actionTarget === 'vaccine' && state.actionError">{{ state.actionError }}</div>
+        <div class="form-feedback" v-if="actionSuccess('vaccine')">{{ state.actionSuccess }}</div>
+        <div class="form-feedback error" v-if="actionError('vaccine')">{{ state.actionError }}</div>
         <p-button class="button" type="submit" :disabled="state.submitting || !selectedPatientId" unstyled>
           {{ vaccineSubmitLabel }}
         </p-button>

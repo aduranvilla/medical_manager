@@ -14,6 +14,8 @@ class IdentityAndAdminApiE2ETest extends E2ETestSupport {
 	@Test
 	void shouldReturnAuthenticatedUserAndUpdateProfile() {
 		InitialTestData initialTestData = createInitialTestData(nextSuffix("identity"));
+		String updatedDocumentNumber = testDocumentNumber("U", "10000001");
+		String updatedInsuranceNumber = testInsuranceNumber("S", "10000001");
 
 		authenticated(initialTestData.patientUser().getUsername())
 		.when()
@@ -24,23 +26,25 @@ class IdentityAndAdminApiE2ETest extends E2ETestSupport {
 				.body("role", is("PATIENT"));
 
 		authenticated(initialTestData.patientUser().getUsername())
-				.body(Map.of(
-					"fullName", "Paciente actualizado " + initialTestData.suffix(),
-					"email", "patient.updated." + initialTestData.suffix() + "@medical.es",
-					"documentNumber", "PAT-" + initialTestData.suffix(),
-					"dateOfBirth", LocalDate.of(1992, 2, 20).toString(),
-					"insuranceNumber", "SEG-" + initialTestData.suffix(),
-					"bloodType", "A+",
-					"allergies", "Penicilina",
-					"speciality", "",
-					"licenseNumber", ""
+				.body(Map.ofEntries(
+					Map.entry("fullName", "Paciente actualizado " + initialTestData.suffix()),
+					Map.entry("email", "patient.updated." + initialTestData.suffix() + "@medical.es"),
+					Map.entry("documentNumber", updatedDocumentNumber),
+					Map.entry("phoneNumber", "600100001"),
+					Map.entry("dateOfBirth", LocalDate.of(1992, 2, 20).toString()),
+					Map.entry("insuranceNumber", updatedInsuranceNumber),
+					Map.entry("bloodType", "A+"),
+					Map.entry("allergies", "Penicilina"),
+					Map.entry("address", "Calle Actualizada 1"),
+					Map.entry("speciality", ""),
+					Map.entry("licenseNumber", "")
 				))
 		.when()
 				.put("/api/v1/profiles/me")
 		.then()
 				.statusCode(200)
 				.body("fullName", is("Paciente actualizado " + initialTestData.suffix()))
-				.body("insuranceNumber", is("SEG-" + initialTestData.suffix()))
+				.body("insuranceNumber", is(updatedInsuranceNumber))
 				.body("bloodType", is("A+"))
 				.body("allergies", is("Penicilina"));
 
@@ -49,7 +53,7 @@ class IdentityAndAdminApiE2ETest extends E2ETestSupport {
 				.get("/api/v1/profiles/me")
 		.then()
 				.statusCode(200)
-				.body("documentNumber", is("PAT-" + initialTestData.suffix()));
+				.body("documentNumber", is(updatedDocumentNumber));
 	}
 
 	@Test
@@ -127,19 +131,24 @@ class IdentityAndAdminApiE2ETest extends E2ETestSupport {
 	@Test
 	void shouldManageUsersAsAdmin() {
 		InitialTestData initialTestData = createInitialTestData(nextSuffix("admin"));
-		String createdUsername = "created.patient." + initialTestData.suffix();
+		String createdId = initialTestData.suffix().replaceAll("\\D", "");
+		String createdUsername = "created." + createdId;
+		String createdInsuranceNumber = testInsuranceNumber("C", "10000002");
 
 		Integer createdUserId = authenticated(initialTestData.adminUser().getUsername())
-				.body(Map.of(
-					"username", createdUsername,
-					"password", DEFAULT_PASSWORD,
-					"fullName", "Paciente creado " + initialTestData.suffix(),
-					"email", "created.patient." + initialTestData.suffix() + "@medical.es",
-					"documentNumber", "CRT-" + initialTestData.suffix(),
-					"role", "PATIENT",
-					"speciality", "",
-					"licenseNumber", "",
-					"enabled", true
+				.body(Map.ofEntries(
+					Map.entry("username", createdUsername),
+					Map.entry("password", DEFAULT_PASSWORD),
+					Map.entry("fullName", "Paciente creado " + initialTestData.suffix()),
+					Map.entry("email", "created.patient." + initialTestData.suffix() + "@medical.es"),
+					Map.entry("documentNumber", testDocumentNumber("C", "10000002")),
+					Map.entry("phoneNumber", "600100002"),
+					Map.entry("role", "PATIENT"),
+					Map.entry("dateOfBirth", LocalDate.of(1994, 4, 14).toString()),
+					Map.entry("insuranceNumber", createdInsuranceNumber),
+					Map.entry("speciality", ""),
+					Map.entry("licenseNumber", ""),
+					Map.entry("enabled", true)
 				))
 		.when()
 				.post("/api/v1/users")
@@ -159,12 +168,17 @@ class IdentityAndAdminApiE2ETest extends E2ETestSupport {
 				.body("content.username", hasItem(createdUsername));
 
 		authenticated(initialTestData.adminUser().getUsername())
-				.body(Map.of(
-					"username", createdUsername,
-					"fullName", "Paciente editado " + initialTestData.suffix(),
-					"email", "edited.patient." + initialTestData.suffix() + "@medical.es",
-					"documentNumber", "EDT-" + initialTestData.suffix(),
-					"enabled", false
+				.body(Map.ofEntries(
+					Map.entry("username", createdUsername),
+					Map.entry("fullName", "Paciente editado " + initialTestData.suffix()),
+					Map.entry("email", "edited.patient." + initialTestData.suffix() + "@medical.es"),
+					Map.entry("documentNumber", testDocumentNumber("E", "10000003")),
+					Map.entry("phoneNumber", "600100003"),
+					Map.entry("dateOfBirth", LocalDate.of(1994, 4, 14).toString()),
+					Map.entry("insuranceNumber", createdInsuranceNumber),
+					Map.entry("speciality", ""),
+					Map.entry("licenseNumber", ""),
+					Map.entry("enabled", false)
 				))
 		.when()
 				.put("/api/v1/users/{userId}", createdUserId.longValue())
@@ -264,6 +278,7 @@ class IdentityAndAdminApiE2ETest extends E2ETestSupport {
 					"fullName", "Bloqueado",
 					"email", "blocked." + initialTestData.suffix() + "@medical.es",
 					"documentNumber", "BLK-" + initialTestData.patient().getId(),
+					"phoneNumber", "600100004",
 					"role", Role.PATIENT.name(),
 					"enabled", true
 				))
