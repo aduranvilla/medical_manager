@@ -162,8 +162,15 @@ public class PatientPdfService {
 	}
 
 	private String logoDataUri() {
+		if (logoResource == null) {
+			return "";
+		}
 		try {
-			return "data:image/png;base64," + Base64.getEncoder().encodeToString(logoResource.getContentAsByteArray());
+			byte[] logoContent = logoResource.getContentAsByteArray();
+			if (logoContent == null || logoContent.length == 0) {
+				return "";
+			}
+			return "data:image/png;base64," + Base64.getEncoder().encodeToString(logoContent);
 		} catch (IOException exception) {
 			throw new IllegalStateException("No se pudo leer el logo de la aplicacion", exception);
 		}

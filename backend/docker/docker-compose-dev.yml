@@ -5,15 +5,15 @@ services:
     image: postgres:16
     container_name: medical-manager-db-dev
     environment:
-      POSTGRES_DB: medical_manager
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${DEV_DB_NAME:-medical_manager_dev}
+      POSTGRES_USER: ${DEV_DB_USERNAME:-medical_manager_dev}
+      POSTGRES_PASSWORD: ${DEV_DB_PASSWORD:-medical_manager_dev_password}
     ports:
       - "5433:5432"
     volumes:
       - medical-manager-db-dev-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d medical_manager"]
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -29,9 +29,12 @@ services:
         condition: service_healthy
     environment:
       DB_HOST: db
+      DB_NAME: ${DEV_DB_NAME:-medical_manager_dev}
+      DB_USERNAME: ${DEV_DB_USERNAME:-medical_manager_dev}
+      DB_PASSWORD: ${DEV_DB_PASSWORD:-medical_manager_dev_password}
       SERVER_PORT: 443
       SSL_ENABLED: true
-      MEDICAL_MANAGER_INITIAL_ADMIN_EMAIL: admin@medical-manager.com
+      SSL_KEY_STORE_PASSWORD: ${SSL_KEY_STORE_PASSWORD:?Set SSL_KEY_STORE_PASSWORD}
       JPA_DDL_AUTO: update
       FRONTEND_TEMPLATES_LOCATION: file:/app/frontend/templates/
       FRONTEND_STATIC_LOCATION: file:/app/frontend/static/

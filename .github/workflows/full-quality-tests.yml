@@ -153,8 +153,17 @@ jobs:
           JPA_DDL_AUTO: create-drop
           MAIL_APP_PASSWORD: ""
           MEDICAL_MANAGER_REMINDERS_EMAIL_ENABLED: false
-          MEDICAL_MANAGER_INITIAL_ADMIN_USERNAME: ci-admin
-          MEDICAL_MANAGER_INITIAL_ADMIN_PASSWORD: ci-admin-password
+
+      - name: Create frontend integration test admin
+        run: |
+          docker exec "${POSTGRES_CONTAINER_ID}" psql \
+            -U postgres \
+            -d medical_manager_frontend_test \
+            -v ON_ERROR_STOP=1 \
+            -c "create extension if not exists pgcrypto;" \
+            -c "insert into user_account (username, password, full_name, email, document_number, role, enabled) values ('ci-admin', '{bcrypt}' || crypt('ci-admin-password', gen_salt('bf', 10)), 'CI Admin', 'ci-admin@medical-manager.local', 'CI-ADMIN', 'ADMIN', true) on conflict (username) do update set password = excluded.password, full_name = excluded.full_name, email = excluded.email, document_number = excluded.document_number, role = excluded.role, enabled = excluded.enabled;"
+        env:
+          POSTGRES_CONTAINER_ID: ${{ job.services.postgres.id }}
 
       - name: Run frontend integration tests against backend
         working-directory: frontend

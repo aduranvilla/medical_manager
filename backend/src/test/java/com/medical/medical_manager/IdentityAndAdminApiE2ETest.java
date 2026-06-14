@@ -127,11 +127,9 @@ class IdentityAndAdminApiE2ETest extends E2ETestSupport {
 	@Test
 	void shouldManageUsersAsAdmin() {
 		InitialTestData initialTestData = createInitialTestData(nextSuffix("admin"));
-		String adminSession = login(initialTestData.adminUser().getUsername());
 		String createdUsername = "created.patient." + initialTestData.suffix();
 
 		Integer createdUserId = authenticated(initialTestData.adminUser().getUsername())
-				.cookie("JSESSIONID", adminSession)
 				.body(Map.of(
 					"username", createdUsername,
 					"password", DEFAULT_PASSWORD,
