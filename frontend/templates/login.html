@@ -22,6 +22,7 @@
 		{{/loginError}}
 
 		<form class="login-form" action="/login" method="post">
+			<input type="hidden" name="{{csrfParameterName}}" value="{{csrfToken}}">
 			<label>
 				<span>Usuario</span>
 				<input name="username" type="text" autocomplete="username" required autofocus>

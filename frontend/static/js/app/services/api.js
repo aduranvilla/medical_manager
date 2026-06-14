@@ -1,6 +1,8 @@
 const defaultHeaders = {
 	"Content-Type": "application/json"
 };
+const csrfCookieName = "XSRF-TOKEN";
+const csrfHeaderName = "X-XSRF-TOKEN";
 
 export const API_BASE = "/api/v1";
 let apiBase = API_BASE;
@@ -17,11 +19,50 @@ function apiPath(path) {
 	return `${apiBase}${path}`;
 }
 
-function buildRequestOptions(options) {
+function csrfTokenFromCookie() {
+	if (typeof document === "undefined") {
+		return null;
+	}
+
+	const cookie = document.cookie
+		.split("; ")
+		.find(function (item) {
+			return item.startsWith(`${csrfCookieName}=`);
+		});
+
+	if (!cookie) {
+		return null;
+	}
+
+	return decodeURIComponent(cookie.substring(csrfCookieName.length + 1));
+}
+
+function csrfHeaderFor(options) {
+	const method = (options.method || "GET").toUpperCase();
+	if (method === "GET" || method === "HEAD" || method === "OPTIONS" || method === "TRACE") {
+		return {};
+	}
+
+	const csrfToken = csrfTokenFromCookie();
+	if (!csrfToken) {
+		return {};
+	}
+
 	return {
-		headers: defaultHeaders,
+		[csrfHeaderName]: csrfToken
+	};
+}
+
+function buildRequestOptions(options) {
+	const headers = {
+		...(options.headers || defaultHeaders),
+		...csrfHeaderFor(options),
+	};
+
+	return {
+		...options,
+		headers,
 		credentials: "same-origin",
-		...options
 	};
 }
 

@@ -12,22 +12,53 @@ function describeWithRealApi(name, suite) {
 	describe(name, suite);
 }
 
+function setCookieHeader(response) {
+	if (typeof response.headers.getSetCookie === "function") {
+		return response.headers.getSetCookie().join(", ");
+	}
+	return response.headers.get("set-cookie") || "";
+}
+
+function cookieFromSetCookieHeader(setCookie, name) {
+	const match = setCookie.match(new RegExp(`(?:^|,\\s*)(${name}=[^;,]+)`));
+	if (match) {
+		return match[1];
+	}
+	return null;
+}
+
+function cookieHeader(...cookies) {
+	return cookies.filter(Boolean).join("; ");
+}
+
 async function loginAndCaptureSessionCookie() {
 	const loginUrl = new URL("/login", apiBase);
+	const loginPageResponse = await fetch(loginUrl);
+	const loginPage = await loginPageResponse.text();
+	const csrfToken = loginPage.match(/name="_csrf"\s+value="([^"]+)"/)?.[1];
+	const loginPageCookies = setCookieHeader(loginPageResponse);
+	const xsrfCookie = cookieFromSetCookieHeader(loginPageCookies, "XSRF-TOKEN");
+	const loginSessionCookie = cookieFromSetCookieHeader(loginPageCookies, "JSESSIONID");
+	if (!csrfToken || !xsrfCookie) {
+		throw new Error("No se ha recibido el token CSRF al abrir el login");
+	}
+
 	const response = await fetch(loginUrl, {
 		method: "POST",
 		redirect: "manual",
 		headers: {
-			"Content-Type": "application/x-www-form-urlencoded"
+			"Content-Type": "application/x-www-form-urlencoded",
+			Cookie: cookieHeader(loginSessionCookie, xsrfCookie)
 		},
-		body: new URLSearchParams({ username, password })
+		body: new URLSearchParams({ username, password, _csrf: csrfToken })
 	});
-	const setCookie = response.headers.get("set-cookie");
-	const sessionCookie = setCookie?.split(";")[0];
+	const setCookie = setCookieHeader(response);
+	const sessionCookie = cookieFromSetCookieHeader(setCookie, "JSESSIONID") || loginSessionCookie;
+	const authenticatedXsrfCookie = cookieFromSetCookieHeader(setCookie, "XSRF-TOKEN") || xsrfCookie;
 	if (!sessionCookie) {
 		throw new Error("No se ha recibido la cookie de sesión al iniciar sesión en la API real");
 	}
-	return sessionCookie;
+	return cookieHeader(sessionCookie, authenticatedXsrfCookie);
 }
 
 describeWithRealApi("portal API service integration tests", () => {
@@ -40,7 +71,8 @@ describeWithRealApi("portal API service integration tests", () => {
 			...options,
 			headers: {
 				...(options.headers || {}),
-				Cookie: sessionCookie
+				Cookie: sessionCookie,
+				"X-XSRF-TOKEN": sessionCookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] || ""
 			}
 		});
 		service = await import("../../static/js/app/services/api.js");

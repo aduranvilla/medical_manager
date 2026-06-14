@@ -1,17 +1,22 @@
 name: medical-manager-test
 
 services:
-  postgres-test:
-    image: postgres:16-alpine
-    container_name: medical-manager-postgres-test
+  db:
+    image: postgres:16
+    container_name: medical-manager-db-test
     environment:
-      POSTGRES_DB: medical_manager_test
-      POSTGRES_USER: test
-      POSTGRES_PASSWORD: test
+      POSTGRES_DB: ${TEST_DB_NAME:-medical_manager_test}
+      POSTGRES_USER: ${TEST_DB_USERNAME:-test}
+      POSTGRES_PASSWORD: ${TEST_DB_PASSWORD:-test}
     ports:
-      - "5434:5432"
+      - "${TEST_POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - medical-manager-db-test-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U test -d medical_manager_test"]
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 10s
       timeout: 5s
       retries: 10
+
+volumes:
+  medical-manager-db-test-data:
