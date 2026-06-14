@@ -76,6 +76,12 @@ const appointmentTitle = computed(function () {
   return "Todas las citas";
 });
 
+const todayDate = computed(function () {
+  const now = new Date();
+  const timezoneOffset = now.getTimezoneOffset() * 60000;
+  return new Date(now.getTime() - timezoneOffset).toISOString().slice(0, 10);
+});
+
 function actionSuccess(target) {
   return state.actionTarget === target && state.actionSuccess;
 }
@@ -113,7 +119,7 @@ function cancelButtonLabel(item) {
         </label>
         <label class="appointment-date-field">
           <span>Fecha</span>
-          <input v-model="state.appointmentForm.date" type="date" @change="loadAppointmentSlots" required>
+          <input v-model="state.appointmentForm.date" type="date" :min="todayDate" @change="loadAppointmentSlots" required>
         </label>
         <label class="appointment-time-field">
           <span>Hora</span>

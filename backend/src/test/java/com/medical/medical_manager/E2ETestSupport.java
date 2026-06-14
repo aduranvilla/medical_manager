@@ -79,6 +79,14 @@ abstract class E2ETestSupport {
 		return prefix + "-" + testNumber++;
 	}
 
+	protected String testDocumentNumber(String prefix, String id) {
+		return prefix + String.format("%08d", Integer.parseInt(id));
+	}
+
+	protected String testInsuranceNumber(String prefix, String id) {
+		return prefix + String.format("%08d", Integer.parseInt(id));
+	}
+
 	protected String login(String username) {
 		return login(username, DEFAULT_PASSWORD);
 	}
@@ -171,28 +179,28 @@ abstract class E2ETestSupport {
 	protected InitialTestData createInitialTestData(String suffix) {
 		String id = String.valueOf(testNumber++);
 		UserAccount adminUser = createUser(
-			"admin." + suffix,
+			"admin." + id,
 			"Admin " + suffix,
 			"admin." + suffix + "@medical.es",
-			"ADM-" + id,
+			testDocumentNumber("A", id),
 			Role.ADMIN
 		);
 		UserAccount professionalUser = createUser(
-			"doctor." + suffix,
+			"doctor." + id,
 			"Doctor " + suffix,
 			"doctor." + suffix + "@medical.es",
-			"PRO-" + id,
+			testDocumentNumber("D", id),
 			Role.PROFESSIONAL
 		);
-		Professional professional = createProfessional(professionalUser, "Medicina interna", "COL-" + suffix);
+		Professional professional = createProfessional(professionalUser, "Medicina interna", "COL" + id);
 		UserAccount patientUser = createUser(
-			"patient." + suffix,
+			"patient." + id,
 			"Paciente " + suffix,
 			"patient." + suffix + "@medical.es",
-			"PAT-" + id,
+			testDocumentNumber("P", id),
 			Role.PATIENT
 		);
-		Patient patient = createPatient(patientUser, "SEG-" + suffix);
+		Patient patient = createPatient(patientUser, testInsuranceNumber("S", id));
 		return new InitialTestData(suffix, adminUser, professionalUser, professional, patientUser, patient);
 	}
 

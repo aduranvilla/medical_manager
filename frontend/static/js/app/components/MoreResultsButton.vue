@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from "vue";
+import { computed, nextTick, ref } from "vue";
 import { usePortal } from "../composables/use-portal.js";
 
 const props = defineProps({
@@ -28,6 +28,8 @@ const {
   showNextListPage
 } = usePortal();
 
+const paginationElement = ref(null);
+
 const showPagination = computed(function () {
   return hasListPagination(props.records, props.pageSize);
 });
@@ -52,21 +54,41 @@ function pageIsActive(page) {
   return currentPage.value === page;
 }
 
+function scrollToListStart() {
+  nextTick(function () {
+    if (!paginationElement.value) {
+      return;
+    }
+
+    const target = paginationElement.value.closest(".card") || paginationElement.value;
+    if (!target.scrollIntoView) {
+      return;
+    }
+    target.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  });
+}
+
 function selectPage(page) {
   setListPage(props.listKey, page, props.records, props.pageSize);
+  scrollToListStart();
 }
 
 function showPreviousPage() {
   showPreviousListPage(props.listKey, props.records, props.pageSize);
+  scrollToListStart();
 }
 
 function showNextPage() {
   showNextListPage(props.listKey, props.records, props.pageSize);
+  scrollToListStart();
 }
 </script>
 
 <template>
-  <div class="book-pagination" v-if="showPagination">
+  <div class="book-pagination" v-if="showPagination" ref="paginationElement">
     <p-button
         class="button secondary-button small-button book-pagination-nav"
         type="button"

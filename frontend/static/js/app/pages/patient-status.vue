@@ -156,16 +156,10 @@ const summaryCounts = computed(function () {
 });
 
 const backPage = computed(function () {
-  if (patientOverviewView.value) {
-    return PAGES.patients;
-  }
   return PAGES.dashboard;
 });
 
 const backRoute = computed(function () {
-  if (patientOverviewView.value) {
-    return ROUTES.patients;
-  }
   return ROUTES.dashboard;
 });
 
@@ -185,7 +179,20 @@ const emptyAccessTitle = computed(function () {
 </script>
 
 <template>
-  <PageBackButton v-if="pageIsVisible" @back="setPage(backPage, backRoute)" />
+  <div class="page-actions" v-if="pageIsVisible">
+    <p-button class="button secondary-button" type="button" @click="setPage(backPage, backRoute)" unstyled>
+      Volver al portal
+    </p-button>
+    <p-button
+        v-if="patientOverviewView"
+        class="button secondary-button"
+        type="button"
+        @click="setPage(PAGES.patients, ROUTES.patients)"
+        unstyled
+    >
+      Volver a pacientes
+    </p-button>
+  </div>
   <section v-if="pageIsVisible" class="grid patient-overview-grid">
     <article class="card card-wide" v-if="state.patientOverviewError">
       <div class="form-feedback error">{{ state.patientOverviewError }}</div>
@@ -228,6 +235,10 @@ const emptyAccessTitle = computed(function () {
         <div class="profile-detail">
           <span>Alergias</span>
           <strong>{{ selectedPatient.allergies || "Sin registrar" }}</strong>
+        </div>
+        <div class="profile-detail">
+          <span>Dirección</span>
+          <strong>{{ selectedPatient.address || "Sin registrar" }}</strong>
         </div>
       </div>
       <div class="patient-detail-grid" v-else>

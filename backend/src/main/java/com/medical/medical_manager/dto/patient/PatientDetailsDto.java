@@ -12,6 +12,7 @@ public record PatientDetailsDto(
 	String insuranceNumber,
 	String bloodType,
 	String allergies,
+	String address,
 	boolean enabled
 ) {
 }

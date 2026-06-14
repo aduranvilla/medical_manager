@@ -58,6 +58,7 @@ public class ProfileService {
 		user.setFullName(request.fullName().trim());
 		user.setEmail(email);
 		user.setDocumentNumber(documentNumber);
+		user.setPhoneNumber(commonService.trimToNull(request.phoneNumber()));
 
 		if (user.getRole() == Role.PATIENT) {
 			updatePatientProfile(username, request);
@@ -85,6 +86,7 @@ public class ProfileService {
 		patient.setInsuranceNumber(commonService.trimToNull(request.insuranceNumber()));
 		patient.setBloodType(commonService.trimToNull(request.bloodType()));
 		patient.setAllergies(commonService.trimToNull(request.allergies()));
+		patient.setAddress(commonService.trimToNull(request.address()));
 	}
 
 	private void updateProfessionalProfile(String username, UpdateProfileRequest request) {
@@ -110,6 +112,7 @@ public class ProfileService {
 				patient.getInsuranceNumber(),
 				patient.getBloodType(),
 				patient.getAllergies(),
+				patient.getAddress(),
 				null,
 				null
 			);
@@ -118,6 +121,7 @@ public class ProfileService {
 		if (user.getRole() == Role.ADMIN) {
 			return userProfileDto(
 				user,
+				null,
 				null,
 				null,
 				null,
@@ -134,6 +138,7 @@ public class ProfileService {
 			null,
 			null,
 			null,
+			null,
 			professional.getSpeciality(),
 			professional.getLicenseNumber()
 		);
@@ -145,6 +150,7 @@ public class ProfileService {
 		String insuranceNumber,
 		String bloodType,
 		String allergies,
+		String address,
 		String speciality,
 		String licenseNumber
 	) {
@@ -153,11 +159,13 @@ public class ProfileService {
 			user.getFullName(),
 			user.getEmail(),
 			user.getDocumentNumber(),
+			user.getPhoneNumber(),
 			user.getRole().name(),
 			dateOfBirth,
 			insuranceNumber,
 			bloodType,
 			allergies,
+			address,
 			speciality,
 			licenseNumber,
 			profileImageRepository.existsByUserAccountUsername(user.getUsername())

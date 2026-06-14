@@ -34,6 +34,24 @@ const topbarProfileImageSrc = computed(function () {
   }
   return profileImageUrl(state.profileImageVersion);
 });
+
+const csrfToken = computed(function () {
+  if (typeof document === "undefined") {
+    return "";
+  }
+
+  const cookie = document.cookie
+    .split("; ")
+    .find(function (item) {
+      return item.startsWith("XSRF-TOKEN=");
+    });
+
+  if (!cookie) {
+    return "";
+  }
+
+  return decodeURIComponent(cookie.substring("XSRF-TOKEN=".length));
+});
 </script>
 
 <template>
@@ -56,6 +74,7 @@ const topbarProfileImageSrc = computed(function () {
         </div>
         <p-button class="logout-button topbar-prime-button" label="Perfil" unstyled type="button" @click="setPage(PAGES.profile, ROUTES.profile)"></p-button>
         <form action="/logout" method="post">
+          <input type="hidden" name="_csrf" :value="csrfToken">
           <p-button class="logout-button topbar-prime-button" label="Salir" unstyled type="submit"></p-button>
         </form>
       </div>

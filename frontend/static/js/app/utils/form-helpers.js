@@ -27,10 +27,12 @@ export function fillProfileForm(form, profile) {
 		"fullName",
 		"email",
 		"documentNumber",
+		"phoneNumber",
 		"dateOfBirth",
 		"insuranceNumber",
 		"bloodType",
 		"allergies",
+		"address",
 		"speciality",
 		"licenseNumber"
 	]);
@@ -40,10 +42,16 @@ export function fillProfileForm(form, profile) {
 export function fillAdminUserForm(form, user) {
 	fillTextFields(form, user, [
 		"username",
+		"password",
 		"fullName",
 		"email",
 		"documentNumber",
-		"role"
+		"phoneNumber",
+		"role",
+		"dateOfBirth",
+		"insuranceNumber",
+		"speciality",
+		"licenseNumber"
 	]);
 
 	form.id = user.id;
@@ -56,10 +64,16 @@ export function resetAdminUserForm(state) {
 	resetFields(state.adminUserForm, [
 		"id",
 		"username",
+		"password",
 		"fullName",
 		"email",
 		"documentNumber",
-		"role"
+		"phoneNumber",
+		"role",
+		"dateOfBirth",
+		"insuranceNumber",
+		"speciality",
+		"licenseNumber"
 	]);
 
 	state.adminUserForm.enabled = true;
@@ -72,6 +86,9 @@ export function resetAdminUserCreateForm(form) {
 		"fullName",
 		"email",
 		"documentNumber",
+		"phoneNumber",
+		"dateOfBirth",
+		"insuranceNumber",
 		"speciality",
 		"licenseNumber"
 	]);
@@ -147,6 +164,11 @@ function resetAdminState(state) {
 	state.adminUserError = null;
 }
 
+function resetProfileState(state) {
+	state.profileEditing = false;
+	state.profileForm.imageFile = null;
+}
+
 export function resetPageSelections(state, { isProfessional }) {
 	state.visibleListPages = {};
 	state.selectedCalendarDate = "";
@@ -158,4 +180,5 @@ export function resetPageSelections(state, { isProfessional }) {
 	resetMessageState(state);
 	resetPatientOverviewState(state);
 	resetAdminState(state);
+	resetProfileState(state);
 }

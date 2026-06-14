@@ -93,6 +93,12 @@ const medicalReportSubmitLabel = computed(function () {
   return "Crear informe médico";
 });
 
+const currentDateTime = computed(function () {
+  const now = new Date();
+  const timezoneOffset = now.getTimezoneOffset() * 60000;
+  return new Date(now.getTime() - timezoneOffset).toISOString().slice(0, 16);
+});
+
 function actionSuccess(target) {
   return state.actionTarget === target && state.actionSuccess;
 }
@@ -169,7 +175,7 @@ function resetFileInput(event) {
           </label>
           <label>
             <span>Fecha y hora</span>
-            <input v-model="state.medicalTestForm.performedAt" type="datetime-local" required>
+            <input v-model="state.medicalTestForm.performedAt" type="datetime-local" :max="currentDateTime" required>
           </label>
           <label class="medical-test-name-field">
             <span>Nombre de la prueba</span>

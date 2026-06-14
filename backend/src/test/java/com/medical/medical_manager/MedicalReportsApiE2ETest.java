@@ -64,7 +64,7 @@ class MedicalReportsApiE2ETest extends E2ETestSupport {
 			"ALT-" + initialTestData.professional().getId(),
 			Role.PROFESSIONAL
 		);
-		Professional otherProfessional = createProfessional(otherProfessionalUser, "Radiologia", "COL-ALT-" + initialTestData.suffix());
+		Professional otherProfessional = createProfessional(otherProfessionalUser, "Radiologia", "ALT" + initialTestData.professional().getId());
 		MedicalReport otherReport = new MedicalReport();
 		otherReport.setPatient(initialTestData.patient());
 		otherReport.setProfessional(otherProfessional);

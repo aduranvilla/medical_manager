@@ -17,7 +17,7 @@ final class ServiceTestData {
 		user.setPassword("{noop}password");
 		user.setFullName(fullName);
 		user.setEmail(username + "@medical.es");
-		user.setDocumentNumber("DOC-" + id);
+		user.setDocumentNumber(String.format("D%08d", id));
 		user.setRole(role);
 		user.setEnabled(true);
 		return user;

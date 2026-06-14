@@ -169,6 +169,10 @@ public class AppointmentService {
 	}
 
 	private void validateAppointmentSlotAvailable(Long professionalId, LocalDateTime scheduledAt) {
+		if (scheduledAt.isBefore(LocalDateTime.now())) {
+			throw new ResponseStatusException(BAD_REQUEST, "No se puede solicitar una cita en una fecha pasada");
+		}
+
 		boolean invalidTimePrecision = false;
 		if (scheduledAt.getMinute() % APPOINTMENT_DURATION != 0) {
 			invalidTimePrecision = true;

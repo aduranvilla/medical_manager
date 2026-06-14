@@ -66,7 +66,7 @@ class AdminUserServiceUnitTest {
 	@Test
 	void shouldCreateProfessionalUserAndProfessionalProfile() {
 		UserAccount admin = ServiceTestData.user(123456L, "admin.user", "Administrador", Role.ADMIN);
-		AdminUserDto expected = new AdminUserDto(50L, "doctor.test", "Doctor Test", "doctor.test@medical.es", "DOC-TEST", "PROFESSIONAL", true);
+		AdminUserDto expected = new AdminUserDto(50L, "doctor.test", "Doctor Test", "doctor.test@medical.es", "DOC-TEST", "600123123", "PROFESSIONAL", null, null, null, null, true);
 
 		when(commonService.findUser("admin.user")).thenReturn(admin);
 		when(passwordEncoder.encode("test123")).thenReturn("encoded-secret");
@@ -85,7 +85,10 @@ class AdminUserServiceUnitTest {
 					" Doctor Test ",
 					" doctor.test@medical.es ",
 					" DOC-TEST ",
+					" 600123123 ",
 					Role.PROFESSIONAL,
+					null,
+					null,
 					" Cardiologia ",
 					" COL-123 ",
 					true

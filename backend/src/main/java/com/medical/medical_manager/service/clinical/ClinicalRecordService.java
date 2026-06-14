@@ -190,6 +190,9 @@ public class ClinicalRecordService {
 		CurrentUserContext currentUser = accessPolicy.currentUser(username);
 		Professional professional = accessPolicy.checkIsProfessional(currentUser, "Solo un profesional puede registrar pruebas médicas");
 		Patient patient = accessPolicy.findPatientById(request.patientId());
+		if (request.performedAt().isAfter(LocalDateTime.now())) {
+			throw new ResponseStatusException(BAD_REQUEST, "La fecha de la prueba médica no puede ser posterior a la actual");
+		}
 
 		MedicalTest medicalTest = new MedicalTest();
 		medicalTest.setPatient(patient);
