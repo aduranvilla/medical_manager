@@ -1,3 +1,13 @@
+FROM node:22-alpine AS frontend-build
+
+WORKDIR /app/frontend
+
+COPY frontend/package*.json ./
+RUN npm ci
+
+COPY frontend ./
+RUN npm run build:frontend
+
 FROM eclipse-temurin:21-jdk AS build
 
 WORKDIR /app
@@ -14,7 +24,7 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 
 COPY --from=build /app/target/*.jar app.jar
-COPY frontend frontend
+COPY --from=frontend-build /app/frontend frontend
 
 EXPOSE 443
 
