@@ -8,6 +8,8 @@ const {
   state,
   formatDate,
   formatTime,
+  actionError,
+  isSubmittingAction,
   setPage,
   isPatient,
   isProfessional,
@@ -58,7 +60,7 @@ const currentConversationKey = computed(function () {
 });
 
 const sendingMessage = computed(function () {
-  return state.submitting && state.actionTarget === "message";
+  return isSubmittingAction("message");
 });
 
 const canSendMessage = computed(function () {
@@ -165,7 +167,7 @@ function conversationName(item) {
         <div class="message-compose-meta">
           <span>{{ state.messageForm.content.length }}/2000</span>
         </div>
-        <div class="form-feedback error" v-if="state.actionTarget === 'message' && state.actionError">{{ state.actionError }}</div>
+        <div class="form-feedback error" v-if="actionError('message')">{{ state.actionError }}</div>
         <p-button class="button" type="submit" :disabled="!canSendMessage" unstyled>
           {{ sendingMessage ? 'Enviando...' : 'Enviar mensaje' }}
         </p-button>

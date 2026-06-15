@@ -8,6 +8,9 @@ const {
   state,
   formatPatientSummary,
   formatDate,
+  actionSuccess,
+  actionError,
+  isSubmittingAction,
   setPage,
   isPatient,
   isProfessional,
@@ -59,7 +62,7 @@ const visiblePatientPrescriptions = computed(function () {
 });
 
 const savingPrescription = computed(function () {
-  return state.submitting && state.actionTarget === "prescription";
+  return isSubmittingAction("prescription");
 });
 
 const prescriptionSubmitLabel = computed(function () {
@@ -68,14 +71,6 @@ const prescriptionSubmitLabel = computed(function () {
   }
   return "Crear receta";
 });
-
-function actionSuccess(target) {
-  return state.actionTarget === target && state.actionSuccess;
-}
-
-function actionError(target) {
-  return state.actionTarget === target && state.actionError;
-}
 
 function updateChronicPrescription() {
   if (state.prescriptionForm.chronic) {

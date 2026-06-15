@@ -26,14 +26,17 @@ public class Patient {
 	@Column(name = "date_of_birth")
 	private LocalDate dateOfBirth;
 
-	@Column(name = "insurance_number", length = 60)
+	@Column(name = "insurance_number", length = 20)
 	private String insuranceNumber;
 
-	@Column(name = "blood_type", length = 8)
+	@Column(name = "blood_type", length = 3)
 	private String bloodType;
 
-	@Column(length = 1200)
+	@Column(length = 50)
 	private String allergies;
+
+	@Column(length = 120)
+	private String address;
 
 	public Long getId() {
 		return id;
@@ -81,5 +84,13 @@ public class Patient {
 
 	public void setAllergies(String allergies) {
 		this.allergies = allergies;
+	}
+
+	public String getAddress() {
+		return address;
+	}
+
+	public void setAddress(String address) {
+		this.address = address;
 	}
 }

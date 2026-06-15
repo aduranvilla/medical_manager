@@ -21,6 +21,7 @@ import com.medical.medical_manager.repository.ProfessionalRepository;
 import com.medical.medical_manager.repository.UserAccountRepository;
 import com.medical.medical_manager.repository.VaccineRepository;
 import io.restassured.RestAssured;
+import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +31,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Map;
+import java.nio.charset.StandardCharsets;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import static io.restassured.RestAssured.given;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -75,33 +79,85 @@ abstract class E2ETestSupport {
 		return prefix + "-" + testNumber++;
 	}
 
+	protected String testDocumentNumber(String prefix, String id) {
+		return prefix + String.format("%08d", Integer.parseInt(id));
+	}
+
+	protected String testInsuranceNumber(String prefix, String id) {
+		return prefix + String.format("%08d", Integer.parseInt(id));
+	}
+
 	protected String login(String username) {
 		return login(username, DEFAULT_PASSWORD);
 	}
 
 	protected String login(String username, String password) {
-		return given()
+		return loginSession(username, password).sessionId();
+	}
+
+	protected AuthenticatedSession loginSession(String username, String password) {
+		Response loginPage = given()
+		.when()
+				.get("/login")
+		.then()
+				.statusCode(200)
+				.extract()
+				.response();
+		String csrfToken = extractLoginCsrfToken(loginPage.asString());
+		String xsrfCookie = loginPage.cookie("XSRF-TOKEN");
+
+		Response loginResponse = given()
 				.redirects().follow(false)
+				.cookie("XSRF-TOKEN", xsrfCookie)
 				.formParam("username", username)
 				.formParam("password", password)
+				.formParam("_csrf", csrfToken)
 		.when()
 				.post("/login")
 		.then()
 				.statusCode(302)
 				.extract()
-				.cookie("JSESSIONID");
+				.response();
+
+		String nextXsrfCookie = loginResponse.cookie("XSRF-TOKEN");
+		if (nextXsrfCookie == null) {
+			nextXsrfCookie = xsrfCookie;
+		}
+		String sessionId = loginResponse.cookie("JSESSIONID");
+
+		Response portalResponse = given()
+				.cookie("JSESSIONID", sessionId)
+				.cookie("XSRF-TOKEN", nextXsrfCookie)
+		.when()
+				.get("/portal")
+		.then()
+				.statusCode(200)
+				.extract()
+				.response();
+		String authenticatedXsrfCookie = portalResponse.cookie("XSRF-TOKEN");
+		if (authenticatedXsrfCookie == null) {
+			authenticatedXsrfCookie = nextXsrfCookie;
+		}
+
+		return new AuthenticatedSession(sessionId, authenticatedXsrfCookie);
 	}
 
 	protected RequestSpecification authenticated(String username) {
+		AuthenticatedSession session = loginSession(username, DEFAULT_PASSWORD);
 		return given()
-				.cookie("JSESSIONID", login(username))
+				.cookie("JSESSIONID", session.sessionId())
+				.cookie("XSRF-TOKEN", session.csrfToken())
+				.header("X-XSRF-TOKEN", session.csrfToken())
 				.contentType("application/json")
 				.accept("application/json");
 	}
 
 	protected RequestSpecification authenticatedFileUpload(String username) {
+		AuthenticatedSession session = loginSession(username, DEFAULT_PASSWORD);
 		return given()
-				.cookie("JSESSIONID", login(username))
+				.cookie("JSESSIONID", session.sessionId())
+				.cookie("XSRF-TOKEN", session.csrfToken())
+				.header("X-XSRF-TOKEN", session.csrfToken())
 				.accept("application/json");
 	}
 
@@ -110,31 +166,41 @@ abstract class E2ETestSupport {
 				.cookie("JSESSIONID", login(username));
 	}
 
+	private String extractLoginCsrfToken(String loginPage) {
+		Matcher matcher = Pattern
+				.compile("name=\"_csrf\"\\s+value=\"([^\"]+)\"")
+				.matcher(loginPage);
+		if (!matcher.find()) {
+			throw new IllegalStateException("No se encontro el token CSRF en la pagina de login");
+		}
+		return matcher.group(1);
+	}
+
 	protected InitialTestData createInitialTestData(String suffix) {
 		String id = String.valueOf(testNumber++);
 		UserAccount adminUser = createUser(
-			"admin." + suffix,
+			"admin." + id,
 			"Admin " + suffix,
 			"admin." + suffix + "@medical.es",
-			"ADM-" + id,
+			testDocumentNumber("A", id),
 			Role.ADMIN
 		);
 		UserAccount professionalUser = createUser(
-			"doctor." + suffix,
+			"doctor." + id,
 			"Doctor " + suffix,
 			"doctor." + suffix + "@medical.es",
-			"PRO-" + id,
+			testDocumentNumber("D", id),
 			Role.PROFESSIONAL
 		);
-		Professional professional = createProfessional(professionalUser, "Medicina interna", "COL-" + suffix);
+		Professional professional = createProfessional(professionalUser, "Medicina interna", "COL" + id);
 		UserAccount patientUser = createUser(
-			"patient." + suffix,
+			"patient." + id,
 			"Paciente " + suffix,
 			"patient." + suffix + "@medical.es",
-			"PAT-" + id,
+			testDocumentNumber("P", id),
 			Role.PATIENT
 		);
-		Patient patient = createPatient(patientUser, "SEG-" + suffix);
+		Patient patient = createPatient(patientUser, testInsuranceNumber("S", id));
 		return new InitialTestData(suffix, adminUser, professionalUser, professional, patientUser, patient);
 	}
 
@@ -252,14 +318,13 @@ abstract class E2ETestSupport {
 	}
 
 	protected byte[] samplePdfFile() {
-		String pdfContent = """
-			%PDF-1.4
-			1 0 obj
-			<<>>
-			endobj
-			%%EOF
-			""";
+		String pdfContent = "%PDF Archivo PDF de prueba\n"
+			+ "Contenido usado para comprobar la subida y descarga.\n";
 		return pdfContent.getBytes();
+	}
+
+	protected byte[] samplePngFile() {
+		return "imagen de perfil de prueba".getBytes(StandardCharsets.UTF_8);
 	}
 
 	protected record InitialTestData(
@@ -270,5 +335,8 @@ abstract class E2ETestSupport {
 		UserAccount patientUser,
 		Patient patient
 	) {
+	}
+
+	protected record AuthenticatedSession(String sessionId, String csrfToken) {
 	}
 }

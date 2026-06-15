@@ -32,6 +32,18 @@ export function formatRole(value) {
 	return value;
 }
 
+export function formatInitials(value, fallback = "US") {
+	const parts = valueOrEmpty(value).trim().split(/\s+/);
+	if (!parts[0]) {
+		return fallback;
+	}
+	let initials = parts[0][0];
+	if (parts.length > 1) {
+		initials += parts[1][0];
+	}
+	return initials.toUpperCase();
+}
+
 export function formatInsurance(value) {
 	return valueOrDefault(value, "Sin seguro registrado");
 }
@@ -123,6 +135,19 @@ export function toDateKey(date) {
 	const month = String(date.getMonth() + 1).padStart(2, "0");
 	const day = String(date.getDate()).padStart(2, "0");
 	return `${year}-${month}-${day}`;
+}
+
+function localInputDate(date = new Date()) {
+	const timezoneOffset = date.getTimezoneOffset() * 60000;
+	return new Date(date.getTime() - timezoneOffset).toISOString();
+}
+
+export function todayInputDate() {
+	return localInputDate().slice(0, 10);
+}
+
+export function currentInputDateTime() {
+	return localInputDate().slice(0, 16);
 }
 
 function dateSortValue(value) {

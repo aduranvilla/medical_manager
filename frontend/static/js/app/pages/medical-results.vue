@@ -9,6 +9,10 @@ const {
   formatPatientSummary,
   formatProfessionalSummary,
   formatDate,
+  currentInputDateTime,
+  actionSuccess,
+  actionError,
+  isSubmittingAction,
   setPage,
   isPatient,
   isProfessional,
@@ -72,11 +76,11 @@ const visibleMedicalReports = computed(function () {
 });
 
 const savingMedicalTest = computed(function () {
-  return state.submitting && state.actionTarget === "medicalTest";
+  return isSubmittingAction("medicalTest");
 });
 
 const savingMedicalReport = computed(function () {
-  return state.submitting && state.actionTarget === "medicalReport";
+  return isSubmittingAction("medicalReport");
 });
 
 const medicalTestSubmitLabel = computed(function () {
@@ -93,12 +97,8 @@ const medicalReportSubmitLabel = computed(function () {
   return "Crear informe médico";
 });
 
-function actionSuccess(target) {
-  return state.actionTarget === target && state.actionSuccess;
-}
-
-function actionError(target) {
-  return state.actionTarget === target && state.actionError;
+function resetFileInput(event) {
+  event.target.value = "";
 }
 </script>
 
@@ -165,7 +165,7 @@ function actionError(target) {
           </label>
           <label>
             <span>Fecha y hora</span>
-            <input v-model="state.medicalTestForm.performedAt" type="datetime-local" required>
+            <input v-model="state.medicalTestForm.performedAt" type="datetime-local" :max="currentInputDateTime()" required>
           </label>
           <label class="medical-test-name-field">
             <span>Nombre de la prueba</span>
@@ -183,7 +183,7 @@ function actionError(target) {
             <span>Documento PDF</span>
             <span class="file-picker-button">
 									Adjuntar PDF
-									<input id="medical-test-document" type="file" accept="application/pdf" @change="selectMedicalTestDocument">
+									<input id="medical-test-document" type="file" accept="application/pdf" @click="resetFileInput" @change="selectMedicalTestDocument">
 								</span>
             <div class="file-selection-row">
               <small class="file-picker-name">
@@ -261,7 +261,7 @@ function actionError(target) {
             <span>Documento PDF</span>
             <span class="file-picker-button">
 									Adjuntar PDF
-									<input id="medical-report-document" type="file" accept="application/pdf" @change="selectMedicalReportDocument">
+									<input id="medical-report-document" type="file" accept="application/pdf" @click="resetFileInput" @change="selectMedicalReportDocument">
 								</span>
             <div class="file-selection-row">
               <small class="file-picker-name">

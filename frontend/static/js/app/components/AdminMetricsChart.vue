@@ -20,14 +20,22 @@ ChartJS.register(
     Tooltip
 );
 
-const colors = [
-  "#2563eb",
-  "#14b8a6",
-  "#f59e0b",
-  "#ef4444",
-  "#7c3aed",
-  "#0f766e"
-];
+const chartColors = {
+  Administradores: "#f59e0b",
+  Canceladas: "#ef4444",
+  Citas: "#2563eb",
+  Completadas: "#14b8a6",
+  Informes: "#f59e0b",
+  Mensajes: "#0f766e",
+  Pacientes: "#2563eb",
+  Profesionales: "#14b8a6",
+  Programadas: "#2563eb",
+  Pruebas: "#ef4444",
+  Recetas: "#14b8a6",
+  Vacunas: "#7c3aed"
+};
+
+const fallbackColor = "#2563eb";
 
 const props = defineProps({
   title: {
@@ -65,8 +73,8 @@ const chartData = computed(function () {
   const values = props.items.map(function (item) {
     return item.value;
   });
-  const backgroundColors = props.items.map(function (_item, index) {
-    return colors[index % colors.length];
+  const backgroundColors = props.items.map(function (item) {
+    return chartColors[item.label] || fallbackColor;
   });
   let borderRadius = 0;
   if (isBarChart.value) {

@@ -82,6 +82,20 @@
 }
 
 @media (max-width: 560px) {
+	.profile-image-panel {
+		grid-template-columns: 1fr;
+		justify-items: center;
+		text-align: center;
+	}
+
+	.profile-image-form {
+		width: 100%;
+	}
+
+	.profile-image-actions {
+		justify-content: center;
+	}
+
 	.admin-metric-strip,
 	.patient-metric-strip {
 		grid-template-columns: 1fr;

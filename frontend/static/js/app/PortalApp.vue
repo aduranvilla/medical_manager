@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from "vue";
 import AdminUsersPage from "./pages/admin-users.vue";
 import AlertsPage from "./pages/alerts.vue";
 import AppointmentsPage from "./pages/appointments.vue";
@@ -12,6 +13,8 @@ import ProfilePage from "./pages/profile.vue";
 import VaccinesPage from "./pages/vaccines.vue";
 import ConfirmDialog from "./components/ConfirmDialog.vue";
 import { usePortal } from "./portal.js";
+import { profileImageUrl } from "./services/api.js";
+import { formatInitials } from "./utils/formatters.js";
 
 const {
   PAGES,
@@ -20,6 +23,35 @@ const {
   formatRole,
   setPage
 } = usePortal();
+
+const topbarInitials = computed(function () {
+  return formatInitials(state.me.fullName);
+});
+
+const topbarProfileImageSrc = computed(function () {
+  if (!state.profileForm.hasProfileImage) {
+    return "";
+  }
+  return profileImageUrl(state.profileImageVersion);
+});
+
+const csrfToken = computed(function () {
+  if (typeof document === "undefined") {
+    return "";
+  }
+
+  const cookie = document.cookie
+    .split("; ")
+    .find(function (item) {
+      return item.startsWith("XSRF-TOKEN=");
+    });
+
+  if (!cookie) {
+    return "";
+  }
+
+  return decodeURIComponent(cookie.substring("XSRF-TOKEN=".length));
+});
 </script>
 
 <template>
@@ -29,13 +61,20 @@ const {
         <img class="app-logo" :src="'/img/logo.png'" alt="Medical Manager">
         <div>
           <h1>Portal de Gestión Médica</h1>
-          <p>{{ state.me.fullName }} ({{ state.me.username }})</p>
+          <p class="topbar-user-line">
+            <span>{{ state.me.fullName }}</span>
+            <span class="badge topbar-role-badge">{{ formatRole(state.me.role) }}</span>
+          </p>
         </div>
       </div>
       <div class="topbar-actions">
-        <div class="badge">{{ formatRole(state.me.role) }}</div>
+        <div class="user-avatar topbar-avatar" aria-hidden="true">
+          <img :src="topbarProfileImageSrc" :alt="`Foto de ${state.me.fullName}`" v-if="state.profileForm.hasProfileImage">
+          <span v-else>{{ topbarInitials }}</span>
+        </div>
         <p-button class="logout-button topbar-prime-button" label="Perfil" unstyled type="button" @click="setPage(PAGES.profile, ROUTES.profile)"></p-button>
         <form action="/logout" method="post">
+          <input type="hidden" name="_csrf" :value="csrfToken">
           <p-button class="logout-button topbar-prime-button" label="Salir" unstyled type="submit"></p-button>
         </form>
       </div>

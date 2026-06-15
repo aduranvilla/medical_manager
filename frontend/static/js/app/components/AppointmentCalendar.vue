@@ -116,6 +116,11 @@ const calendarOptions = computed(function () {
     fixedWeekCount: false,
     showNonCurrentDates: true,
     dayMaxEvents: 2,
+    eventTimeFormat: {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false
+    },
     titleFormat: {
       year: "numeric",
       month: "long"

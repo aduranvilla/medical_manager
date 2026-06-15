@@ -74,6 +74,10 @@
 	min-height: 96px;
 }
 
+.profile-allergies-field textarea {
+	min-height: 43px;
+}
+
 .form input:disabled,
 .form select:disabled,
 .form textarea:disabled {
@@ -190,6 +194,7 @@
 .vaccine-dose-field,
 .vaccine-name-field,
 .vaccine-notes-field,
+.profile-address-field,
 .profile-allergies-field,
 .profile-document-number-field,
 .profile-blood-type-field,

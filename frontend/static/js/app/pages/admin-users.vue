@@ -10,12 +10,19 @@ const {
   loadAdminPanel,
   orderedAdminUsers,
   visibleItems,
+  actionSuccess,
+  actionError,
+  isSubmittingAction,
   editAdminUser,
   cancelAdminUserEdit,
   submitAdminUserUpdate,
   removeAdminUser,
   submitAdminUserCreate
 } = usePortal();
+
+const pageIsVisible = computed(function () {
+  return !state.loading && !state.error && state.currentPage === PAGES.adminUsers;
+});
 
 const adminUsers = computed(function () {
   return orderedAdminUsers();
@@ -26,33 +33,30 @@ const visibleAdminUsers = computed(function () {
 });
 
 const creatingUser = computed(function () {
-  return state.submitting && state.actionTarget === "adminUserCreate";
+  return isSubmittingAction("adminUserCreate");
 });
 
 const savingUser = computed(function () {
-  return state.submitting && state.actionTarget === "adminUserUpdate";
-});
-
-const selectedUserIsMe = computed(function () {
-  if (!state.selectedAdminUser || !state.me) {
-    return false;
-  }
-  return state.selectedAdminUser.username === state.me.username;
+  return isSubmittingAction("adminUserUpdate");
 });
 
 const createFormIsProfessional = computed(function () {
   return state.adminUserCreateForm.role === "PROFESSIONAL";
 });
 
-function actionSuccess(target) {
-  return state.actionTarget === target && state.actionSuccess;
-}
+const createFormIsPatient = computed(function () {
+  return state.adminUserCreateForm.role === "PATIENT";
+});
 
-function actionError(target) {
-  return state.actionTarget === target && state.actionError;
-}
+const editFormIsProfessional = computed(function () {
+  return state.adminUserForm.role === "PROFESSIONAL";
+});
 
-function canDeleteUser(user) {
+const editFormIsPatient = computed(function () {
+  return state.adminUserForm.role === "PATIENT";
+});
+
+function canManageUser(user) {
   if (!state.me) {
     return false;
   }
@@ -62,7 +66,7 @@ function canDeleteUser(user) {
 
 <template>
   <section
-      v-if="!state.loading && !state.error && state.currentPage === PAGES.adminUsers"
+      v-if="pageIsVisible"
       class="grid admin-users-grid"
       :class="{ 'admin-user-selected': state.selectedAdminUser }"
   >
@@ -131,7 +135,7 @@ function canDeleteUser(user) {
       <form class="form admin-user-create-form" @submit.prevent="submitAdminUserCreate">
         <label>
           <span>Usuario</span>
-          <input v-model="state.adminUserCreateForm.username" type="text" maxlength="80" required>
+          <input v-model="state.adminUserCreateForm.username" type="text" maxlength="30" required>
         </label>
         <label>
           <span>Contraseña</span>
@@ -147,23 +151,35 @@ function canDeleteUser(user) {
         </label>
         <label>
           <span>Nombre completo</span>
-          <input v-model="state.adminUserCreateForm.fullName" type="text" maxlength="120" required>
+          <input v-model="state.adminUserCreateForm.fullName" type="text" maxlength="50" required>
         </label>
         <label>
           <span>Email</span>
-          <input v-model="state.adminUserCreateForm.email" type="email" maxlength="120" required>
+          <input v-model="state.adminUserCreateForm.email" type="email" maxlength="50" required>
         </label>
         <label>
           <span>DNI/NIE</span>
-          <input v-model="state.adminUserCreateForm.documentNumber" type="text" maxlength="20" required>
+          <input v-model="state.adminUserCreateForm.documentNumber" type="text" maxlength="9" required>
+        </label>
+        <label>
+          <span>Número de teléfono</span>
+          <input v-model="state.adminUserCreateForm.phoneNumber" type="text" maxlength="12" required>
+        </label>
+        <label v-if="createFormIsPatient">
+          <span>Fecha de nacimiento</span>
+          <input v-model="state.adminUserCreateForm.dateOfBirth" type="date" required>
+        </label>
+        <label v-if="createFormIsPatient">
+          <span>Número de seguro médico</span>
+          <input v-model="state.adminUserCreateForm.insuranceNumber" type="text" maxlength="20" required>
         </label>
         <label v-if="createFormIsProfessional">
           <span>Especialidad</span>
-          <input v-model="state.adminUserCreateForm.speciality" type="text" maxlength="120" required>
+          <input v-model="state.adminUserCreateForm.speciality" type="text" maxlength="50" required>
         </label>
         <label v-if="createFormIsProfessional">
           <span>Número de licencia</span>
-          <input v-model="state.adminUserCreateForm.licenseNumber" type="text" maxlength="60" required>
+          <input v-model="state.adminUserCreateForm.licenseNumber" type="text" maxlength="20" required>
         </label>
         <label class="admin-enabled-field">
           <span>Acceso habilitado</span>
@@ -207,6 +223,7 @@ function canDeleteUser(user) {
           </div>
           <div class="list-actions">
             <p-button
+                v-if="canManageUser(item)"
                 class="button secondary-button small-button"
                 type="button"
                 @click="editAdminUser(item)"
@@ -215,7 +232,7 @@ function canDeleteUser(user) {
               Editar usuario
             </p-button>
             <p-button
-                v-if="canDeleteUser(item)"
+                v-if="canManageUser(item)"
                 class="button secondary-button danger-button small-button"
                 type="button"
                 @click="removeAdminUser(item)"
@@ -233,37 +250,56 @@ function canDeleteUser(user) {
       </p>
     </article>
     <article class="card admin-user-edit-card">
-      <h2>{{ state.selectedAdminUser ? "Editar usuario" : "Seleccione un usuario" }}</h2>
+      <div class="card-heading">
+        <h2>{{ state.selectedAdminUser ? "Editar usuario" : "Seleccione un usuario" }}</h2>
+      </div>
       <p class="empty" v-if="!state.selectedAdminUser">
         Elija un usuario de la lista para modificar sus datos o habilitar/deshabilitar su acceso.
       </p>
-      <form class="form" v-if="state.selectedAdminUser" @submit.prevent="submitAdminUserUpdate">
-        <div class="form-feedback warning" v-if="selectedUserIsMe">
-          No puede eliminar ni deshabilitar su propio perfil de administrador.
-        </div>
+      <form class="form admin-user-edit-form" v-if="state.selectedAdminUser" @submit.prevent="submitAdminUserUpdate">
         <label>
           <span>Usuario</span>
-          <input v-model="state.adminUserForm.username" type="text" maxlength="80" required>
-        </label>
-        <label>
-          <span>Rol</span>
-          <div class="readonly-field">{{ formatRole(state.adminUserForm.role) }}</div>
+          <input v-model="state.adminUserForm.username" type="text" maxlength="30" required>
         </label>
         <label class="profile-full-name-field">
           <span>Nombre completo</span>
-          <input v-model="state.adminUserForm.fullName" type="text" maxlength="120" required>
+          <input v-model="state.adminUserForm.fullName" type="text" maxlength="50" required>
         </label>
         <label class="profile-email-field">
           <span>Email</span>
-          <input v-model="state.adminUserForm.email" type="email" maxlength="120" required>
+          <input v-model="state.adminUserForm.email" type="email" maxlength="50" required>
         </label>
         <label class="profile-document-number-field">
           <span>DNI/NIE</span>
-          <input v-model="state.adminUserForm.documentNumber" type="text" maxlength="20" required>
+          <input v-model="state.adminUserForm.documentNumber" type="text" maxlength="9" required>
+        </label>
+        <label>
+          <span>Número de teléfono</span>
+          <input v-model="state.adminUserForm.phoneNumber" type="text" maxlength="12">
+        </label>
+        <label v-if="editFormIsPatient">
+          <span>Fecha de nacimiento</span>
+          <input v-model="state.adminUserForm.dateOfBirth" type="date" required>
+        </label>
+        <label v-if="editFormIsPatient">
+          <span>Número de seguro médico</span>
+          <input v-model="state.adminUserForm.insuranceNumber" type="text" maxlength="20" required>
+        </label>
+        <label v-if="editFormIsProfessional">
+          <span>Especialidad</span>
+          <input v-model="state.adminUserForm.speciality" type="text" maxlength="50" required>
+        </label>
+        <label v-if="editFormIsProfessional">
+          <span>Número de licencia</span>
+          <input v-model="state.adminUserForm.licenseNumber" type="text" maxlength="20" required>
+        </label>
+        <label>
+          <span>Nueva contraseña</span>
+          <input v-model="state.adminUserForm.password" type="password" minlength="6" maxlength="30" autocomplete="new-password">
         </label>
         <label class="admin-enabled-field">
           <span>Acceso habilitado</span>
-          <input v-model="state.adminUserForm.enabled" type="checkbox" :disabled="selectedUserIsMe">
+          <input v-model="state.adminUserForm.enabled" type="checkbox">
         </label>
         <div class="form-feedback" v-if="actionSuccess('adminUserUpdate') || actionSuccess('adminUserDelete')">
           {{ state.actionSuccess }}
@@ -276,7 +312,7 @@ function canDeleteUser(user) {
             {{ savingUser ? "Guardando..." : "Guardar cambios" }}
           </p-button>
           <p-button
-              v-if="!selectedUserIsMe"
+              v-if="canManageUser(state.selectedAdminUser)"
               class="button secondary-button danger-button"
               type="button"
               @click="removeAdminUser(state.selectedAdminUser)"

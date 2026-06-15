@@ -24,6 +24,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -82,7 +84,7 @@ public class AdminUserService {
 
 		List<AdminUserDto> users = new ArrayList<>();
 		for (UserAccount user : userAccountRepository.findAllByOrderByFullNameAsc()) {
-			users.add(mapper.mapAdminUserDto(user));
+			users.add(mapAdminUserDto(user));
 		}
 		return users;
 	}
@@ -95,6 +97,7 @@ public class AdminUserService {
 		String newUsername = request.username().trim();
 		String email = request.email().trim();
 		String documentNumber = request.documentNumber().trim();
+		String phoneNumber = request.phoneNumber().trim();
 		validateUniqueNewUserFields(newUsername, email, documentNumber);
 
 		UserAccount user = new UserAccount();
@@ -103,6 +106,7 @@ public class AdminUserService {
 		user.setFullName(request.fullName().trim());
 		user.setEmail(email);
 		user.setDocumentNumber(documentNumber);
+		user.setPhoneNumber(phoneNumber);
 		user.setRole(request.role());
 		if (request.enabled() == null) {
 			user.setEnabled(true);
@@ -113,7 +117,7 @@ public class AdminUserService {
 		user = userAccountRepository.save(user);
 		createRoleProfile(user, request);
 
-		return mapper.mapAdminUserDto(user);
+		return mapAdminUserDto(user);
 	}
 
 	@Transactional
@@ -156,6 +160,7 @@ public class AdminUserService {
 		String newUsername = request.username().trim();
 		String email = request.email().trim();
 		String documentNumber = request.documentNumber().trim();
+		String phoneNumber = commonService.trimToNull(request.phoneNumber());
 
 		validateUniqueUserFields(userId, newUsername, email, documentNumber);
 		if (admin.getId().equals(user.getId())) {
@@ -168,9 +173,15 @@ public class AdminUserService {
 		user.setFullName(request.fullName().trim());
 		user.setEmail(email);
 		user.setDocumentNumber(documentNumber);
+		user.setPhoneNumber(phoneNumber);
+		String password = commonService.trimToNull(request.password());
+		if (password != null) {
+			user.setPassword(passwordEncoder.encode(password));
+		}
 		user.setEnabled(request.enabled());
+		updateRoleProfile(user, request);
 
-		return mapper.mapAdminUserDto(user);
+		return mapAdminUserDto(user);
 	}
 
 	private void validateUniqueNewUserFields(String username, String email, String documentNumber) {
@@ -201,6 +212,8 @@ public class AdminUserService {
 		if (user.getRole() == Role.PATIENT) {
 			Patient patient = new Patient();
 			patient.setUserAccount(user);
+			patient.setDateOfBirth(requiredDate(request.dateOfBirth(), "La fecha de nacimiento es obligatoria para pacientes"));
+			patient.setInsuranceNumber(requiredTrim(request.insuranceNumber(), "El número de seguro médico es obligatorio para pacientes"));
 			patientRepository.save(patient);
 			return;
 		}
@@ -208,9 +221,63 @@ public class AdminUserService {
 			Professional professional = new Professional();
 			professional.setUserAccount(user);
 			professional.setSpeciality(requiredTrim(request.speciality(), "La especialidad es obligatoria para profesionales"));
-			professional.setLicenseNumber(requiredTrim(request.licenseNumber(), "El numero de licencia es obligatorio para profesionales"));
+			professional.setLicenseNumber(requiredTrim(request.licenseNumber(), "El número de licencia es obligatoria para profesionales"));
 			professionalRepository.save(professional);
 		}
+	}
+
+	private void updateRoleProfile(UserAccount user, UpdateAdminUserRequest request) {
+		if (user.getRole() == Role.PATIENT) {
+			Patient patient = patientRepository.findByUserAccountId(user.getId())
+				.orElseThrow(() -> new ResourceNotFoundException("Perfil de paciente no encontrado para usuario: " + user.getId()));
+			patient.setDateOfBirth(requiredDate(request.dateOfBirth(), "La fecha de nacimiento es obligatoria para pacientes"));
+			patient.setInsuranceNumber(requiredTrim(request.insuranceNumber(), "El número de seguro médico es obligatorio para pacientes"));
+			return;
+		}
+		if (user.getRole() == Role.PROFESSIONAL) {
+			Professional professional = professionalRepository.findByUserAccountId(user.getId())
+				.orElseThrow(() -> new ResourceNotFoundException("Perfil profesional no encontrado para usuario: " + user.getId()));
+			professional.setSpeciality(requiredTrim(request.speciality(), "La especialidad es obligatoria para profesionales"));
+			professional.setLicenseNumber(requiredTrim(request.licenseNumber(), "El número de licencia es obligatorio para profesionales"));
+		}
+	}
+
+	private AdminUserDto mapAdminUserDto(UserAccount user) {
+		Optional<Patient> patient = patientRepository.findByUserAccountId(user.getId());
+		if (patient.isPresent()) {
+			return new AdminUserDto(
+				user.getId(),
+				user.getUsername(),
+				user.getFullName(),
+				user.getEmail(),
+				user.getDocumentNumber(),
+				user.getPhoneNumber(),
+				user.getRole().name(),
+				patient.get().getDateOfBirth(),
+				patient.get().getInsuranceNumber(),
+				null,
+				null,
+				user.isEnabled()
+			);
+		}
+		Optional<Professional> professional = professionalRepository.findByUserAccountId(user.getId());
+		if (professional.isPresent()) {
+			return new AdminUserDto(
+				user.getId(),
+				user.getUsername(),
+				user.getFullName(),
+				user.getEmail(),
+				user.getDocumentNumber(),
+				user.getPhoneNumber(),
+				user.getRole().name(),
+				null,
+				null,
+				professional.get().getSpeciality(),
+				professional.get().getLicenseNumber(),
+				user.isEnabled()
+			);
+		}
+		return mapper.mapAdminUserDto(user);
 	}
 
 	private void deletePatientProfile(Patient patient) {
@@ -244,5 +311,12 @@ public class AdminUserService {
 			throw new ResponseStatusException(BAD_REQUEST, message);
 		}
 		return value.trim();
+	}
+
+	private LocalDate requiredDate(LocalDate value, String message) {
+		if (value == null) {
+			throw new ResponseStatusException(BAD_REQUEST, message);
+		}
+		return value;
 	}
 }

@@ -5,21 +5,21 @@ services:
     image: postgres:16
     container_name: medical-manager-db
     environment:
-      POSTGRES_DB: medical_manager
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${DB_NAME:?Set DB_NAME}
+      POSTGRES_USER: ${DB_USERNAME:?Set DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
       - medical-manager-db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d medical_manager"]
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 10s
       timeout: 5s
       retries: 10
 
   app:
-    image: docker.io/alvarodv24/medical-manager:${MEDICAL_MANAGER_IMAGE_TAG:-0.6}
+    image: docker.io/alvarodv24/medical-manager:${MEDICAL_MANAGER_IMAGE_TAG:-0.7}
     build:
       context: ../..
       dockerfile: backend/docker/Dockerfile
@@ -29,10 +29,14 @@ services:
         condition: service_healthy
     environment:
       DB_HOST: db
+      DB_NAME: ${DB_NAME:?Set DB_NAME}
+      DB_USERNAME: ${DB_USERNAME:?Set DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
       SERVER_PORT: 443
       SSL_ENABLED: true
-      MEDICAL_MANAGER_INITIAL_ADMIN_EMAIL: admin@medical-manager.com
-      JPA_DDL_AUTO: update
+      SSL_KEY_STORE_PASSWORD: ${SSL_KEY_STORE_PASSWORD:?Set SSL_KEY_STORE_PASSWORD}
+      MAIL_APP_PASSWORD: ${MAIL_APP_PASSWORD:?Set MAIL_APP_PASSWORD}
+      JPA_DDL_AUTO: validate
       FRONTEND_TEMPLATES_LOCATION: file:/app/frontend/templates/
       FRONTEND_STATIC_LOCATION: file:/app/frontend/static/
       FRONTEND_LOGO_LOCATION: file:/app/frontend/static/img/logo.png

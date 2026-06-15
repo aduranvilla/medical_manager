@@ -15,7 +15,9 @@ import {
 	formatRole,
 	formatShortDateTime,
 	formatTime,
-	normalizeStatus
+	normalizeStatus,
+	todayInputDate,
+	currentInputDateTime
 } from "./utils/formatters.js";
 import { resetPageSelections as resetPortalPageSelections } from "./utils/form-helpers.js";
 import { getPageFromPath, getPatientHistoryId, patientHistoryPath } from "./core/navigation.js";
@@ -76,6 +78,18 @@ export function usePortal() {
 		resetPortalPageSelections(state, {
 			isProfessional: session.isProfessional
 		});
+	}
+
+	function actionSuccess(target) {
+		return state.actionTarget === target && state.actionSuccess;
+	}
+
+	function actionError(target) {
+		return state.actionTarget === target && state.actionError;
+	}
+
+	function isSubmittingAction(target) {
+		return state.submitting && state.actionTarget === target;
 	}
 
 	function setPage(page, path) {
@@ -152,6 +166,11 @@ export function usePortal() {
 		formatDate,
 		formatShortDateTime,
 		formatTime,
+		todayInputDate,
+		currentInputDateTime,
+		actionSuccess,
+		actionError,
+		isSubmittingAction,
 		setPage,
 		openPatientHistory,
 		openAppointmentsForDate,

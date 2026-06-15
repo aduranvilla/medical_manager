@@ -9,26 +9,29 @@ import com.medical.medical_manager.model.Professional;
 import com.medical.medical_manager.model.Role;
 import com.medical.medical_manager.model.UserAccount;
 import com.medical.medical_manager.repository.UserAccountRepository;
+import com.medical.medical_manager.repository.UserProfileImageRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import java.time.LocalDate;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
 @Service
 @Transactional(readOnly = true)
 public class ProfileService {
 	private final UserAccountRepository userAccountRepository;
+	private final UserProfileImageRepository profileImageRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final CommonService commonService;
 
 	ProfileService(
 		UserAccountRepository userAccountRepository,
+		UserProfileImageRepository profileImageRepository,
 		PasswordEncoder passwordEncoder,
 		CommonService commonService
 	) {
 		this.userAccountRepository = userAccountRepository;
+		this.profileImageRepository = profileImageRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.commonService = commonService;
 	}
@@ -54,6 +57,7 @@ public class ProfileService {
 		user.setFullName(request.fullName().trim());
 		user.setEmail(email);
 		user.setDocumentNumber(documentNumber);
+		user.setPhoneNumber(commonService.trimToNull(request.phoneNumber()));
 
 		if (user.getRole() == Role.PATIENT) {
 			updatePatientProfile(username, request);
@@ -81,6 +85,7 @@ public class ProfileService {
 		patient.setInsuranceNumber(commonService.trimToNull(request.insuranceNumber()));
 		patient.setBloodType(commonService.trimToNull(request.bloodType()));
 		patient.setAllergies(commonService.trimToNull(request.allergies()));
+		patient.setAddress(commonService.trimToNull(request.address()));
 	}
 
 	private void updateProfessionalProfile(String username, UpdateProfileRequest request) {
@@ -99,63 +104,72 @@ public class ProfileService {
 
 	private UserProfileDto mapUserProfileDto(UserAccount user) {
 		if (user.getRole() == Role.PATIENT) {
-			Patient patient = commonService.findPatient(user.getUsername());
-			return userProfileDto(
-				user,
-				patient.getDateOfBirth(),
-				patient.getInsuranceNumber(),
-				patient.getBloodType(),
-				patient.getAllergies(),
-				null,
-				null
-			);
+			return patientProfileDto(user, commonService.findPatient(user.getUsername()));
 		}
-
-		if (user.getRole() == Role.ADMIN) {
-			return userProfileDto(
-				user,
-				null,
-				null,
-				null,
-				null,
-				null,
-				null
-			);
+		if (user.getRole() == Role.PROFESSIONAL) {
+			return professionalProfileDto(user, commonService.findProfessional(user.getUsername()));
 		}
-
-		Professional professional = commonService.findProfessional(user.getUsername());
-		return userProfileDto(
-			user,
-			null,
-			null,
-			null,
-			null,
-			professional.getSpeciality(),
-			professional.getLicenseNumber()
-		);
+		return adminProfileDto(user);
 	}
 
-	private UserProfileDto userProfileDto(
-		UserAccount user,
-		LocalDate dateOfBirth,
-		String insuranceNumber,
-		String bloodType,
-		String allergies,
-		String speciality,
-		String licenseNumber
-	) {
+	private UserProfileDto patientProfileDto(UserAccount user, Patient patient) {
 		return new UserProfileDto(
 			user.getUsername(),
 			user.getFullName(),
 			user.getEmail(),
 			user.getDocumentNumber(),
+			user.getPhoneNumber(),
 			user.getRole().name(),
-			dateOfBirth,
-			insuranceNumber,
-			bloodType,
-			allergies,
-			speciality,
-			licenseNumber
+			patient.getDateOfBirth(),
+			patient.getInsuranceNumber(),
+			patient.getBloodType(),
+			patient.getAllergies(),
+			patient.getAddress(),
+			null,
+			null,
+			hasProfileImage(user)
 		);
+	}
+
+	private UserProfileDto professionalProfileDto(UserAccount user, Professional professional) {
+		return new UserProfileDto(
+			user.getUsername(),
+			user.getFullName(),
+			user.getEmail(),
+			user.getDocumentNumber(),
+			user.getPhoneNumber(),
+			user.getRole().name(),
+			null,
+			null,
+			null,
+			null,
+			null,
+			professional.getSpeciality(),
+			professional.getLicenseNumber(),
+			hasProfileImage(user)
+		);
+	}
+
+	private UserProfileDto adminProfileDto(UserAccount user) {
+		return new UserProfileDto(
+			user.getUsername(),
+			user.getFullName(),
+			user.getEmail(),
+			user.getDocumentNumber(),
+			user.getPhoneNumber(),
+			user.getRole().name(),
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			hasProfileImage(user)
+		);
+	}
+
+	private boolean hasProfileImage(UserAccount user) {
+		return profileImageRepository.existsByUserAccountUsername(user.getUsername());
 	}
 }

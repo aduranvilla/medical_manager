@@ -17,23 +17,26 @@ public class UserAccount {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@Column(nullable = false, unique = true, length = 80)
+	@Column(nullable = false, unique = true, length = 30)
 	private String username;
 
 	@Column(nullable = false, length = 255)
 	private String password;
 
-	@Column(nullable = false, name = "full_name", length = 120)
+	@Column(nullable = false, name = "full_name", length = 50)
 	private String fullName;
 
-	@Column(nullable = false, unique = true, length = 120)
+	@Column(nullable = false, unique = true, length = 50)
 	private String email;
 
-	@Column(nullable = false, name = "document_number", unique = true, length = 20)
+	@Column(nullable = false, name = "document_number", unique = true, length = 9)
 	private String documentNumber;
 
+	@Column(name = "phone_number", length = 12)
+	private String phoneNumber;
+
 	@Enumerated(EnumType.STRING)
-	@Column(nullable = false, length = 32)
+	@Column(nullable = false, length = 16)
 	private Role role;
 
 	@Column(nullable = false)
@@ -85,6 +88,14 @@ public class UserAccount {
 
 	public void setDocumentNumber(String documentNumber) {
 		this.documentNumber = documentNumber;
+	}
+
+	public String getPhoneNumber() {
+		return phoneNumber;
+	}
+
+	public void setPhoneNumber(String phoneNumber) {
+		this.phoneNumber = phoneNumber;
 	}
 
 	public Role getRole() {

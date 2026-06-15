@@ -165,29 +165,30 @@ class PortalUiE2ETest extends E2ETestSupport {
 	}
 
 	private InitialTestData createAdminUiTestData(String suffix) {
+		String id = suffix.replaceAll("\\D", "");
 		UserAccount adminUser = createUser(
-			"admin." + suffix,
+			"admin.ui." + id,
 			"AAA Admin " + suffix,
 			"admin." + suffix + "@medical.es",
-			"ADM-" + suffix,
+			testDocumentNumber("A", id),
 			Role.ADMIN
 		);
 		UserAccount professionalUser = createUser(
-			"doctor." + suffix,
+			"doctor.ui." + id,
 			"AAA Doctor " + suffix,
 			"doctor." + suffix + "@medical.es",
-			"DOC-" + suffix,
+			testDocumentNumber("D", id),
 			Role.PROFESSIONAL
 		);
-		Professional professional = createProfessional(professionalUser, "Medicina interna", "COL-" + suffix);
+		Professional professional = createProfessional(professionalUser, "Medicina interna", "COL" + id);
 		UserAccount patientUser = createUser(
-			"patient." + suffix,
+			"patient.ui." + id,
 			"AAA Paciente " + suffix,
 			"patient." + suffix + "@medical.es",
-			"PAT-" + suffix,
+			testDocumentNumber("P", id),
 			Role.PATIENT
 		);
-		Patient patient = createPatient(patientUser, "SEG-" + suffix);
+		Patient patient = createPatient(patientUser, testInsuranceNumber("S", id));
 		return new InitialTestData(suffix, adminUser, professionalUser, professional, patientUser, patient);
 	}
 

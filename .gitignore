@@ -35,5 +35,8 @@ coverage/
 frontend/dist/
 frontend/static/js/app/bundle.js
 
+### Local secrets ###
+backend/docker/.env
+
 ### VS Code ###
 .vscode/

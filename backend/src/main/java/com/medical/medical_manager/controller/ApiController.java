@@ -27,9 +27,11 @@ import com.medical.medical_manager.dto.quicknote.CreateQuickNoteRequest;
 import com.medical.medical_manager.dto.quicknote.QuickNoteDto;
 import com.medical.medical_manager.dto.quicknote.UpdateQuickNoteDoneRequest;
 import com.medical.medical_manager.dto.user.AuthenticatedUserDto;
+import com.medical.medical_manager.dto.user.ProfileImageDto;
 import com.medical.medical_manager.dto.user.UpdatePasswordRequest;
 import com.medical.medical_manager.dto.user.UpdateProfileRequest;
 import com.medical.medical_manager.dto.user.UserProfileDto;
+import com.medical.medical_manager.service.document.DownloadedProfileImage;
 import com.medical.medical_manager.service.document.DownloadedPdfDocument;
 import com.medical.medical_manager.service.portal.PortalService;
 import jakarta.validation.Valid;
@@ -113,6 +115,29 @@ public class ApiController {
 		@Valid @RequestBody UpdatePasswordRequest request
 	) {
 		portalService.updatePassword(username(authentication), request);
+	}
+
+	@PostMapping(path = "/profiles/me/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<ProfileImageDto> uploadProfileImage(
+		Authentication authentication,
+		@RequestParam("file") MultipartFile file
+	) {
+		ProfileImageDto profileImage = portalService.uploadProfileImage(username(authentication), file);
+		return createdResponse("/profiles/me/image", profileImage);
+	}
+
+	@GetMapping("/profiles/me/image")
+	public ResponseEntity<byte[]> downloadProfileImage(Authentication authentication) {
+		DownloadedProfileImage download = portalService.downloadProfileImage(username(authentication));
+		return ResponseEntity.ok()
+			.header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + download.filename() + "\"")
+			.contentType(MediaType.parseMediaType(download.contentType()))
+			.body(download.content());
+	}
+
+	@DeleteMapping("/profiles/me/image")
+	public void deleteProfileImage(Authentication authentication) {
+		portalService.deleteProfileImage(username(authentication));
 	}
 
 	@GetMapping("/appointments")

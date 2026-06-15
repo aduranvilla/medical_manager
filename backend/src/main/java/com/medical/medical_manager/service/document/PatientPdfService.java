@@ -162,8 +162,15 @@ public class PatientPdfService {
 	}
 
 	private String logoDataUri() {
+		if (logoResource == null) {
+			return "";
+		}
 		try {
-			return "data:image/png;base64," + Base64.getEncoder().encodeToString(logoResource.getContentAsByteArray());
+			byte[] logoContent = logoResource.getContentAsByteArray();
+			if (logoContent == null || logoContent.length == 0) {
+				return "";
+			}
+			return "data:image/png;base64," + Base64.getEncoder().encodeToString(logoContent);
 		} catch (IOException exception) {
 			throw new IllegalStateException("No se pudo leer el logo de la aplicacion", exception);
 		}
@@ -177,9 +184,19 @@ public class PatientPdfService {
 			if (hasText(appointment.notes())) {
 				lines.add("Notas: " + appointment.notes());
 			}
-			entries.add(new PdfEntry(formatValue(appointment.scheduledAt()) + " | " + appointment.status() + " | " + appointment.reason(), lines));
+			entries.add(new PdfEntry(formatValue(appointment.scheduledAt()) + " | " + formatAppointmentStatus(appointment.status()) + " | " + appointment.reason(), lines));
 		}
 		return entries;
+	}
+
+	private String formatAppointmentStatus(String status) {
+		String normalizedStatus = formatValue(status);
+		return switch (normalizedStatus) {
+			case "SCHEDULED" -> "PROGRAMADA";
+			case "COMPLETED" -> "COMPLETADA";
+			case "CANCELED" -> "CANCELADA";
+			default -> normalizedStatus;
+		};
 	}
 
 	private List<PdfEntry> prescriptionEntries(List<PrescriptionDto> prescriptions) {
