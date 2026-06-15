@@ -35,6 +35,7 @@ services:
       SERVER_PORT: 443
       SSL_ENABLED: true
       SSL_KEY_STORE_PASSWORD: ${SSL_KEY_STORE_PASSWORD:?Set SSL_KEY_STORE_PASSWORD}
+      MAIL_APP_PASSWORD: ${MAIL_APP_PASSWORD:?Set MAIL_APP_PASSWORD}
       JPA_DDL_AUTO: validate
       FRONTEND_TEMPLATES_LOCATION: file:/app/frontend/templates/
       FRONTEND_STATIC_LOCATION: file:/app/frontend/static/
