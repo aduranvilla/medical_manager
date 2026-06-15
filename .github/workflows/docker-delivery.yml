@@ -143,6 +143,7 @@ jobs:
           DB_PASSWORD: _SET_DB_PASSWORD_
           MEDICAL_MANAGER_IMAGE_TAG: ${{ steps.tags.outputs.compose_image_tag }}
           SSL_KEY_STORE_PASSWORD: _SET_SSL_KEY_STORE_PASSWORD_
+          MAIL_APP_PASSWORD: _SET_MAIL_APP_PASSWORD_
         run: |
           set -euo pipefail
           docker compose -f "${COMPOSE_FILE}" config --output /tmp/docker-compose.yml
