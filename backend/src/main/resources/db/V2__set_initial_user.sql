@@ -9,7 +9,7 @@ INSERT INTO user_account (
     enabled
 ) VALUES (
     'admin',
-    '{bcrypt}$2a$10$uQRf6bDIgr3PR158vuMyo.X506sJVakoeOsgdetTWIhDRlOMQzf4q',
+    '{bcrypt}$2a$10$6KhMdvahO1BJFJxe3/O2zOUnyWNUZ5NSnwZuilZpiqLEEu4nIBfMy',
     'Administrador',
     'admin@medicalmanager.es',
     '00000000A',
