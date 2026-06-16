@@ -2,7 +2,7 @@ name: medical-manager-rds
 
 services:
   app:
-    image: docker.io/alvarodv24/medical-manager:${MEDICAL_MANAGER_IMAGE_TAG:-0.9}
+    image: docker.io/alvarodv24/medical-manager:${MEDICAL_MANAGER_IMAGE_TAG:-1.0}
     build:
       context: ../..
       dockerfile: backend/docker/Dockerfile
