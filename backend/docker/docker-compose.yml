@@ -19,7 +19,7 @@ services:
       retries: 10
 
   app:
-    image: docker.io/alvarodv24/medical-manager:${MEDICAL_MANAGER_IMAGE_TAG:-0.8}
+    image: docker.io/alvarodv24/medical-manager:${MEDICAL_MANAGER_IMAGE_TAG:-0.9}
     build:
       context: ../..
       dockerfile: backend/docker/Dockerfile
