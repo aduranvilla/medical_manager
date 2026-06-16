@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>com.medical</groupId>
 	<artifactId>medical_manager</artifactId>
-	<version>0.8.0</version>
+	<version>0.9.0</version>
 	<name>medical_manager</name>
 	<description>medical_manager</description>
 	<url/>
