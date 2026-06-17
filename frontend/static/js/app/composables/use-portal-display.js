@@ -8,12 +8,48 @@ import {
 } from "../utils/formatters.js";
 
 export function usePortalDisplay(state, { isPatient }) {
-	function orderedAdminUsers() {
+	function orderedUsers() {
 		const users = [...state.adminUsers];
 		users.sort(function (left, right) {
 			return left.fullName.localeCompare(right.fullName);
 		});
 		return users;
+	}
+
+	function adminSearchText(value) {
+		if (value) {
+			return value.toLowerCase();
+		}
+		return "";
+	}
+
+	function userMatchesSearch(user, query) {
+		const username = adminSearchText(user.username);
+		const documentNumber = adminSearchText(user.documentNumber);
+		const fullName = adminSearchText(user.fullName);
+		const email = adminSearchText(user.email);
+		return username.includes(query)
+			|| documentNumber.includes(query)
+			|| fullName.includes(query)
+			|| email.includes(query);
+	}
+
+	function filteredUsers() {
+		const users = orderedUsers();
+		const query = state.adminUserSearchQuery.trim().toLowerCase();
+		const role = state.adminUserRoleFilter;
+		const filteredUsers = [];
+
+		for (const user of users) {
+			if (query && !userMatchesSearch(user, query)) {
+				continue;
+			}
+			if (role && user.role !== role) {
+				continue;
+			}
+			filteredUsers.push(user);
+		}
+		return filteredUsers;
 	}
 
 	function orderedPrescriptions() {
@@ -429,7 +465,8 @@ export function usePortalDisplay(state, { isPatient }) {
 	}
 
 	return {
-		orderedAdminUsers,
+		orderedUsers,
+		filteredUsers,
 		orderedPrescriptions,
 		orderedPrescriptionResults,
 		prescriptionStatusLabel,
