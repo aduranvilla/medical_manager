@@ -6,11 +6,13 @@ import com.medical.medical_manager.dto.admin.AdminUserDto;
 import com.medical.medical_manager.dto.admin.CreateAdminUserRequest;
 import com.medical.medical_manager.dto.admin.UpdateAdminUserRequest;
 import com.medical.medical_manager.exception.ResourceNotFoundException;
+import com.medical.medical_manager.model.ClinicalDocument;
 import com.medical.medical_manager.model.Patient;
 import com.medical.medical_manager.model.Professional;
 import com.medical.medical_manager.model.Role;
 import com.medical.medical_manager.model.UserAccount;
 import com.medical.medical_manager.repository.AppointmentRepository;
+import com.medical.medical_manager.repository.ClinicalDocumentRepository;
 import com.medical.medical_manager.repository.MedicalReportRepository;
 import com.medical.medical_manager.repository.MedicalTestRepository;
 import com.medical.medical_manager.repository.MessageRepository;
@@ -20,6 +22,7 @@ import com.medical.medical_manager.repository.ProfessionalRepository;
 import com.medical.medical_manager.repository.QuickNoteRepository;
 import com.medical.medical_manager.repository.UserAccountRepository;
 import com.medical.medical_manager.repository.VaccineRepository;
+import com.medical.medical_manager.service.document.S3StorageService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +41,7 @@ public class AdminUserService {
 	private final PatientRepository patientRepository;
 	private final ProfessionalRepository professionalRepository;
 	private final AppointmentRepository appointmentRepository;
+	private final ClinicalDocumentRepository clinicalDocumentRepository;
 	private final MedicalReportRepository medicalReportRepository;
 	private final MedicalTestRepository medicalTestRepository;
 	private final MessageRepository messageRepository;
@@ -47,12 +51,14 @@ public class AdminUserService {
 	private final PasswordEncoder passwordEncoder;
 	private final CommonService commonService;
 	private final PortalMapper mapper;
+	private final S3StorageService s3StorageService;
 
 	AdminUserService(
 		UserAccountRepository userAccountRepository,
 		PatientRepository patientRepository,
 		ProfessionalRepository professionalRepository,
 		AppointmentRepository appointmentRepository,
+		ClinicalDocumentRepository clinicalDocumentRepository,
 		MedicalReportRepository medicalReportRepository,
 		MedicalTestRepository medicalTestRepository,
 		MessageRepository messageRepository,
@@ -61,12 +67,14 @@ public class AdminUserService {
 		QuickNoteRepository quickNoteRepository,
 		PasswordEncoder passwordEncoder,
 		CommonService commonService,
-		PortalMapper mapper
+		PortalMapper mapper,
+		S3StorageService s3StorageService
 	) {
 		this.userAccountRepository = userAccountRepository;
 		this.patientRepository = patientRepository;
 		this.professionalRepository = professionalRepository;
 		this.appointmentRepository = appointmentRepository;
+		this.clinicalDocumentRepository = clinicalDocumentRepository;
 		this.medicalReportRepository = medicalReportRepository;
 		this.medicalTestRepository = medicalTestRepository;
 		this.messageRepository = messageRepository;
@@ -76,6 +84,7 @@ public class AdminUserService {
 		this.passwordEncoder = passwordEncoder;
 		this.commonService = commonService;
 		this.mapper = mapper;
+		this.s3StorageService = s3StorageService;
 	}
 
 	public List<AdminUserDto> getAdminUsers(String username) {
@@ -285,6 +294,7 @@ public class AdminUserService {
 		messageRepository.deleteByPatientId(patientId);
 		appointmentRepository.deleteByPatientId(patientId);
 		prescriptionRepository.deleteByPatientId(patientId);
+		deletePatientClinicalDocuments(patientId);
 		medicalReportRepository.deleteByPatientId(patientId);
 		medicalTestRepository.deleteByPatientId(patientId);
 		vaccineRepository.deleteByPatientId(patientId);
@@ -296,11 +306,29 @@ public class AdminUserService {
 		messageRepository.deleteByProfessionalId(professionalId);
 		appointmentRepository.deleteByProfessionalId(professionalId);
 		prescriptionRepository.deleteByProfessionalId(professionalId);
+		deleteProfessionalClinicalDocuments(professionalId);
 		medicalReportRepository.deleteByProfessionalId(professionalId);
 		medicalTestRepository.deleteByProfessionalId(professionalId);
 		vaccineRepository.deleteByProfessionalId(professionalId);
 		quickNoteRepository.deleteByProfessionalId(professionalId);
 		professionalRepository.delete(professional);
+	}
+
+	private void deletePatientClinicalDocuments(Long patientId) {
+		deleteClinicalDocuments(clinicalDocumentRepository.findByMedicalReportPatientId(patientId));
+		deleteClinicalDocuments(clinicalDocumentRepository.findByMedicalTestPatientId(patientId));
+	}
+
+	private void deleteProfessionalClinicalDocuments(Long professionalId) {
+		deleteClinicalDocuments(clinicalDocumentRepository.findByMedicalReportProfessionalId(professionalId));
+		deleteClinicalDocuments(clinicalDocumentRepository.findByMedicalTestProfessionalId(professionalId));
+	}
+
+	private void deleteClinicalDocuments(List<ClinicalDocument> documents) {
+		for (ClinicalDocument document : documents) {
+			s3StorageService.deleteIfPresent(document.getS3Key());
+		}
+		clinicalDocumentRepository.deleteAll(documents);
 	}
 
 	private String requiredTrim(String value, String message) {

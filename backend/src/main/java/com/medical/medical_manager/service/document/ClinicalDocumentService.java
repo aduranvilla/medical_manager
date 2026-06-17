@@ -12,12 +12,14 @@ import com.medical.medical_manager.service.clinical.ClinicalRecordAccessPolicy;
 import com.medical.medical_manager.service.clinical.CurrentUserContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Consumer;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
@@ -30,17 +32,20 @@ public class ClinicalDocumentService {
 	private final MedicalTestRepository medicalTestRepository;
 	private final ClinicalDocumentRepository documentRepository;
 	private final ClinicalRecordAccessPolicy accessPolicy;
+	private final S3StorageService s3StorageService;
 
 	public ClinicalDocumentService(
 		MedicalReportRepository medicalReportRepository,
 		MedicalTestRepository medicalTestRepository,
 		ClinicalDocumentRepository documentRepository,
-		ClinicalRecordAccessPolicy accessPolicy
+		ClinicalRecordAccessPolicy accessPolicy,
+		S3StorageService s3StorageService
 	) {
 		this.medicalReportRepository = medicalReportRepository;
 		this.medicalTestRepository = medicalTestRepository;
 		this.documentRepository = documentRepository;
 		this.accessPolicy = accessPolicy;
+		this.s3StorageService = s3StorageService;
 	}
 
 	@Transactional
@@ -82,7 +87,7 @@ public class ClinicalDocumentService {
 	}
 
 	private DownloadedPdfDocument downloadDocument(ClinicalDocument document) {
-		return new DownloadedPdfDocument(document.getOriginalFilename(), document.getContent());
+		return new DownloadedPdfDocument(document.getOriginalFilename(), documentContent(document));
 	}
 
 	private ClinicalDocumentDto saveDocument(
@@ -96,9 +101,34 @@ public class ClinicalDocumentService {
 		document.setOriginalFilename(uploadedDocument.originalFilename());
 		document.setContentType(uploadedDocument.contentType());
 		document.setSizeBytes(uploadedDocument.sizeBytes());
-		document.setContent(uploadedDocument.content());
+		if (s3StorageService.isEnabled()) {
+			String s3Key = clinicalDocumentKey(document);
+			s3StorageService.upload(s3Key, uploadedDocument.contentType(), uploadedDocument.content());
+			document.setS3Key(s3Key);
+			document.setContent(null);
+		} else {
+			document.setS3Key(null);
+			document.setContent(uploadedDocument.content());
+		}
 		document.setUploadedAt(LocalDateTime.now());
 		return mapClinicalDocumentDto(documentRepository.save(document));
+	}
+
+	private byte[] documentContent(ClinicalDocument document) {
+		if (StringUtils.hasText(document.getS3Key())) {
+			return s3StorageService.download(document.getS3Key());
+		}
+		return document.getContent();
+	}
+
+	private String clinicalDocumentKey(ClinicalDocument document) {
+		if (document.getMedicalReport() != null) {
+			return "clinical-documents/reports/" + document.getMedicalReport().getId() + "/" + UUID.randomUUID() + ".pdf";
+		}
+		if (document.getMedicalTest() != null) {
+			return "clinical-documents/tests/" + document.getMedicalTest().getId() + "/" + UUID.randomUUID() + ".pdf";
+		}
+		return "clinical-documents/unassigned/" + UUID.randomUUID() + ".pdf";
 	}
 
 	private UploadedClinicalDocument preparePdf(MultipartFile file) {
