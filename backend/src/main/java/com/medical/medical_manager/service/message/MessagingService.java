@@ -41,7 +41,7 @@ public class MessagingService {
 
 	public List<MessageConversationDto> getMessageConversations(String username) {
 		UserAccount user = commonService.findUser(username);
-		List<Message> messages = findMessagesForUser(username, user);
+		List<Message> messages = findUserMessages(username, user);
 		List<MessageConversationDto> conversations = new ArrayList<>();
 
 		for (Message message : messages) {
@@ -49,7 +49,7 @@ public class MessagingService {
 			if (existingConversation == null) {
 				conversations.add(createConversation(message, user));
 			} else {
-				if (isUnreadForUser(message, user)) {
+				if (isUnreadByUser(message, user)) {
 					int index = conversations.indexOf(existingConversation);
 					conversations.set(index, addOneUnreadMessage(existingConversation));
 				}
@@ -61,7 +61,7 @@ public class MessagingService {
 	@Transactional
 	public List<MessageDto> getMessages(String username, Long patientId, Long professionalId) {
 		UserAccount user = commonService.findUser(username);
-		MessageParticipants participants = getMessageParticipantsForUserRole(user, patientId, professionalId);
+		MessageParticipants participants = getUserRoleMessageParticipants(user, patientId, professionalId);
 		List<Message> messages = getConversationMessages(participants);
 		markMessagesAsRead(messages, user);
 		return toMessageDtos(messages, user);
@@ -78,7 +78,7 @@ public class MessagingService {
 		if (!messageBelongsToUser(message, user)) {
 			throw new ResponseStatusException(FORBIDDEN, "No puedes consultar un mensaje que no te pertenece");
 		}
-		if (isUnreadForUser(message, user)) {
+		if (isUnreadByUser(message, user)) {
 			message.setReadAt(LocalDateTime.now());
 		}
 		return mapper.mapMessageDto(message, user);
@@ -87,7 +87,7 @@ public class MessagingService {
 	@Transactional
 	public MessageDto createMessage(String username, CreateMessageRequest request) {
 		UserAccount user = commonService.findUser(username);
-		MessageParticipants participants = getMessageParticipantsForUserRole(user, request.patientId(), request.professionalId());
+		MessageParticipants participants = getUserRoleMessageParticipants(user, request.patientId(), request.professionalId());
 
 		UserAccount recipient = getMessageRecipient(user, participants);
 
@@ -105,13 +105,13 @@ public class MessagingService {
 	@Transactional
 	public List<MessageDto> setMessageConversationAsRead(String username, Long patientId, Long professionalId) {
 		UserAccount user = commonService.findUser(username);
-		MessageParticipants participants = getMessageParticipantsForUserRole(user, patientId, professionalId);
+		MessageParticipants participants = getUserRoleMessageParticipants(user, patientId, professionalId);
 		List<Message> messages = getConversationMessages(participants);
 		markMessagesAsRead(messages, user);
 		return toMessageDtos(messages, user);
 	}
 
-	private List<Message> findMessagesForUser(String username, UserAccount user) {
+	private List<Message> findUserMessages(String username, UserAccount user) {
 		if (user.getRole() == Role.PATIENT) {
 			Patient patient = commonService.findPatient(username);
 			return messageRepository.findByPatientIdOrderBySentAtDesc(patient.getId());
@@ -148,7 +148,7 @@ public class MessagingService {
 
 	private MessageConversationDto createConversation(Message message, UserAccount user) {
 		long unreadCount;
-		if (isUnreadForUser(message, user)) {
+		if (isUnreadByUser(message, user)) {
 			unreadCount = 1;
 		} else {
 			unreadCount = 0;
@@ -178,7 +178,7 @@ public class MessagingService {
 		);
 	}
 
-	private boolean isUnreadForUser(Message message, UserAccount user) {
+	private boolean isUnreadByUser(Message message, UserAccount user) {
 		if (!message.getRecipientUser().getId().equals(user.getId())) {
 			return false;
 		}
@@ -215,7 +215,7 @@ public class MessagingService {
 		);
 	}
 
-	private MessageParticipants getMessageParticipantsForUserRole(UserAccount user, Long patientId, Long professionalId) {
+	private MessageParticipants getUserRoleMessageParticipants(UserAccount user, Long patientId, Long professionalId) {
 		if (user.getRole() == Role.PATIENT) {
 			return getPatientMessageParticipants(user, patientId, professionalId);
 		}
@@ -255,7 +255,7 @@ public class MessagingService {
 
 	private void markMessagesAsRead(List<Message> messages, UserAccount user) {
 		for (Message message : messages) {
-			if (isUnreadForUser(message, user)) {
+			if (isUnreadByUser(message, user)) {
 				message.setReadAt(LocalDateTime.now());
 			}
 		}
