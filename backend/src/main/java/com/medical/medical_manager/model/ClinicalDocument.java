@@ -43,8 +43,11 @@ public class ClinicalDocument {
 	private Long sizeBytes;
 
 	@Basic(fetch = FetchType.LAZY)
-	@Column(nullable = false, columnDefinition = "bytea")
+	@Column(columnDefinition = "bytea")
 	private byte[] content;
+
+	@Column(name = "s3_key", length = 512)
+	private String s3Key;
 
 	@Column(name = "uploaded_at", nullable = false)
 	private LocalDateTime uploadedAt;
@@ -111,6 +114,14 @@ public class ClinicalDocument {
 
 	public void setContent(byte[] content) {
 		this.content = content;
+	}
+
+	public String getS3Key() {
+		return s3Key;
+	}
+
+	public void setS3Key(String s3Key) {
+		this.s3Key = s3Key;
 	}
 
 	public LocalDateTime getUploadedAt() {

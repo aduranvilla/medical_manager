@@ -96,11 +96,11 @@ public class AppointmentService {
 		Patient patient = commonService.findPatient(username);
 		commonService.findProfessionalById(professionalId);
 
-		if (hasPendingPatientAppointmentForDay(patient.getId(), date, LocalDateTime.now())) {
+		if (hasPatientPendingAppointmentOnDay(patient.getId(), date, LocalDateTime.now())) {
 			throw new ResponseStatusException(BAD_REQUEST, PATIENT_APPOINTMENT_LIMIT_MESSAGE);
 		}
 
-		List<Appointment> activeAppointments = findActiveAppointmentsForDay(professionalId, date);
+		List<Appointment> activeAppointments = findProfessionalActiveAppointmentsOnDay(professionalId, date);
 		List<String> slots = new ArrayList<>();
 
 		for (LocalTime time = FIRST_APPOINTMENT_TIME; !time.isAfter(LAST_APPOINTMENT_TIME.minusMinutes(APPOINTMENT_DURATION)); time = time.plusMinutes(APPOINTMENT_DURATION)) {
@@ -123,7 +123,7 @@ public class AppointmentService {
 
 		Patient patient = commonService.findPatient(username);
 		Professional professional = commonService.findProfessionalById(request.professionalId());
-		if (hasPendingPatientAppointmentForDay(patient.getId(), request.scheduledAt().toLocalDate(), LocalDateTime.now())) {
+		if (hasPatientPendingAppointmentOnDay(patient.getId(), request.scheduledAt().toLocalDate(), LocalDateTime.now())) {
 			throw new ResponseStatusException(BAD_REQUEST, PATIENT_APPOINTMENT_LIMIT_MESSAGE);
 		}
 		validateAppointmentSlotAvailable(professional.getId(), request.scheduledAt());
@@ -200,12 +200,12 @@ public class AppointmentService {
 
 		LocalDateTime slotStart = scheduledAt;
 		LocalDateTime slotEnd = slotStart.plusMinutes(APPOINTMENT_DURATION);
-		if (!isAppointmentSlotAvailable(findActiveAppointmentsForDay(professionalId, slotStart.toLocalDate()), slotStart, slotEnd)) {
+		if (!isAppointmentSlotAvailable(findProfessionalActiveAppointmentsOnDay(professionalId, slotStart.toLocalDate()), slotStart, slotEnd)) {
 			throw new ResponseStatusException(BAD_REQUEST, "El profesional ya tiene una cita activa en esa franja horaria");
 		}
 	}
 
-	private boolean hasPendingPatientAppointmentForDay(Long patientId, LocalDate date, LocalDateTime now) {
+	private boolean hasPatientPendingAppointmentOnDay(Long patientId, LocalDate date, LocalDateTime now) {
 		LocalDateTime startDay = date.atStartOfDay();
 		LocalDateTime start;
 		if (startDay.isBefore(now)) {
@@ -221,7 +221,7 @@ public class AppointmentService {
 		).isEmpty();
 	}
 
-	private List<Appointment> findActiveAppointmentsForDay(Long professionalId, LocalDate date) {
+	private List<Appointment> findProfessionalActiveAppointmentsOnDay(Long professionalId, LocalDate date) {
 		return appointmentRepository.findProfessionalAppointmentsInRange(
 			professionalId,
 			AppointmentStatus.SCHEDULED,

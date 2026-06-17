@@ -19,7 +19,7 @@ services:
       retries: 10
 
   app:
-    image: docker.io/alvarodv24/medical-manager:${MEDICAL_MANAGER_IMAGE_TAG:-0.9}
+    image: docker.io/alvarodv24/medical-manager:${MEDICAL_MANAGER_IMAGE_TAG:-1.0}
     build:
       context: ../..
       dockerfile: backend/docker/Dockerfile
@@ -36,6 +36,9 @@ services:
       SSL_ENABLED: true
       SSL_KEY_STORE_PASSWORD: ${SSL_KEY_STORE_PASSWORD:?Set SSL_KEY_STORE_PASSWORD}
       MAIL_APP_PASSWORD: ${MAIL_APP_PASSWORD:?Set MAIL_APP_PASSWORD}
+      S3_STORAGE_ENABLED: ${S3_STORAGE_ENABLED:-false}
+      S3_BUCKET: ${S3_BUCKET:-}
+      AWS_REGION: ${AWS_REGION:-eu-south-2}
       JPA_DDL_AUTO: validate
       FRONTEND_TEMPLATES_LOCATION: file:/app/frontend/templates/
       FRONTEND_STATIC_LOCATION: file:/app/frontend/static/

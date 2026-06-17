@@ -1,18 +1,8 @@
-.appointment-filter-card,
-.professional-filter-card,
-.medical-results-filter-card {
-	grid-column: 1 / -1;
-}
-
 .form label:last-of-type,
 .form .empty,
 .form-feedback,
 .form .button {
 	grid-column: 1 / -1;
-}
-
-.admin-user-create-form label:last-of-type {
-	grid-column: auto;
 }
 
 .form-actions {
@@ -159,10 +149,6 @@
 	align-items: start;
 }
 
-.patient-search-form {
-	margin-bottom: 12px;
-}
-
 .patient-search-results .line {
 	align-items: center;
 }
@@ -192,7 +178,6 @@
 }
 
 .patient-records-grid {
-	grid-column: 1 / -1;
 	display: grid;
 	grid-template-columns: repeat(6, minmax(0, 1fr));
 	gap: 16px;
@@ -231,6 +216,10 @@
 	align-items: start;
 }
 
+.appointment-filter-card,
+.professional-filter-card,
+.medical-results-filter-card,
+.patient-records-grid,
 .patient-metrics-card,
 .patient-chart-card,
 .admin-metrics-card,
@@ -243,14 +232,7 @@
 .admin-metric-strip {
 	display: grid;
 	gap: 12px;
-}
-
-.patient-metric-strip {
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.admin-metric-strip {
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-template-columns: repeat(var(--metric-columns), minmax(0, 1fr));
 }
 
 .admin-metric-tile {
@@ -303,6 +285,27 @@
 
 .admin-user-create-form {
 	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.patient-metric-strip {
+	--metric-columns: 3;
+}
+
+.admin-metric-strip {
+	--metric-columns: 4;
+}
+
+.patient-search-form,
+.admin-user-filter-form {
+	margin-bottom: 12px;
+}
+
+.admin-user-filter-form {
+	grid-template-columns: minmax(0, 1fr) minmax(160px, 0.45fr);
+}
+
+.admin-user-search-field {
+	grid-column: 1 / -1;
 }
 
 .admin-user-create-form label:last-of-type {

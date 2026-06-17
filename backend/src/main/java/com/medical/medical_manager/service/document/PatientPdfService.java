@@ -88,11 +88,11 @@ public class PatientPdfService {
 
 		return buildPatientPdf(
 			patient,
-			getAppointmentsForProfessionalAndPatient(professional.getId(), patientId),
-			getPrescriptionsForProfessionalAndPatient(professional.getId(), patientId),
-			getTestsForProfessionalAndPatient(professional.getId(), patientId),
-			getReportsForProfessionalAndPatient(professional.getId(), patientId),
-			getVaccinesForProfessionalAndPatient(professional.getId(), patientId)
+			getProfessionalPatientAppointments(professional.getId(), patientId),
+			getProfessionalPatientPrescriptions(professional.getId(), patientId),
+			getProfessionalPatientMedicalTests(professional.getId(), patientId),
+			getProfessionalPatientReports(professional.getId(), patientId),
+			getProfessionalPatientVaccines(professional.getId(), patientId)
 		);
 	}
 
@@ -258,23 +258,23 @@ public class PatientPdfService {
 		return entries;
 	}
 
-	private List<AppointmentDto> getAppointmentsForProfessionalAndPatient(Long professionalId, Long patientId) {
+	private List<AppointmentDto> getProfessionalPatientAppointments(Long professionalId, Long patientId) {
 		return mapRecords(appointmentRepository.findAppointmentsForProfessionalAndPatient(professionalId, patientId), mapper::mapAppointmentDto);
 	}
 
-	private List<PrescriptionDto> getPrescriptionsForProfessionalAndPatient(Long professionalId, Long patientId) {
+	private List<PrescriptionDto> getProfessionalPatientPrescriptions(Long professionalId, Long patientId) {
 		return mapRecords(prescriptionRepository.findPrescriptionsForProfessionalAndPatient(professionalId, patientId), mapper::mapPrescriptionDto);
 	}
 
-	private List<MedicalTestDto> getTestsForProfessionalAndPatient(Long professionalId, Long patientId) {
+	private List<MedicalTestDto> getProfessionalPatientMedicalTests(Long professionalId, Long patientId) {
 		return mapRecords(medicalTestRepository.findTestsForProfessionalAndPatient(professionalId, patientId), mapper::mapMedicalTestDto);
 	}
 
-	private List<MedicalReportDto> getReportsForProfessionalAndPatient(Long professionalId, Long patientId) {
+	private List<MedicalReportDto> getProfessionalPatientReports(Long professionalId, Long patientId) {
 		return mapRecords(medicalReportRepository.findReportsForProfessionalAndPatient(professionalId, patientId), mapper::mapMedicalReportDto);
 	}
 
-	private List<VaccineDto> getVaccinesForProfessionalAndPatient(Long professionalId, Long patientId) {
+	private List<VaccineDto> getProfessionalPatientVaccines(Long professionalId, Long patientId) {
 		return mapRecords(vaccineRepository.findVaccinesForProfessionalAndPatient(professionalId, patientId), mapper::mapVaccineDto);
 	}
 

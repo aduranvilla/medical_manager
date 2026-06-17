@@ -8,7 +8,7 @@ const {
   state,
   formatRole,
   loadAdminPanel,
-  orderedAdminUsers,
+  filteredUsers,
   visibleItems,
   actionSuccess,
   actionError,
@@ -25,7 +25,11 @@ const pageIsVisible = computed(function () {
 });
 
 const adminUsers = computed(function () {
-  return orderedAdminUsers();
+  return filteredUsers();
+});
+
+const hasRegisteredAdminUsers = computed(function () {
+  return state.adminUsers.length > 0;
 });
 
 const visibleAdminUsers = computed(function () {
@@ -203,7 +207,27 @@ function canManageUser(user) {
       <div class="form-feedback error" v-if="state.adminUserError">
         {{ state.adminUserError }}
       </div>
-      <ul class="list admin-user-list" v-else-if="adminUsers.length">
+      <form class="form admin-user-filter-form" @submit.prevent v-if="!state.adminUserError && hasRegisteredAdminUsers">
+        <label class="admin-user-search-field">
+          <span>Buscar</span>
+          <input
+              v-model="state.adminUserSearchQuery"
+              type="search"
+              placeholder="Usuario, DNI/NIE, nombre o email"
+              autocomplete="off"
+          >
+        </label>
+        <label>
+          <span>Rol</span>
+          <select v-model="state.adminUserRoleFilter">
+            <option value="">Todos</option>
+            <option value="PATIENT">Paciente</option>
+            <option value="PROFESSIONAL">Profesional</option>
+            <option value="ADMIN">Administrador</option>
+          </select>
+        </label>
+      </form>
+      <ul class="list admin-user-list" v-if="!state.adminUserError && adminUsers.length">
         <li
             v-for="item in visibleAdminUsers"
             :key="item.id"
@@ -216,7 +240,10 @@ function canManageUser(user) {
             </span>
           </div>
           <div class="meta">
-            Usuario: {{ item.username }} | Rol: {{ formatRole(item.role) }}
+            Usuario: {{ item.username }}
+          </div>
+          <div class="meta">
+            Rol: {{ formatRole(item.role) }}
           </div>
           <div class="meta">
             Email: {{ item.email }}
@@ -244,8 +271,11 @@ function canManageUser(user) {
           </div>
         </li>
       </ul>
-      <MoreResultsButton list-key="adminUsers" :records="adminUsers" :page-size="5" />
-      <p class="empty" v-if="!adminUsers.length">
+      <MoreResultsButton v-if="!state.adminUserError && adminUsers.length" list-key="adminUsers" :records="adminUsers" :page-size="5" />
+      <p class="empty" v-if="!state.adminUserError && hasRegisteredAdminUsers && !adminUsers.length">
+        No hay usuarios que coincidan con los filtros.
+      </p>
+      <p class="empty" v-if="!state.adminUserError && !hasRegisteredAdminUsers">
         No hay usuarios registrados.
       </p>
     </article>
