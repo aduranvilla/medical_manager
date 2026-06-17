@@ -18,6 +18,8 @@ export function createInitialState(currentPage) {
 		},
 		adminUsers: [],
 		adminUserError: null,
+		adminUserSearchQuery: "",
+		adminUserRoleFilter: "",
 		adminMetrics: null,
 		adminMetricsError: null,
 		selectedAdminUser: null,
